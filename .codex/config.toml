@@ -1,0 +1,16 @@
+[mcp_servers.hklab]
+command = "ssh"
+args = [
+    "-o",
+    "IPQoS=none",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "PasswordAuthentication=no",
+    "-o",
+    "ConnectTimeout=10",
+    "-p",
+    "26341",
+    "eflash31@hub.msbit.cn",
+    "~/.local/bin/hklab-mcp",
+]

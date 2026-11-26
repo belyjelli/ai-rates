@@ -575,4 +575,8 @@ export const pages: Catalog = {
     "各永续合约交易所之间的实时加密货币套利：哪家交易所的买价高于另一家的卖价、高出多少，以及两者之间的基差。",
   "Funding rate arbitrage screener": "资金费率套利筛选器",
   "Crypto funding rates on every exchange": "各交易所的加密货币资金费率",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "实时数据延迟。这是本页最后保存的副本，生成于{ago}；数据库恢复响应后会自动更新。",
 };

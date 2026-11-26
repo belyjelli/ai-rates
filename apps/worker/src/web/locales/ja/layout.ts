@@ -29,6 +29,7 @@ export const layout: Catalog = {
   arbitrage: "アービトラージ",
   liquidations: "清算",
   exchanges: "取引所",
+  "{markets} markets · {venues} venues": "{markets}銘柄 · {venues}取引所",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets}銘柄 · {venues}取引所 · {ago}に更新",
   "no venue has reported in five minutes": "5分間どの取引所からもデータがありません",

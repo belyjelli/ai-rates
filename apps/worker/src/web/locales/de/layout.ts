@@ -27,6 +27,7 @@ export const layout: Catalog = {
   arbitrage: "Arbitrage",
   liquidations: "Liquidationen",
   exchanges: "Börsen",
+  "{markets} markets · {venues} venues": "{markets} Märkte · {venues} Börsen",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} Märkte · {venues} Börsen · aktualisiert {ago}",
   "no venue has reported in five minutes": "seit fünf Minuten hat keine Börse Daten gemeldet",

@@ -592,4 +592,8 @@ export const pages: Catalog = {
     "Криптоарбитраж в реальном времени между биржами бессрочных фьючерсов: где бид одной биржи выше аска другой, на сколько и какой между ними базис.",
   "Funding rate arbitrage screener": "Скринер арбитража фандинга",
   "Crypto funding rates on every exchange": "Ставки финансирования криптовалют на всех биржах",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "Данные в реальном времени задерживаются. Это последняя сохранённая копия страницы, созданная {ago}; она обновится сама, когда база данных снова ответит.",
 };

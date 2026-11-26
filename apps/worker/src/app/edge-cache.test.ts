@@ -92,8 +92,8 @@ describe("EdgeCache", () => {
     await h.settle();
     const stored = h.cache.entries.get(URL_A);
     expect(stored).toBeDefined();
-    // The edge keeps it for an hour, so a database outage has something to fall back on.
-    expect(Object.fromEntries(stored?.headers ?? [])["cache-control"]).toBe("public, max-age=3600");
+    // The edge keeps it for a day, so a database outage has something to fall back on.
+    expect(Object.fromEntries(stored?.headers ?? [])["cache-control"]).toBe("public, max-age=86400");
   });
 
   test("a fresh copy is served without rendering, with its remaining freshness and its age", async () => {
@@ -246,10 +246,93 @@ describe("EdgeCache", () => {
     const h = harness();
     await h.get(async () => h.page("old"));
     await h.settle();
-    h.advance(2 * 3_600_000);
+    h.advance(25 * 3_600_000);
     const response = await h.get(async () => new Response("busy page", { status: 503 }));
     expect(response.status).toBe(503);
     expect(await response.text()).toBe("busy page");
+  });
+
+  test("a copy hours old is the last resort: served when the render fails", async () => {
+    const h = harness();
+    await h.get(async () => h.page("last night"));
+    await h.settle();
+    h.advance(10 * 3_600_000);
+    const response = await h.get(async () => new Response("busy page", { status: 503 }));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("last night");
+    expect(state(response)).toBe("last-copy");
+    expect(response.headers.get("age")).toBe(String(10 * 3600));
+    expect(response.headers.get("cache-control")).toBe("public, max-age=0");
+  });
+
+  test("a last-resort copy never stands in for a render that is merely slow", async () => {
+    const h = harness({ slowMs: 5, budgetMs: 200 });
+    await h.get(async () => h.page("old"));
+    await h.settle();
+    h.advance(2 * 3_600_000);
+    // Slower than slowMs, well inside the budget: the reader waits for it and gets the new page.
+    const response = await h.get(
+      () => new Promise<Response>((resolve) => setTimeout(() => resolve(h.page("new")), 40)),
+    );
+    expect(await response.text()).toBe("new");
+    expect(state(response)).toBe("miss");
+  });
+
+  test("with no render by the budget, the last-resort copy is the answer, and the give-up is reported", async () => {
+    const h = harness({ budgetMs: 10 });
+    await h.get(async () => h.page("old"));
+    await h.settle();
+    h.observed.length = 0;
+    h.advance(2 * 3_600_000);
+    const response = await h.get(never);
+    expect(await response.text()).toBe("old");
+    expect(state(response)).toBe("last-copy");
+    expect(h.observed).toEqual([{ ms: 10, ok: false }]);
+  });
+
+  test("under pressure, the last-resort copy is served after slowMs, not the whole budget", async () => {
+    const h = harness({ slowMs: 5, budgetMs: 60_000 });
+    await h.get(async () => h.page("old"));
+    await h.settle();
+    h.advance(2 * 3_600_000);
+    const request = new Request(URL_A);
+    const started = Date.now();
+    const response = await new EdgeCache({ now: () => 1_000_000 + 2 * 3_600_000, slowMs: 5, budgetMs: 60_000 }).serve({
+      cache: h.cache,
+      key: request,
+      request,
+      waitUntil: () => {},
+      render: never,
+      unavailable: () => new Response("busy", { status: 503 }),
+      hurry: true,
+    });
+    expect(Date.now() - started).toBeLessThan(1_000);
+    expect(await response.text()).toBe("old");
+    expect(state(response)).toBe("last-copy");
+  });
+
+  test("while the URL cools off after a failure, the last-resort copy is served at once", async () => {
+    const h = harness({ cooldownMs: 5_000 });
+    await h.get(async () => h.page("old"));
+    await h.settle();
+    h.advance(2 * 3_600_000);
+    await h.get(async () => new Response("busy page", { status: 503 }));
+    await h.settle();
+    const response = await h.get(async () => h.page("must not render"));
+    expect(await response.text()).toBe("old");
+    expect(state(response)).toBe("last-copy");
+    expect(h.renders()).toBe(2);
+  });
+
+  test("a shed caller gets a last-resort copy too", async () => {
+    const h = harness();
+    await h.get(async () => h.page("old"));
+    await h.settle();
+    h.advance(5 * 3_600_000);
+    const response = await h.shed(async () => h.page("must not render"));
+    expect(await response.text()).toBe("old");
+    expect(state(response)).toBe("shed-copy");
+    expect(h.renders()).toBe(1);
   });
 
   test("with no copy, a failed render is the answer, and the URL cools off before the next try", async () => {

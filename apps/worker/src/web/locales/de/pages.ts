@@ -593,4 +593,8 @@ export const pages: Catalog = {
     "Live-Krypto-Arbitrage zwischen Perpetual-Futures-Börsen: wo das Bid einer Börse über dem Ask einer anderen liegt, um wie viel, und die Basis dazwischen.",
   "Funding rate arbitrage screener": "Funding-Rate-Arbitrage-Screener",
   "Crypto funding rates on every exchange": "Krypto-Funding-Rates an allen Börsen",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "Live-Daten verzögert. Dies ist die zuletzt gespeicherte Kopie dieser Seite, erstellt {ago}; sie aktualisiert sich von selbst, sobald die Datenbank wieder antwortet.",
 };
