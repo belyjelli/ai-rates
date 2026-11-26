@@ -17,6 +17,7 @@ import {
   memberCopy,
 } from "./app/live-pass";
 import { isSheddable, Pressure, SHED_REFUSAL } from "./app/load-shed";
+import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { withSecurityHeaders } from "./app/security-headers";
 import { withoutTracking } from "./app/tracking-params";
@@ -38,7 +39,12 @@ export { PinStoreDO, ProbeDO, ReferralStoreDO };
 const edge = new EdgeCache();
 // The members' live refresh of the whale table (app/live-pass.ts): copies fresh for 5 s, and a copy
 // older than that is rendered again before it is served, so a member never waits a poll for the data.
-const liveEdge = new EdgeCache({ ...EDGE_CACHE_DEFAULTS, swrMs: LIVE_MAX_AGE * 1000 });
+// Kept the hour, not the page cache's day of last resort: a whale table hours old is no live table.
+const liveEdge = new EdgeCache({
+  ...EDGE_CACHE_DEFAULTS,
+  swrMs: LIVE_MAX_AGE * 1000,
+  lastResortMs: EDGE_CACHE_DEFAULTS.maxStaleMs,
+});
 // Whether this location's database path is too weak to spend on the API and on cloud networks
 // (app/load-shed.ts). Per isolate, and shared with the location's other isolates through its cache.
 const pressure = new Pressure();
@@ -250,9 +256,13 @@ async function handle(
     }
   };
 
+  // Whether this location's database path is known to be weak right now (app/load-shed.ts). Read at
+  // most every few seconds per isolate; the cache then serves its copy of last resort sooner.
+  const hurry = await pressure.underPressure(cache);
   const serving = {
     cache,
     key: cacheKey,
+    hurry,
     request,
     waitUntil: (promise: Promise<unknown>) => ctx.waitUntil(promise),
     render: live ? () => render().then(liveCopy) : () => render(),
@@ -274,10 +284,12 @@ async function handle(
   };
   // The API and the machines are cut first when the database path is weak; readers of the pages
   // keep it (app/load-shed.ts).
-  const shed = isSheddable(request, request.cf?.asn) && (await pressure.underPressure(cache));
-  const response = shed
+  const shed = hurry && isSheddable(request, request.cf?.asn);
+  const served = shed
     ? await edge.serveShed({ ...serving, render: () => render(true) })
     : await (live ? liveEdge : edge).serve(serving);
+  // An old copy says so at the top of the page (app/old-copy.ts).
+  const response = withOldCopyNotice(served, Date.now(), locale);
   // Links and canonical pointed at the prefixed addresses, and the hreflang set added (web/locale-path.ts).
   const localized = localizeHtml(member ? memberCopy(response) : response, pathLocale);
   return varyByLanguage(await asMarkdown(request, localized));

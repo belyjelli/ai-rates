@@ -29,6 +29,7 @@ export const layout: Catalog = {
   arbitrage: "арбитраж",
   liquidations: "ликвидации",
   exchanges: "биржи",
+  "{markets} markets · {venues} venues": "рынков: {markets} · бирж: {venues}",
   "{markets} markets · {venues} venues · updated {ago}":
     "рынков: {markets} · бирж: {venues} · обновлено {ago}",
   "no venue has reported in five minutes": "за пять минут нет данных ни от одной биржи",

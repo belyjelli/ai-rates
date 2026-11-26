@@ -578,4 +578,8 @@ export const pages: Catalog = {
     "อาร์บิทราจคริปโตแบบเรียลไทม์ระหว่างกระดานเทรดสัญญา Perpetual: จุดที่ราคา Bid ของกระดานหนึ่งสูงกว่าราคา Ask ของอีกกระดาน สูงกว่าเท่าไร และ Basis ระหว่างกัน",
   "Funding rate arbitrage screener": "สกรีนเนอร์อาร์บิทราจ Funding Rate",
   "Crypto funding rates on every exchange": "Funding Rate คริปโตในทุกกระดานเทรด",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "ข้อมูลสดล่าช้า นี่คือสำเนาล่าสุดที่บันทึกไว้ของหน้านี้ สร้างเมื่อ {ago} และจะอัปเดตเองเมื่อฐานข้อมูลตอบกลับอีกครั้ง",
 };

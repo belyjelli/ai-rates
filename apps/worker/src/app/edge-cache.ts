@@ -23,6 +23,15 @@
  *      reader gets the copy (up to `maxStaleMs` old) rather than a 503. Only a reader with no copy
  *      at all waits for the render, up to `budgetMs`, and then gets the busy page. After a failure
  *      the URL cools off for `cooldownMs`, so a sick database sees one probe, not every request.
+ *   5. LAST RESORT: a copy older than that, up to `lastResortMs`, is served only when the render has
+ *      failed or run out the budget -- never instead of a render that is merely slow -- or after
+ *      `slowMs` when the location is already known to be under pressure (`hurry`). The page then
+ *      says how old it is (app/old-copy.ts).
+ *
+ * WHY THE LAST RESORT (2026-11-22). The hour-long keep was sized for a database restart. hklab's
+ * Wi-Fi then went bad for whole Hong Kong daytimes (2026-11-21 from 07:00 to 21:00 CST, again from
+ * 11:30 the next day): an hour in, every copy had expired, and every page answered the busy 503 for
+ * the rest of the day, though most of them had rendered fine the night before.
  *
  * A render that outlives its readers' patience is NOT abandoned: it stays registered as the URL's
  * flight until it settles, so the next request joins it instead of starting a second one, and its
@@ -42,8 +51,13 @@ export interface EdgeCacheOptions {
    * for the API), so a response the app marked `no-store` is never stored at all.
    */
   swrMs: number;
-  /** Keep a copy this long, for the days the database is down. Older copies are never served. */
+  /** Serve a copy this old in place of a slow or failed render. */
   maxStaleMs: number;
+  /**
+   * Keep a copy this long, for the days the database is down: past `maxStaleMs` it is served only
+   * when the render failed or ran out the budget (rule 5). Older copies are never served.
+   */
+  lastResortMs: number;
   /** With a copy in hand, stop waiting for a render after this long and serve the copy. */
   slowMs: number;
   /** With nothing to fall back on, stop waiting after this long. Under Hyperdrive's own 15 s. */
@@ -65,6 +79,9 @@ export const EDGE_CACHE_DEFAULTS: EdgeCacheOptions = {
   // An hour: long enough to ride out a database restart or a bad deploy, short enough that a copy
   // is never mistaken for the market. The page's own status line goes stale after three minutes.
   maxStaleMs: 3_600_000,
+  // A day: through a whole bad daytime on hklab's Wi-Fi and the night after. Such a copy is served
+  // only when there is nothing better, and it says on the page how old it is (app/old-copy.ts).
+  lastResortMs: 86_400_000,
   slowMs: 2_500,
   budgetMs: 12_000,
   cooldownMs: 5_000,
@@ -95,6 +112,11 @@ export interface ServeArgs {
    * health from this (app/load-shed.ts).
    */
   observe?: (outcome: { ms: number; ok: boolean }) => void;
+  /**
+   * The location is under pressure (app/load-shed.ts): renders are known to be failing, so a
+   * last-resort copy is served after `slowMs` rather than after the whole budget.
+   */
+  hurry?: boolean;
 }
 
 /** A rendered response held as plain data, so any number of readers can each be given their own. */
@@ -134,7 +156,7 @@ export class EdgeCache {
     // Only a GET is ever stored or answered from a stored copy.
     if (request.method !== "GET") return render();
 
-    const { copy, age, freshMs } = await this.kept(cache, key);
+    const { copy, last, age, freshMs } = await this.kept(cache, key);
 
     if (copy && age !== null && age < freshMs) {
       return this.fromCopy(copy, "hit", age, freshMs - age);
@@ -152,23 +174,26 @@ export class EdgeCache {
       // Cooling off after a failure: do not touch the database again yet.
       const failed = this.failures.get(key.url);
       if (copy) return this.fromCopy(copy, "stale-error", age ?? 0, 0);
+      if (last) return this.fromCopy(last, "last-copy", age ?? 0, 0);
       return failed ? this.fromRendered(failed.rendered, "failed") : unavailable();
     }
 
-    const outcome = await settleWithin(flight, copy ? o.slowMs : o.budgetMs);
+    const waitMs = copy || (last && args.hurry) ? o.slowMs : o.budgetMs;
+    const outcome = await settleWithin(flight, waitMs);
     // A reader turned away at the budget is the clearest sign of a sick database, and the render
     // itself may never report: one stopped with its request does not settle.
-    if (outcome === TIMED_OUT && !copy) args.observe?.({ ms: o.budgetMs, ok: false });
+    if (outcome === TIMED_OUT && waitMs === o.budgetMs) args.observe?.({ ms: o.budgetMs, ok: false });
     if (outcome !== TIMED_OUT && outcome.status < 500) return this.fromRendered(outcome, "miss");
     if (copy) {
       return this.fromCopy(copy, outcome === TIMED_OUT ? "stale-slow" : "stale-error", age ?? 0, 0);
     }
+    if (last) return this.fromCopy(last, "last-copy", age ?? 0, 0);
     return outcome === TIMED_OUT ? unavailable() : this.fromRendered(outcome, "failed");
   }
 
   /**
    * The answer for a caller being shed while the database is under pressure (app/load-shed.ts): any
-   * copy still kept, however stale, and otherwise `render` -- which the caller has cut off from the
+   * copy still kept, however stale (up to `lastResortMs`), and otherwise `render` -- which the caller has cut off from the
    * database, so only the routes that read nothing answer. That render is never joined, never
    * stored, and never observed: it says nothing about the database. A failure tells the caller to
    * come back in a minute rather than ten seconds.
@@ -176,8 +201,9 @@ export class EdgeCache {
   async serveShed(args: ServeArgs): Promise<Response> {
     const { cache, key, request, render } = args;
     if (request.method === "GET") {
-      const { copy, age, freshMs } = await this.kept(cache, key);
-      if (copy && age !== null) return this.fromCopy(copy, "shed-copy", age, freshMs - age);
+      const { copy, last, age, freshMs } = await this.kept(cache, key);
+      const kept = copy ?? last;
+      if (kept && age !== null) return this.fromCopy(kept, "shed-copy", age, freshMs - age);
     }
     let rendered: Rendered;
     try {
@@ -194,20 +220,29 @@ export class EdgeCache {
   }
 
   /**
-   * The stored copy for this key if it may still be served, with its age and how long it was fresh
-   * for. A copy with no stamps (stored by the build before this one, for 30 s) is ignored outright.
+   * The stored copy for this key, with its age and how long it was fresh for: as `copy` while it
+   * may stand in for a slow render, as `last` while it is only a last resort (rule 5). A copy with no
+   * stamps (stored by the build before this one, for 30 s) is ignored outright.
    */
   private async kept(
     cache: CacheLike,
     key: Request,
-  ): Promise<{ copy: Response | undefined; age: number | null; freshMs: number }> {
+  ): Promise<{
+    copy: Response | undefined;
+    last: Response | undefined;
+    age: number | null;
+    freshMs: number;
+  }> {
     const hit = await cache.match(key).catch(() => undefined);
     const renderedAt = number(hit?.headers.get(RENDERED_AT));
     const freshFor = number(hit?.headers.get(FRESH_FOR));
     const age = renderedAt === null ? null : Math.max(0, this.options.now() - renderedAt);
     const freshMs = freshFor === null ? 0 : freshFor * 1000;
-    const copy = hit && age !== null && age <= this.options.maxStaleMs ? hit : undefined;
-    return { copy, age, freshMs };
+    const o = this.options;
+    const copy = hit && age !== null && age <= o.maxStaleMs ? hit : undefined;
+    const last =
+      hit && !copy && age !== null && age <= Math.max(o.maxStaleMs, o.lastResortMs) ? hit : undefined;
+    return { copy, last, age, freshMs };
   }
 
   /**
@@ -269,10 +304,8 @@ export class EdgeCache {
    */
   private stored(rendered: Rendered, freshFor: number): Response {
     const response = build(rendered);
-    response.headers.set(
-      "cache-control",
-      `public, max-age=${Math.ceil(this.options.maxStaleMs / 1000)}`,
-    );
+    const keepMs = Math.max(this.options.maxStaleMs, this.options.lastResortMs);
+    response.headers.set("cache-control", `public, max-age=${Math.ceil(keepMs / 1000)}`);
     response.headers.set(RENDERED_AT, String(this.options.now()));
     response.headers.set(FRESH_FOR, String(freshFor));
     return response;

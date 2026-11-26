@@ -587,4 +587,8 @@ export const pages: Catalog = {
     "無期限先物取引所間のリアルタイム暗号資産アービトラージ：ある取引所の買い気配が別の取引所の売り気配を上回る場所、その幅、両者のベーシス。",
   "Funding rate arbitrage screener": "資金調達率アービトラージ・スクリーナー",
   "Crypto funding rates on every exchange": "全取引所の暗号資産資金調達率",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "ライブデータが遅れています。これはこのページの最後に保存されたコピー（{ago}に作成）で、データベースが再び応答すると自動的に更新されます。",
 };

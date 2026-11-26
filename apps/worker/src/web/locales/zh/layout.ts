@@ -27,6 +27,7 @@ export const layout: Catalog = {
   arbitrage: "套利",
   liquidations: "爆仓",
   exchanges: "交易所",
+  "{markets} markets · {venues} venues": "{markets} 个市场 · {venues} 家交易所",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} 个市场 · {venues} 家交易所 · {ago}更新",
   "no venue has reported in five minutes": "五分钟内没有交易所上报数据",

@@ -588,4 +588,8 @@ export const pages: Catalog = {
     "무기한 선물 거래소 간 실시간 암호화폐 차익거래: 한 거래소의 매수 호가가 다른 거래소의 매도 호가보다 높은 곳, 그 차이, 그리고 둘 사이의 베이시스.",
   "Funding rate arbitrage screener": "펀딩비 차익거래 스크리너",
   "Crypto funding rates on every exchange": "모든 거래소의 암호화폐 펀딩비",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "실시간 데이터가 지연되고 있습니다. 이 페이지의 마지막 저장본({ago} 생성)이며, 데이터베이스가 다시 응답하면 자동으로 업데이트됩니다.",
 };

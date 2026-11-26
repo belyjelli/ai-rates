@@ -597,4 +597,8 @@ export const pages: Catalog = {
     "Arbitragem cripto ao vivo entre corretoras de futuros perpétuos: onde o bid de uma corretora fica acima do ask de outra, por quanto e qual a base entre elas.",
   "Funding rate arbitrage screener": "Screener de arbitragem de taxa de financiamento",
   "Crypto funding rates on every exchange": "Taxas de financiamento cripto em todas as corretoras",
+
+  // the notice on an old copy of a page (app/old-copy.ts)
+  "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
+    "Dados ao vivo atrasados. Esta é a última cópia salva desta página, feita {ago}; ela se atualiza sozinha quando o banco de dados voltar a responder.",
 };

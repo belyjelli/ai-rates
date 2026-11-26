@@ -1469,6 +1469,9 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 .dock-item{display:flex;align-items:center;gap:6px;padding:0 10px;border:0;background:transparent;color:var(--muted);font:inherit;text-transform:lowercase;cursor:pointer;white-space:nowrap}
 .dock-item svg.ico{font-size:15px}
 .dock-item:hover,.dock-pop.open>.dock-item,.dock-pop:focus-within>.dock-item{color:var(--accent)}
+/* The count of markets and venues fills the bar between, and pushes the language and the menu to the
+   right end. (Owner, 2026-11-10: it replaced the disclaimer line, which on a phone stays at the foot of
+   the menu.) Empty on a page that reads no data, where it still keeps that space. */
 .dock-note{flex:1;min-width:0;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:0 10px;text-align:right}
 .dock-pop{position:relative;display:flex}
 .dock-menu{display:none;position:absolute;right:0;bottom:100%;min-width:190px;max-height:calc(100vh - var(--dock) - 24px);max-height:calc(100dvh - var(--dock) - 24px);overflow:auto;background:var(--bg);border:1px solid var(--rule);border-bottom:0;padding:4px 0}
@@ -1481,8 +1484,8 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 .dock-menu a:is([data-lang],.keep-case){text-transform:none}
 .dock-menu .kb-icon{margin:0}
 .dock-menu p{margin:4px 0 0;padding:8px 14px 6px;border-top:1px solid var(--rule);font-size:11px;line-height:1.5;white-space:normal;max-width:280px}
-/* On a phone the dock keeps its icons and drops the words, and the disclaimer moves into the menu. */
-@media (max-width:560px){.dock-item span{display:none}.dock-note{visibility:hidden}.dock-item{padding:0 14px}}
+/* On a phone the dock keeps its icons and drops the words, and the disclaimer sits in the menu. */
+@media (max-width:560px){.dock-item span{display:none}.dock-item{padding:0 14px}}
 @media (min-width:561px){.dock-menu p.dock-menu-note{display:none}}
 /* About page: the changelog reads as prose, so it gets a measure and some line height. */
 .about-log{display:grid;gap:16px;max-width:96ch;margin-top:6px}
@@ -1544,6 +1547,15 @@ export function layout(options: {
     (locale) =>
       `<a href="${switchHref(locale, path)}" data-lang hreflang="${LOCALE_INFO[locale].htmlLang}" lang="${LOCALE_INFO[locale].htmlLang}"${locale === currentLocale() ? ' aria-current="true"' : ""}>${LOCALE_INFO[locale].name}</a>`,
   ).join("");
+  // The bottom bar's count (owner, 2026-11-10, in place of the disclaimer line): how much the site
+  // covers, without the masthead's age, on pages that read the data at all.
+  const coverage =
+    overview && overview.markets > 0
+      ? tr("{markets} markets · {venues} venues", {
+          markets: overview.markets.toLocaleString("en-US"),
+          venues: overview.venues,
+        })
+      : "";
   // The market narrator (narrator.ts) on every page that reads the data; a page that reads none (the
   // geo-probe, the error pages) has no strip, as it has no status line.
   const narrator = overview !== undefined;
@@ -1574,7 +1586,7 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 <footer class="dock"><div class="wrap dock-bar">
 <a class="dock-item" href="${MEMBER_URL}" target="_blank" rel="noopener">${icon("user")}<span>${tr("login")}</span></a>
 <a class="dock-item" href="${TELEGRAM_URL}" target="_blank" rel="noopener" title="${tr("Join the airrates group on Telegram: @airratesnet")}">${icon("send")}<span>${tr("telegram")}</span></a>
-<p class="dock-note">${disclaimer}</p>
+<p class="dock-note">${coverage}</p>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false" aria-label="${tr("Language")}" title="${esc(LOCALE_INFO[currentLocale()].name)}">${icon("globe")}</button><nav class="dock-menu" aria-label="${tr("Language")}">${languages}</nav></div>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu" aria-label="${tr("menu")}"><a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a><a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a><a href="/status">${tr("status")}</a><a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a><a href="/about">${tr("about")}</a><a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a><a href="/probe">${tr("geo-probe")}</a><a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a><a href="/referrals">${tr("referral links")}</a><a href="/legal">${tr("legal &amp; privacy")}</a><a href="/tos">${tr("terms")}</a><p class="dock-menu-note">${disclaimer}</p></nav></div>
 </div></footer>
