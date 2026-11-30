@@ -194,7 +194,7 @@ export const TAB_SCRIPT = `(() => {
       panels.forEach((panel) => {
         panel.hidden = panel.getAttribute("data-tab-panel") !== id;
         if (panel.hidden) return;
-        if (panel.dataset.lazyState === "loaded" && Date.now() - Number(panel.dataset.loadedAt) > 60e3) {
+        if (panel.dataset.lazyState === "loaded" && !panel.querySelector("[data-cascade-replay]:not([hidden])") && Date.now() - Number(panel.dataset.loadedAt) > 60e3) {
           panel.dataset.lazyState = "stale";
         }
         load(panel);
@@ -211,9 +211,14 @@ export const TAB_SCRIPT = `(() => {
 
     // A hash naming a real tab wins over the one the server marked, so /status#verification opens
     // on verification without costing a second cache key.
-    const fromHash = location.hash.replace(/^#/, "");
+    const fromHash = location.hash.replace(/^#/, "").split("/")[0];
     const marked = buttons.filter((b) => b.classList.contains("active"))[0] || buttons[0];
     show(ids.indexOf(fromHash) >= 0 ? fromHash : marked.getAttribute("data-tab"), false);
+    addEventListener("hashchange", () => {
+      const id = location.hash.slice(1).split("/")[0];
+      if (ids.includes(id)) show(id, false);
+    });
+
 
     buttons.forEach((button) => {
       button.addEventListener("click", () => {

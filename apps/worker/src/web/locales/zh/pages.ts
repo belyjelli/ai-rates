@@ -6,6 +6,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "实时市场数据",
+  "Compare live funding rates": "比较实时资金费率",
+  "No funding rates match these filters.": "没有符合这些筛选条件的资金费率。",
   // shared helpers
   flat: "持平",
   crypto: "加密",
@@ -348,14 +351,9 @@ export const pages: Catalog = {
   "Page not found.": "页面未找到。",
   "Nothing lives at {path}.": "{path} 没有任何内容。",
   "See today's widest spreads": "查看今日最大价差",
-  "A runner sprinting": "一个正在冲刺的跑步者",
-  "Data center busy": "数据中心繁忙",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "数据中心太忙了，有人正在跑着处理。请稍后再试。",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "数据中心忙不过来，正在原地兜圈狂奔",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "每台服务器都在尖叫，资金费率在燃烧，只有一个实习生在徒步撑起整个系统。出去走走，稍后再试。",
+  "Market data is temporarily unavailable": "市场数据暂时不可用",
+  "We could not load market data for this page. Try again in a moment.":
+    "无法加载此页面的市场数据，请稍后重试。",
   "Try again": "重试",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "做空此合约",
@@ -579,4 +577,18 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "实时数据延迟。这是本页最后保存的副本，生成于{ago}；数据库恢复响应后会自动更新。",
+  "Crypto liquidation cascade alerts on Telegram": "Telegram 加密货币连环强平提醒",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "检测到加密货币连环强平时，通过 Telegram 接收私密提醒。可选最多 30 个资产或全部资产，设置 100 万至 1 亿美元的门槛，并选择多头、空头或两者。",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "监控中的连环强平符合条件时，AirRates 会发送消息。每条提醒都包含强平规模、被强平的方向，以及该资产连环强平页面的链接。",
+  "Choose what to receive": "选择接收内容",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "可监控最多 30 个资产或全部资产。将连环强平最低规模设为 100 万至 1 亿美元，并选择多头强平、空头强平或两者。",
+  "Set up in three steps": "三步完成设置",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "创建免费账户，打开 Alerts 并连接你的 Telegram 私聊。机器人只会向已连接的私聊发送提醒，不会发到群组。",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "这些消息用于报告检测到的强平活动，不构成交易建议或预测。",
+  "Telegram alerts": "Telegram 提醒",
 };

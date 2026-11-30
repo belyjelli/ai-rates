@@ -235,7 +235,7 @@ export const LIVE_SCRIPT = String.raw`(() => {
     if (engaged()) return;
     for (const panel of document.querySelectorAll("[data-lazy][data-lazy-state=loaded]")) {
       // A member tab (liquidations.ts MEMBER_TAB_SCRIPT) is its own: this poll sends no pass.
-      if (panel.hidden || panel.dataset.memberLive === "on" || panel.hasAttribute("data-member-tab")) continue;
+      if (panel.hidden || panel.dataset.memberLive === "on" || panel.hasAttribute("data-member-tab") || panel.hasAttribute("data-live-static")) continue;
       const body = panel.querySelector(".lazy-body");
       if (!body) continue;
       try {

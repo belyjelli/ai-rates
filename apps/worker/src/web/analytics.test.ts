@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { contentSecurityPolicy, inlineScripts } from "../app/security-headers";
-import { GA_IDS, GA_TAG, INTERACTION_SCRIPT } from "./analytics";
+import { GA_IDS, GA_TAG, INTERACTION_SCRIPT, MARKET_ANALYTICS_SCRIPT } from "./analytics";
 import { layout } from "./layout";
 
 /**
@@ -101,6 +101,42 @@ function run() {
   const fire = (type: string, target: El) => listeners[type]?.({ target, button: 0 });
   return { sent, fire, timers };
 }
+
+test("market analytics skips stale data and counts a recovered view only once", () => {
+  const storage = new Map<string, string>();
+  const sessionStorage = {
+    getItem: (key: string) => storage.get(key),
+    setItem: (key: string, value: string) => storage.set(key, value),
+  };
+  const sent: unknown[][] = [];
+  const window = { gtag: (...args: unknown[]) => sent.push(args) };
+  const run = new Function("window", "document", "sessionStorage", MARKET_ANALYTICS_SCRIPT);
+  const show = (busy: string | null, marketAt?: number) => {
+    run(
+      window,
+      {
+        querySelector: (selector: string) => {
+          if (selector === "[data-market-busy]" && busy) return { dataset: { marketBusy: busy } };
+          if (selector.startsWith("[data-market-ready]") && marketAt !== undefined) {
+            return { dataset: { marketReady: "rates", marketAt: String(marketAt) } };
+          }
+          return null;
+        },
+      },
+      sessionStorage,
+    );
+  };
+
+  show("/rates");
+  show(null, Date.now() - 600_000);
+  show(null, Date.now());
+  show(null, Date.now());
+  expect(sent).toEqual([
+    ["event", "market_data_unavailable", { page_path: "/rates" }],
+    ["event", "market_data_ready", { market_view: "rates" }],
+    ["event", "market_data_recovered", { market_view: "rates", page_path: "/rates" }],
+  ]);
+});
 
 describe("the Google tag", () => {
   test("loads gtag.js once and configures both properties", () => {

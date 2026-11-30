@@ -234,9 +234,13 @@ export interface HeatmapParams {
   tf: HeatmapTimeframe;
   limit: number;
   offset: number;
+  symbol?: string;
+  venueIds?: string[];
 }
 
 export function parseHeatmapParams(params: URLSearchParams): HeatmapParams {
+  const symbol = parseQuery(params.get("symbol"))?.toUpperCase();
+  const venues = listParam(params, "venues", KNOWN_VENUES);
   const tf = (params.get("tf") ?? "").trim().toLowerCase();
   const limit = Number.parseInt(params.get("limit") ?? "", 10);
   const offset = Number.parseInt(params.get("offset") ?? "", 10);
@@ -248,6 +252,8 @@ export function parseHeatmapParams(params: URLSearchParams): HeatmapParams {
       ? Math.min(Math.max(limit, 1), MAX_HEATMAP_LIMIT)
       : DEFAULT_HEATMAP_LIMIT,
     offset: Number.isFinite(offset) ? Math.max(offset, 0) : 0,
+    ...(symbol ? { symbol } : {}),
+    ...(venues ? { venueIds: venues } : {}),
   };
 }
 
@@ -262,6 +268,8 @@ export function parseHeatmapParams(params: URLSearchParams): HeatmapParams {
 export function heatmapToQuery(params: HeatmapParams, gamma?: GammaParams): string {
   const query = new URLSearchParams();
   if (params.tf !== "now") query.set("tf", params.tf);
+  if (params.symbol) query.set("symbol", params.symbol);
+  if (params.venueIds) query.set("venues", params.venueIds.join(","));
   if (params.limit !== DEFAULT_HEATMAP_LIMIT) query.set("limit", String(params.limit));
   if (params.offset !== 0) query.set("offset", String(params.offset));
   // Always named, BTC too: a choice in the address is what has the server fill that tab, which a

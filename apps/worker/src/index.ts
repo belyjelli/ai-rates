@@ -16,10 +16,19 @@ import {
   livePassValid,
   memberCopy,
 } from "./app/live-pass";
-import { isSheddable, Pressure, SHED_REFUSAL } from "./app/load-shed";
+import {
+  DATACENTER_ASNS,
+  isCrawler,
+  isSearchCrawler,
+  isSheddable,
+  Pressure,
+  SHED_REFUSAL,
+  staleDesktopChrome,
+} from "./app/load-shed";
 import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { withSecurityHeaders } from "./app/security-headers";
+import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
 import { ProbeDO } from "./probe/probe-do";
@@ -126,10 +135,24 @@ async function handle(
   const switched = languageSwitch(request);
   if (switched) return localizeSwitch(switched, request);
 
-  // Ahead of the cache: a page served from it never reaches the app, and would go uncounted.
-  // Counted at the address the reader opened, prefix included, so a search landing in Russian shows.
-  const visit = visitPoint(pathLocale ? incoming : request, request.cf?.country);
-  if (visit) env.ANAL.writeDataPoint(visit);
+  // Count a navigation at the address the reader opened, prefix included. Record its outcome after
+  // the edge cache answers so human traffic can be separated into fast hits and failed/slow misses.
+  const visitRequest = pathLocale ? incoming : request;
+  const visitStartedAt = Date.now();
+  const recordVisit = (status: number, cache: string) => {
+    const visit = visitPoint(
+      visitRequest,
+      request.cf?.country,
+      {
+        status,
+        cache,
+        colo: request.cf?.colo ?? "",
+        durationMs: Date.now() - visitStartedAt,
+      },
+      request.cf?.asn,
+    );
+    if (visit) env.ANAL.writeDataPoint(visit);
+  };
 
   // Entered at /admin/referrals and kept in ReferralStoreDO. Affiliate IDs are configuration, never
   // code; with none saved, no page renders a referral CTA.
@@ -165,10 +188,12 @@ async function handle(
     });
     if (valid !== true) {
       // 401: ask for a new pass; 503: the check itself failed, keep the pass and the ordinary refresh.
-      return new Response(null, {
+      const rejected = new Response(null, {
         status: valid === false ? 401 : 503,
         headers: { "cache-control": "no-store" },
       });
+      recordVisit(rejected.status, "bypass");
+      return rejected;
     }
   }
 
@@ -190,26 +215,29 @@ async function handle(
   const render = async (refuseDatabase = false): Promise<Response> => {
     // One connection per render, opened only if a route needs data; Hyperdrive pools the real ones.
     let sql: postgres.Sql | null = null;
-    const data = createDataSource(() => {
-      if (refuseDatabase) throw new Error(SHED_REFUSAL);
-      sql ??= postgres(env.HYPERDRIVE.connectionString, {
-        // ONE connection per render. A page runs three to five queries at once, and with `max: 5`
-        // each took a pooled connection of its own. The Hyperdrive config allows only
-        // `origin_connection_limit` of them -- 5 when this was written, the minimum; the plan allows
-        // about 20 -- so one page load could take the whole pool, and the next waited 15 s for a
-        // connection and answered "data center busy". Measured 2026-10-04 with five concurrent
-        // requests and no slow query in sight. Over one connection the queries are pipelined and
-        // run back to back (each is tens of milliseconds now), a failing one still leaves the
-        // others alone (the homepage's fail-soft sections rely on that), and a render costs one
-        // slot of the pool instead of five.
-        max: 1,
-        // Under Hyperdrive's own 15 s: a pool that cannot hand out a connection fails here.
-        connect_timeout: 10,
-        fetch_types: false,
-        prepare: true,
-      });
-      return sql;
-    });
+    const data = sharedDataReads(
+      createDataSource(() => {
+        if (refuseDatabase) throw new Error(SHED_REFUSAL);
+        sql ??= postgres(env.HYPERDRIVE.connectionString, {
+          // ONE connection per render. A page runs three to five queries at once, and with `max: 5`
+          // each took a pooled connection of its own. The Hyperdrive config allows only
+          // `origin_connection_limit` of them -- 5 when this was written, the minimum; the plan allows
+          // about 20 -- so one page load could take the whole pool, and the next waited 15 s for a
+          // connection and answered "data center busy". Measured 2026-10-04 with five concurrent
+          // requests and no slow query in sight. Over one connection the queries are pipelined and
+          // run back to back (each is tens of milliseconds now), a failing one still leaves the
+          // others alone (the homepage's fail-soft sections rely on that), and a render costs one
+          // slot of the pool instead of five.
+          max: 1,
+          // Under Hyperdrive's own 15 s: a pool that cannot hand out a connection fails here.
+          connect_timeout: 10,
+          fetch_types: false,
+          prepare: true,
+        });
+        return sql;
+      }),
+      caches.default,
+    );
     try {
       // The policy is hashed from this render's own inline scripts and cached with it.
       return await withSecurityHeaders(
@@ -259,13 +287,59 @@ async function handle(
   // Whether this location's database path is known to be weak right now (app/load-shed.ts). Read at
   // most every few seconds per isolate; the cache then serves its copy of last resort sooner.
   const hurry = await pressure.underPressure(cache);
+  const asn = request.cf?.asn;
+  // Limit likely scraper cold renders even before pressure builds. During pressure, cap other cold
+  // renders too. Cache hits and stale-while-revalidate copies remain free; verified search crawlers
+  // get a separate cold-render budget so a crawl burst cannot monopolize the database.
+  const limitRender = async (): Promise<Response | null> => {
+    const searchCrawler = isSearchCrawler(request, asn);
+    const automation =
+      !searchCrawler &&
+      (isCrawler(request) ||
+        staleDesktopChrome(request.headers.get("user-agent") ?? "", Date.now()) ||
+        (asn !== undefined && DATACENTER_ASNS.has(asn)));
+    if (!(request.method === "GET" || request.method === "HEAD")) return null;
+    if (!automation && !searchCrawler && !hurry) return null;
+    const ip = request.headers.get("cf-connecting-ip") ?? "anonymous";
+    const key = searchCrawler
+      ? `search:asn:${asn}`
+      : automation
+        ? asn !== undefined && DATACENTER_ASNS.has(asn)
+          ? `automation:asn:${asn}`
+          : `automation:ip:${ip}`
+        : `pressure:ip:${ip}`;
+    let limited = false;
+    try {
+      limited = !(await env.COLD_RENDER_LIMITER.limit({ key })).success;
+    } catch {
+      // Do not make an ordinary reader's page fail because the limiter itself is unavailable.
+      // Suspected automation and verified search crawlers stay off cold renders when allowance
+      // cannot be verified; cached copies remain available without consulting this path.
+      if (!automation && !searchCrawler) return null;
+      limited = true;
+      console.error("cold-render rate limiter unavailable; refusing crawler cold render");
+    }
+    if (limited) {
+      return new Response("Traffic temporarily limited. Retry shortly.", {
+        status: 429,
+        headers: {
+          "cache-control": "no-store",
+          "retry-after": "60",
+          "x-airrates-cache": "limited",
+          ...(automation ? { "x-robots-tag": "noindex" } : {}),
+        },
+      });
+    }
+    return null;
+  };
   const serving = {
     cache,
     key: cacheKey,
     hurry,
     request,
     waitUntil: (promise: Promise<unknown>) => ctx.waitUntil(promise),
-    render: live ? () => render().then(liveCopy) : () => render(),
+    limitRender,
+    render: () => render().then((response) => (live ? liveCopy(response) : response)),
     unavailable: () => unavailableResponse(new URL(request.url).pathname, Date.now(), locale),
     log: console.error,
     observe: (outcome: { ms: number; ok: boolean }) => {
@@ -284,7 +358,7 @@ async function handle(
   };
   // The API and the machines are cut first when the database path is weak; readers of the pages
   // keep it (app/load-shed.ts).
-  const shed = hurry && isSheddable(request, request.cf?.asn);
+  const shed = hurry && isSheddable(request, asn);
   const served = shed
     ? await edge.serveShed({ ...serving, render: () => render(true) })
     : await (live ? liveEdge : edge).serve(serving);
@@ -292,7 +366,9 @@ async function handle(
   const response = withOldCopyNotice(served, Date.now(), locale);
   // Links and canonical pointed at the prefixed addresses, and the hreflang set added (web/locale-path.ts).
   const localized = localizeHtml(member ? memberCopy(response) : response, pathLocale);
-  return varyByLanguage(await asMarkdown(request, localized));
+  const output = varyByLanguage(await asMarkdown(request, localized));
+  recordVisit(output.status, output.headers.get("x-airrates-cache") ?? "unknown");
+  return output;
 }
 
 /** A member's live copy: fresh for LIVE_MAX_AGE rather than a page's 30 s (app/live-pass.ts). */

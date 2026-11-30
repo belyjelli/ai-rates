@@ -6,6 +6,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "Dados de mercado ao vivo",
+  "Compare live funding rates": "Comparar taxas de financiamento ao vivo",
+  "No funding rates match these filters.": "Nenhuma taxa de financiamento corresponde a estes filtros.",
   // shared helpers
   flat: "lateral",
   crypto: "cripto",
@@ -360,14 +363,9 @@ export const pages: Catalog = {
   "Page not found.": "Página não encontrada.",
   "Nothing lives at {path}.": "Não há nada em {path}.",
   "See today's widest spreads": "Ver os maiores spreads de hoje",
-  "A runner sprinting": "Um corredor em disparada",
-  "Data center busy": "Data center ocupado",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "O data center está ocupado demais e tem um corredor cuidando disso. Tente mais tarde.",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "O data center está ficando ocupado demais e no momento corre em círculos",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "Todos os servidores estão gritando, as taxas de financiamento estão pegando fogo e um estagiário toca tudo a pé. Vá dar uma volta e tente mais tarde.",
+  "Market data is temporarily unavailable": "Dados de mercado temporariamente indisponíveis",
+  "We could not load market data for this page. Try again in a moment.":
+    "Não foi possível carregar os dados de mercado desta página. Tente novamente em instantes.",
   "Try again": "Tentar de novo",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "short neste contrato",
@@ -601,4 +599,19 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "Dados ao vivo atrasados. Esta é a última cópia salva desta página, feita {ago}; ela se atualiza sozinha quando o banco de dados voltar a responder.",
+  "Crypto liquidation cascade alerts on Telegram":
+    "Alertas de cascatas de liquidação cripto no Telegram",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "Receba alertas privados no Telegram sobre cascatas de liquidação cripto detectadas. Escolha até 30 ativos ou todos, defina um limite de US$ 1 mi a US$ 100 mi e selecione longs, shorts ou ambos.",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "O AirRates envia uma mensagem quando uma cascata monitorada atende às suas regras. Cada alerta informa o tamanho da cascata, o lado liquidado e um link para a página de cascatas do ativo.",
+  "Choose what to receive": "Escolha o que receber",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "Monitore até 30 ativos ou todos. Defina o tamanho mínimo da cascata entre US$ 1 mi e US$ 100 mi. Escolha liquidações de longs, shorts ou ambas.",
+  "Set up in three steps": "Configure em três etapas",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "Crie uma conta grátis, abra Alertas e conecte seu chat privado do Telegram. O bot envia alertas somente para o chat vinculado; não publica em grupos.",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "Essas mensagens informam atividades de liquidação detectadas. Não são recomendações de negociação nem previsões.",
+  "Telegram alerts": "Alertas no Telegram",
 };

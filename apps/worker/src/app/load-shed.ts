@@ -91,6 +91,13 @@ export function isSearchCrawler(request: Request, asn: number | undefined): bool
   return SEARCH_CRAWLERS.some((crawler) => crawler.asn === asn && crawler.agent.test(agent));
 }
 
+/** A crawler or automated page fetcher, including ones that do not publish stable IP ranges. */
+export function isCrawler(request: Request): boolean {
+  return /\b(?:bot|crawler|spider|slurp|scraper|fetcher)\b/i.test(
+    request.headers.get("user-agent") ?? "",
+  );
+}
+
 /**
  * Chrome's version on a given day, estimated from one known release and Chrome's pace: a new major
  * every four weeks, about thirty days apart once the skipped holiday weeks are counted. It runs a

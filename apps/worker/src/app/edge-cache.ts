@@ -60,7 +60,7 @@ export interface EdgeCacheOptions {
   lastResortMs: number;
   /** With a copy in hand, stop waiting for a render after this long and serve the copy. */
   slowMs: number;
-  /** With nothing to fall back on, stop waiting after this long. Under Hyperdrive's own 15 s. */
+  /** With no copy to fall back on, stop waiting at the unhealthy-path threshold. */
   budgetMs: number;
   /** After a failed render, serve the copy (or the failure) for this long instead of rendering again. */
   cooldownMs: number;
@@ -83,7 +83,7 @@ export const EDGE_CACHE_DEFAULTS: EdgeCacheOptions = {
   // only when there is nothing better, and it says on the page how old it is (app/old-copy.ts).
   lastResortMs: 86_400_000,
   slowMs: 2_500,
-  budgetMs: 12_000,
+  budgetMs: 8_000,
   cooldownMs: 5_000,
   flightMs: 30_000,
   now: Date.now,
@@ -103,6 +103,8 @@ export interface ServeArgs {
   waitUntil: (promise: Promise<unknown>) => void;
   /** Produces the page. Called at most once per URL at a time, however many requests want it. */
   render: () => Promise<Response>;
+  /** Refuses this caller's render without sharing the refusal with another reader of the same URL. */
+  limitRender?: () => Promise<Response | null>;
   /** The busy page, for a reader who has no copy and whose render did not finish in time. */
   unavailable: () => Response;
   log?: (message: string) => void;
@@ -154,7 +156,10 @@ export class EdgeCache {
     const { cache, key, request, render, unavailable } = args;
     const o = this.options;
     // Only a GET is ever stored or answered from a stored copy.
-    if (request.method !== "GET") return render();
+    if (request.method !== "GET") {
+      const limited = await args.limitRender?.();
+      return limited ?? render();
+    }
 
     const { copy, last, age, freshMs } = await this.kept(cache, key);
 
@@ -164,11 +169,17 @@ export class EdgeCache {
     if (copy && age !== null && age < Math.max(o.swrMs, freshMs)) {
       // Hand over what is here; the next reader gets the refreshed one. A refresh already running
       // (or cooling off after a failure) is joined or skipped inside `flight`.
-      this.flight(args);
-      return this.fromCopy(copy, "stale", age, 0);
+      const limited = await args.limitRender?.();
+      if (!limited) this.flight(args);
+      return this.fromCopy(copy, limited ? "stale-limited" : "stale", age, 0);
     }
 
     // Nothing stored, or a copy too old to serve without trying first.
+    const limited = await args.limitRender?.();
+    if (limited) {
+      if (last) return this.fromCopy(last, "last-limited", age ?? 0, 0);
+      return limited;
+    }
     const flight = this.flight(args);
     if (flight === null) {
       // Cooling off after a failure: do not touch the database again yet.
@@ -182,7 +193,8 @@ export class EdgeCache {
     const outcome = await settleWithin(flight, waitMs);
     // A reader turned away at the budget is the clearest sign of a sick database, and the render
     // itself may never report: one stopped with its request does not settle.
-    if (outcome === TIMED_OUT && waitMs === o.budgetMs) args.observe?.({ ms: o.budgetMs, ok: false });
+    if (outcome === TIMED_OUT && waitMs === o.budgetMs)
+      args.observe?.({ ms: o.budgetMs, ok: false });
     if (outcome !== TIMED_OUT && outcome.status < 500) return this.fromRendered(outcome, "miss");
     if (copy) {
       return this.fromCopy(copy, outcome === TIMED_OUT ? "stale-slow" : "stale-error", age ?? 0, 0);
@@ -241,7 +253,9 @@ export class EdgeCache {
     const o = this.options;
     const copy = hit && age !== null && age <= o.maxStaleMs ? hit : undefined;
     const last =
-      hit && !copy && age !== null && age <= Math.max(o.maxStaleMs, o.lastResortMs) ? hit : undefined;
+      hit && !copy && age !== null && age <= Math.max(o.maxStaleMs, o.lastResortMs)
+        ? hit
+        : undefined;
     return { copy, last, age, freshMs };
   }
 

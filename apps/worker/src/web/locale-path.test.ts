@@ -115,7 +115,7 @@ describe("localizeHtml", () => {
   test("a prefixed page points its canonical, og:url and links at that language", async () => {
     const html = await localizeHtml(
       page(
-        '<a href="/chart/ETH?tf=1h">e</a><a href="/about">a</a><a href="/lang/ko?back=%2Fchart" data-lang>ko</a><form action="/screener"></form>',
+        '<a href="/chart/ETH?tf=1h">e</a><a href="/about">a</a><a href="/lang/ko?back=%2Fchart" data-lang>ko</a><form action="/screener"></form><div data-lazy="/liquidations/ETH?panel=cascades"></div><div data-lazy="/data/chart"></div>',
       ),
       "ru",
     ).text();
@@ -125,6 +125,9 @@ describe("localizeHtml", () => {
     expect(html).toContain('<a href="/about">');
     expect(html).toContain('<a href="/lang/ko?back=%2Fchart" data-lang>');
     expect(html).toContain('<form action="/ru/screener">');
+    expect(html).toContain('data-lazy="/ru/liquidations/ETH?panel=cascades"');
+    expect(html).toContain('data-lazy="/data/chart"');
+
     // The set is the same on every version: it names English as English.
     expect(html).toContain('hreflang="en" href="https://airrates.net/chart"');
   });

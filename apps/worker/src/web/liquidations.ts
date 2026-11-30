@@ -20,6 +20,7 @@ import type {
   StoredCascade,
   TraderHolding,
   WhalePosition,
+  WhaleSummary,
 } from "../app/data";
 import type { LeaderBoard, TraderRead } from "../app/hyperliquid";
 import { MEMBER_PANELS, type MemberPanel } from "../app/live-pass";
@@ -64,6 +65,7 @@ import { ageText, esc, formatPrice, formatUsd, LOCK_ICON, since } from "./format
 import { helpButton, helpHeading, helpPanel } from "./help";
 import { currentLocale, msg, tr, trMsg } from "./i18n";
 import { layout, MEMBER_URL } from "./layout";
+import { REPLAY_ENTRY } from "./liquidation-replay";
 import { timeTag, timeTitle, zoneTag } from "./localtime";
 import { outlookPanel } from "./outlook";
 import { assetKey, assetName, assetTitle } from "./pages";
@@ -510,11 +512,12 @@ const LQ_SWAP_SCRIPT = `(() => {
     load(link.dataset.lqSwap, link.href, true);
   });
   addEventListener("popstate", () => {
-    if (location.pathname.indexOf("/liquidations") !== 0) { location.reload(); return; }
+    if (!/^\\/(?:[a-z]{2}\\/)?liquidations(?:\\/|$)/.test(location.pathname)) { location.reload(); return; }
     if (busy || location.href.split("#")[0] === shown) return;
-    const tab = location.hash.slice(1);
+    const tab = location.hash.slice(1).split("/")[0];
     load(panelOf(tab) ? tab : "map", location.href, false);
   });
+  ${REPLAY_ENTRY}
 })();`;
 
 function legend(): string {
@@ -710,7 +713,7 @@ function mapFootnote(data: {
   );
 
   // The explanation sits behind the badge; the line beside it keeps only what refreshes (help.ts).
-  return `<p class="notes lq-note">${helpButton("liq-map")} <span data-live="lq-asof">${newest ? tr("Newest liquidation {age}.", { age: esc(ageText(newest, now)) }) : ""}</span> <a href="/v1/liquidations${esc(query)}">JSON</a></p>
+  return `<p class="notes lq-note">${helpButton("liq-map")} <span data-live="lq-asof">${newest ? `<span data-market-ready="liquidations" data-market-at="${now}">${tr("Newest liquidation {age}.", { age: esc(ageText(newest, now)) })}</span>` : ""}</span> <a href="/v1/liquidations${esc(query)}">JSON</a></p>
 ${helpPanel(
   "liq-map",
   `<p>${tr(
@@ -2014,8 +2017,11 @@ function cascadesPanel(data: {
   label: string;
   view: CascadeView | null;
   picker: string;
+  assetClass: AssetClass;
+  window: LiquidationWindow;
+  widerHref: string;
 }): string {
-  const { label, view, picker } = data;
+  const { asset, assetClass, label, view, picker, window, widerHref } = data;
   const controls = `<div class="lq-controls">${picker}${helpButton("liq-cascades")}</div>
 ${helpPanel(
   "liq-cascades",
@@ -2034,7 +2040,7 @@ ${helpPanel(
     return `${controls}<p class="empty">${tr(
       "No cascade in {asset} in this window: no burst reached {pace} times its usual pace with an hour's worth of it. Its usual pace is {usd} a minute, the 7-day average.",
       { asset: label, pace: CASCADE_PACE, usd: pace },
-    )}</p>`;
+    )}</p>${window === "7d" ? "" : `<p><a href="${esc(widerHref)}" data-lq-swap="cascades">${tr("Cascades")} · 7d</a></p>`}`;
   }
 
   const longs = view.rows.filter((row) => longLed(row.cascade));
@@ -2069,13 +2075,46 @@ ${afterTile(tr("An hour after short cascades"), shorts, "lq-ink-s")}
 <div class="cvd-tile"><p class="eyebrow">${tr("Usual pace")}</p><p class="cvd-big">${pace}</p><p class="dim">${tr("a minute, the 7-day average")}</p></div>
 </div>`;
 
+  const replayQuery = new URLSearchParams({ window });
+  if (view.price_venue && view.price_symbol) {
+    replayQuery.set("venue", view.price_venue);
+    replayQuery.set("market", view.price_symbol);
+  }
+  const eventHref = (at: number) =>
+    `/liquidations/${assetPathFor(asset, assetClass)}?window=${window}#cascades/${at}`;
+  const latest = view.rows[0]?.cascade;
+  const featured = latest
+    ? `<section id="cascade-featured" class="lq-featured">
+    <a data-featured-replay data-replay-entry="featured" href="${esc(eventHref(latest.start.getTime()))}">${tr("Open replay")} <span aria-hidden="true">→</span></a>
+    <span>${timeTag(latest.start.getTime(), "mdhm")} · <b>${money(latest.long_usd + latest.short_usd)}</b> ${tr("Liquidated")}</span>
+  </section>`
+    : "";
+  const replaySection = `<section class="lq-replay" data-cascade-replay hidden
+    data-loading="${esc(tr("Loading…"))}" data-failed="${esc(tr("Replay unavailable. Select a cascade to try again."))}"
+    data-longs-label="${esc(tr("longs closed"))}"
+    data-shorts-label="${esc(tr("shorts closed"))}" data-close-label="${esc(tr("Close"))}"
+    data-no-price="${esc(tr("No price history for {asset}, so the moves are blank.", { asset: label }))}"
+    data-copy-label="${esc(tr("Copy replay link"))}" data-copied="${esc(tr("Replay link copied"))}">
+    <div class="section-head"><h3>${tr("Cascade replay")} <small data-replay-time></small></h3>
+    <div class="lq-replay-actions"><button type="button" data-replay-older hidden>${tr("previous")}</button>
+    <button type="button" data-replay-newer hidden>${tr("next")}</button><a data-replay-link hidden>${tr("Open replay")}</a>
+    <button type="button" data-replay-copy hidden>${tr("Copy replay link")}</button></div></div>
+    <div class="lq-legend"><span class="lq-legend-title">${tr("Reported liquidations")}</span><span class="lq-key lq-hue"><i class="lq-l5"></i>${tr("longs closed")}</span>
+    <span class="lq-key lq-hue"><i class="lq-s5"></i>${tr("shorts closed")}</span></div>
+    <div class="lq-replay-chart" data-replay-chart hidden></div>
+    <input type="range" class="lq-replay-scrub" data-replay-scrub aria-label="${esc(tr("Time"))}" min="0" step="1" hidden>
+    <p class="notes" role="status" data-replay-status></p><p class="notes lq-replay-readout" data-replay-readout></p>
+  </section>`;
   const rows = view.rows
     .map(({ cascade, reaction }) => {
       const sum = cascade.long_usd + cascade.short_usd;
       const down = longLed(cascade);
       const share = `${Math.round(((down ? cascade.long_usd : cascade.short_usd) / sum) * 100)}%`;
       const names = cascade.venues.map((venueId) => venueName(venueId)).join(", ");
-      return `<tr><td class="dim">${timeTag(cascade.start.getTime(), "mdhm")}</td><td class="num">${tr("{n} min", { n: cascade.minutes })}</td><td class="num" title="${esc(liquidationCount(cascade.events))}"><b>${money(sum)}</b></td><td class="${down ? "lq-ink-l" : "lq-ink-s"}">${
+      const at = cascade.start.getTime();
+      const link = eventHref(at);
+      const url = `/data/liquidation-replay/${assetClass}/${encodeURIComponent(asset)}/${at}?${replayQuery}`;
+      return `<tr><td><a class="lq-replay-track" data-replay-url="${esc(url)}" data-replay-at="${at}" href="${esc(link)}" title="${esc(tr("Open replay"))}">${timeTag(at, "mdhm")}</a></td><td class="num">${tr("{n} min", { n: cascade.minutes })}</td><td class="num" title="${esc(liquidationCount(cascade.events))}"><b>${money(sum)}</b></td><td class="${down ? "lq-ink-l" : "lq-ink-s"}">${
         down ? tr("longs {share}", { share }) : tr("shorts {share}", { share })
       }</td><td class="num" title="${esc(names)}">${cascade.venues.length}</td><td class="num">${
         reaction.before === null ? "–" : formatPrice(reaction.before)
@@ -2090,6 +2129,8 @@ ${afterTile(tr("An hour after short cascades"), shorts, "lq-ink-s")}
         })
       : tr("No price history for {asset}, so the moves are blank.", { asset: label });
   return `${controls}
+${featured}
+${replaySection}
 ${tiles}
 <div class="sheet-wrap"><table class="sheet lq-cascades">
 <thead><tr><th>${tr("Start")}</th><th class="num">${tr("Length")}</th><th class="num">${tr("Liquidated")}</th><th>${tr("Side")}</th><th class="num" title="${esc(tr("Exchanges with a liquidation in it"))}">${tr("Venues")}</th><th class="num" title="${esc(tr("The last close before the cascade began"))}">${tr("Price before")}</th><th class="num" title="${esc(tr("From the price before to the furthest it went inside the cascade"))}">${tr("Into it")}</th><th class="num" title="${esc(tr("From the close at its end to the close an hour later"))}">${tr("1h after")}</th><th class="num" title="${esc(tr("From the close at its end to the close four hours later"))}">${tr("4h after")}</th></tr></thead>
@@ -2265,8 +2306,8 @@ function liquidationBrief(view: LiquidationView): string {
       );
     }
   }
-  if (view.whales) {
-    const near = whalesNearMark(view.whales, "1m");
+  if (view.whaleSummary || view.whales) {
+    const near = view.whaleSummary ?? whalesNearMark(view.whales ?? [], "1m");
     if (near.positions > 0 && near.longs === 0 && near.shorts === 0) {
       // "$0 of longs ... $0 of shorts" is a sum of nothing dressed as a finding.
       sentences.push(
@@ -2277,7 +2318,7 @@ function liquidationBrief(view: LiquidationView): string {
     } else if (near.positions > 0) {
       sentences.push(
         tr(
-          "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.",
+          "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.",
           {
             longs: `<b class="lq-ink-l">${money(near.longs)}</b>`,
             shorts: `<b class="lq-ink-s">${money(near.shorts)}</b>`,
@@ -2444,6 +2485,8 @@ export interface LiquidationView {
    * undefined when this render skipped it (the tab then loads itself).
    */
   whales?: readonly WhalePosition[] | null;
+  /** Small aggregate for the asset summary, independent of the lazy whale tab read. */
+  whaleSummary?: WhaleSummary | null;
   /**
    * The Largest tab's list, as its order, floor and venues ask; null when the read failed, undefined
    * when this render skipped it (the tab then loads itself).
@@ -2600,6 +2643,9 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
       asset,
       label: assetName(asset, assetClass),
       view: view.cascades,
+      assetClass,
+      window: params.window,
+      widerHref: controlHref(state, { window: "7d" }, "#cascades"),
       picker: assetPicker(state, map.every, asset, "#cascades"),
     });
   }
@@ -2826,11 +2872,11 @@ export function liquidationsAgentBrief(data: LiquidationView & { overview: Overv
         `<p>${esc(one.asset)} (${one.asset_class}) in the last ${window}: ${money(one.notional_usd)} liquidated on ${count(one.venues, "exchange")} in ${count(one.events, "liquidation")}, longs ${money(one.long_usd)} (${share(one.long_usd, one.long_usd + one.short_usd)}), shorts ${money(one.short_usd)} (${share(one.short_usd, one.long_usd + one.short_usd)}).</p>`,
       );
     }
-    if (data.whales && data.whales.length > 0) {
-      const near = whalesNearMark(data.whales, "1m");
+    if (data.whaleSummary || (data.whales && data.whales.length > 0)) {
+      const near = data.whaleSummary ?? whalesNearMark(data.whales ?? [], "1m");
       if (near.positions > 0) {
         parts.push(
-          `<p>Whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX${one ? ` in ${esc(one.asset)}` : ""}: ${count(near.positions, "position")}; ${money(near.longs)} of longs would be liquidated within 5% below the price and ${money(near.shorts)} of shorts within 5% above.</p>`,
+          `<p>Whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX${one ? ` in ${esc(one.asset)}` : ""}: ${count(near.positions, "position")}; ${money(near.longs)} in longs and ${money(near.shorts)} in shorts have liquidation prices within 5% of their market’s mark price.</p>`,
         );
       }
     }
@@ -2938,7 +2984,8 @@ ${liquidationsPanel(data, id)}
     const lazy = body === null ? ` data-lazy="${esc(panelHref(data, id))}"` : "";
     // The whale table refreshes faster for members once the tab is open (live.ts, MEMBER LIVE).
     const member = id === "whales" ? " data-member-live-tab" : "";
-    return `<div class="tabpanel" role="tabpanel" id="panel-liq-${id}" data-tab-panel="${id}" aria-labelledby="tab-liq-${id}"${lazy}${member}>
+    const staticPanel = id === "cascades" ? " data-live-static" : "";
+    return `<div class="tabpanel" role="tabpanel" id="panel-liq-${id}" data-tab-panel="${id}" aria-labelledby="tab-liq-${id}"${lazy}${member}${staticPanel}>
 ${body ?? lazyPanel(data, id)}
 </div>`;
   }).join("\n");
@@ -3008,6 +3055,7 @@ ${body ?? lazyPanel(data, id)}
     )}
 ${liquidationsAgentBrief(data)}
 ${liquidationBrief(data)}
+<section id="liquidation-entry" class="lq-featured">${asset ? `<a href="#cascades" data-replay-entry="liquidations">${tr("Cascade replay")} <span aria-hidden="true">→</span></a>` : ""}<a href="/alerts">${tr("Telegram alerts")}</a></section>
 <div class="lq-controls">${windowStrip(state)}${legend()}</div>
 ${tabBar({
   name: "liq",
@@ -3041,7 +3089,21 @@ ${mapFootnote({ map, params, now })}
 <p class="notes">${tr("Updated {ago}.", { ago: since(overview.updated_at, now) })}</p>
 <style>${MEMBER_TAB_CSS}
 ${TRADER_CSS}
-${WM_BAND_CSS}</style>
+${WM_BAND_CSS}
+.lq-featured{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:10px 0}
+.lq-featured a:first-child{font-weight:700;border:1px solid var(--rule);padding:7px 10px;color:var(--accent)}
+.lq-featured a:first-child:hover{border-color:var(--accent)}
+.lq-replay{margin:12px 0;padding:12px;border:1px solid var(--rule);scroll-margin-block-start:calc(var(--mast,0px) + 8px)}
+.lq-replay .section-head{flex-wrap:wrap;gap:8px}
+.lq-replay h3{margin:0}
+.lq-replay h3 small{color:var(--muted);font:11px var(--mono)}
+.lq-replay-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lq-replay-actions button:disabled{opacity:.42;cursor:default}
+.lq-replay-chart{height:clamp(245px,48vh,410px);min-width:0}
+.lq-replay-scrub{width:100%;accent-color:var(--accent)}
+.lq-replay-readout{min-height:1.4em}
+.lq-replay-track[aria-current]{color:var(--accent);text-decoration:underline}
+</style>
 <script>${SLOT_SCRIPT}</script>
 <script>${LQ_SWAP_SCRIPT}</script>
 <script>${MEMBER_TAB_SCRIPT}</script>

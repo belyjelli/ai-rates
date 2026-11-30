@@ -9,6 +9,12 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.": "无法加载回放。请选择一次连环清算重试。",
+  "Copy replay link": "复制回放链接",
+  "Replay link copied": "已复制回放链接",
+  "Cascade replay": "连环清算回放",
+  "Open replay": "打开回放",
+  "Reported liquidations": "已报告的清算",
   // Axis dates.
   Jan: "1月",
   Feb: "2月",
@@ -266,7 +272,6 @@ export const liquidations: Catalog = {
   "{n} positions": "{n} 个仓位",
   "Whale shorts": "巨鲸空头",
   "Within 5% of the mark": "距标记价格 5% 以内",
-  "longs below / shorts above": "下方多头 / 上方空头",
   Accounts: "账户",
   "read a median {age}": "读取时间中位数：{age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -327,8 +332,8 @@ export const liquidations: Catalog = {
     "单笔最大的是 {venue} 上一笔 {usd} 的多头，成交于 {price}，{ago}。",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "单笔最大的是 {venue} 上一笔 {usd} 的空头，成交于 {price}，{ago}。",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "在 Hyperliquid、Lighter 和 dYdX 上关注的 $1M 及以上巨鲸仓位中，价格下方 5% 以内有 {longs} 的多头会被强平，上方 5% 以内有 {shorts} 的空头。",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "在 Hyperliquid、Lighter 和 dYdX 上跟踪的 $1M 及以上巨鲸仓位中，有 {longs} 的多头和 {shorts} 的空头，其强平价格与各自市场标记价格的偏差不超过 5%。",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window}，{venues}共强平 {assets}的仓位 {total}，{sides}。",
   "The most liquidated: {list}.": "爆仓最多：{list}。",

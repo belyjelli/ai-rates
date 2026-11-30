@@ -6,6 +6,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "Live-Marktdaten",
+  "Compare live funding rates": "Aktuelle Funding-Raten vergleichen",
+  "No funding rates match these filters.": "Keine Funding-Raten entsprechen diesen Filtern.",
   // shared helpers
   flat: "seitwärts",
   crypto: "Krypto",
@@ -358,14 +361,9 @@ export const pages: Catalog = {
   "Page not found.": "Seite nicht gefunden.",
   "Nothing lives at {path}.": "Unter {path} gibt es nichts.",
   "See today's widest spreads": "Die größten Spreads von heute ansehen",
-  "A runner sprinting": "Ein sprintender Läufer",
-  "Data center busy": "Rechenzentrum ausgelastet",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "Das Rechenzentrum ist zu ausgelastet, und ein Läufer kümmert sich darum. Versuch es später erneut.",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "Das Rechenzentrum ist zu ausgelastet und sprintet gerade im Kreis",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "Alle Server schreien, die Funding-Raten brennen, und ein Praktikant betreibt das Ganze zu Fuß. Geh mal an die frische Luft und versuch es später erneut.",
+  "Market data is temporarily unavailable": "Marktdaten sind vorübergehend nicht verfügbar",
+  "We could not load market data for this page. Try again in a moment.":
+    "Die Marktdaten für diese Seite konnten nicht geladen werden. Versuche es gleich noch einmal.",
   "Try again": "Erneut versuchen",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "diesen Kontrakt shorten",
@@ -597,4 +595,19 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "Live-Daten verzögert. Dies ist die zuletzt gespeicherte Kopie dieser Seite, erstellt {ago}; sie aktualisiert sich von selbst, sobald die Datenbank wieder antwortet.",
+  "Crypto liquidation cascade alerts on Telegram":
+    "Telegram-Alerts bei Krypto-Liquidationskaskaden",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "Erhalte private Telegram-Alerts für erkannte Krypto-Liquidationskaskaden. Wähle bis zu 30 Assets oder alle, setze eine Schwelle von 1 bis 100 Mio. USD und wähle Longs, Shorts oder beides.",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "AirRates sendet eine Nachricht, wenn eine beobachtete Kaskade deinen Regeln entspricht. Jeder Alert nennt das Kaskadenvolumen, die liquidierte Seite und verlinkt zur Kaskadenseite des Assets.",
+  "Choose what to receive": "Wähle, was du erhalten möchtest",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "Beobachte bis zu 30 Assets oder alle. Lege die Mindestgröße einer Kaskade zwischen 1 und 100 Mio. USD fest. Wähle Long-Liquidationen, Short-Liquidationen oder beides.",
+  "Set up in three steps": "In drei Schritten eingerichtet",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "Erstelle ein kostenloses Konto, öffne Alerts und verbinde deinen privaten Telegram-Chat. Der Bot sendet Alerts nur an deinen verknüpften Chat und postet sie nicht in Gruppen.",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "Diese Nachrichten melden erkannte Liquidationen. Sie sind weder Handelsempfehlungen noch Vorhersagen.",
+  "Telegram alerts": "Telegram-Alerts",
 };

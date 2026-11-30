@@ -11,6 +11,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "Wiedergabe nicht verfügbar. Wähle eine Kaskade, um es erneut zu versuchen.",
+  "Copy replay link": "Link zur Wiedergabe kopieren",
+  "Replay link copied": "Link zur Wiedergabe kopiert",
+  "Cascade replay": "Kaskaden-Wiedergabe",
+  "Open replay": "Wiedergabe öffnen",
+  "Reported liquidations": "Gemeldete Liquidationen",
   // Axis dates.
   Jan: "Jan",
   Feb: "Feb",
@@ -278,7 +285,6 @@ export const liquidations: Catalog = {
   "{n} positions": "Positionen: {n}",
   "Whale shorts": "Wal-Shorts",
   "Within 5% of the mark": "Innerhalb 5% vom Mark-Preis",
-  "longs below / shorts above": "Longs darunter / Shorts darüber",
   Accounts: "Konten",
   "read a median {age}": "gelesen im Median {age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -340,8 +346,8 @@ export const liquidations: Catalog = {
     "Die größte einzelne war ein {usd}-Long auf {venue} bei {price}, {ago}.",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "Die größte einzelne war ein {usd}-Short auf {venue} bei {price}, {ago}.",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "Von den beobachteten Wal-Positionen ab $1M auf Hyperliquid, Lighter und dYdX würden {longs} Longs innerhalb von 5% unter dem Preis liquidiert und {shorts} Shorts innerhalb von 5% darüber.",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "Von den beobachteten Wal-Positionen ab $1M auf Hyperliquid, Lighter und dYdX haben Long-Positionen im Wert von {longs} und Short-Positionen im Wert von {shorts} einen Liquidationspreis, der höchstens 5% vom Markpreis des jeweiligen Marktes abweicht.",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window} wurden {total} an Positionen über {assets} auf {venues} zwangsgeschlossen, {sides}.",
   "The most liquidated: {list}.": "Am meisten liquidiert: {list}.",

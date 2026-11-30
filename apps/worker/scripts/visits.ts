@@ -49,3 +49,16 @@ console.table(
     FROM airrates WHERE ${window} AND blob4 != ''
     GROUP BY language, country ORDER BY views DESC LIMIT 30`),
 );
+
+// Browser navigations carry these fields since this change; older points have no status. This ties
+// the pages people opened to the cache path and response time without storing an address or cookie.
+console.log("Browser navigation outcomes by page, country, colo, status and cache result");
+console.table(
+  await query(`SELECT blob2 AS page, blob3 AS country, blob7 AS colo,
+      blob5 AS status, blob6 AS cache_state,
+      SUM(_sample_interval) AS views,
+      SUM(double2 * _sample_interval) / SUM(_sample_interval) AS avg_ms,
+      quantileExactWeighted(0.95)(double2, _sample_interval) AS p95_ms
+    FROM airrates WHERE ${window} AND blob5 != ''
+    GROUP BY page, country, colo, status, cache_state ORDER BY views DESC LIMIT 40`),
+);

@@ -248,11 +248,15 @@ export interface HeatmapOptions {
   offset: number;
   /** An asset on a single venue has no cross-venue story, so the grid needs at least this many. */
   minVenues: number;
+  symbol?: string;
+  venueIds?: string[];
+  timestamps?: boolean;
 }
 
 /** One asset-on-one-venue cell. Absent combinations simply have no row; they are never zero. */
 export interface HeatmapCell {
   base: string;
+  observed_at?: Date;
   asset_class: AssetClass;
   venue_id: string;
   venue_symbol: string;
@@ -674,6 +678,19 @@ export interface LiquidationAssetCell {
   events: number;
   long_usd: number;
   short_usd: number;
+}
+
+interface LiquidationAssetReadRow {
+  kind: "cell" | "total" | "side";
+  venue_id: string | null;
+  band: number | null;
+  bucket_start: Date | null;
+  notional_usd: number | null;
+  events: number;
+  long_usd: number;
+  short_usd: number;
+  markets: number | null;
+  last_at: Date | null;
 }
 
 export interface LiquidationAssetOptions {
@@ -1350,6 +1367,15 @@ export interface WhalePosition {
   read_at: Date;
 }
 
+/** Inclusive 5% band, with tolerance for rounding at either endpoint. */
+export const WHALE_NEAR_MARK_DISTANCE = 0.05 + 1e-9;
+
+export interface WhaleSummary {
+  positions: number;
+  longs: number;
+  shorts: number;
+}
+
 /** One book's gamma exposure in one scope (collector migrations 034 and 036), signed calls positive and
  * puts negative, per 1% move, in `unit`. */
 export interface GammaExposure extends OptionGreeks {
@@ -1742,6 +1768,8 @@ export interface DataSource {
    * about the market rather than a fault.
    */
   bestVerifiedPair(): Promise<VerifiedPair | null>;
+  /** Optional combined read used by the homepage to avoid a second database round trip. */
+  homeRankings?(limit: number): Promise<{ verified: VerifiedPair[]; best: VerifiedPair | null }>;
   /**
    * One asset's live markets. A null class resolves to crypto when the base has a crypto market and
    * otherwise to its deepest class, so /markets/asset/TSLA still finds the equity without a class in
@@ -1831,6 +1859,10 @@ export interface DataSource {
    * the CVD chart draws, for the liquidations odds tab, which needs a week of one asset's closes.
    */
   assetBars(options: CvdOptions): Promise<CvdBar[]>;
+  /** Bounded realized closes for a single replay, in the same five-minute slots as its candles. */
+  liquidationReplay(
+    options: Pick<CvdHistoryOptions, "base" | "assetClass" | "fromMs" | "toMs">,
+  ): Promise<LiquidationSidePoint[]>;
   /** An older page of one asset's CVD bars, for a chart dragged back past what the page shipped. */
   cvdHistory(options: CvdHistoryOptions): Promise<CvdBar[]>;
   /**
@@ -1877,6 +1909,12 @@ export interface DataSource {
     base: string;
     assetClass: AssetClass | null;
   }): Promise<WhalePosition[]>;
+  /** Small aggregate for the asset-page summary; avoids loading the full hidden whale tab. */
+  whaleSummary?(options: {
+    base: string;
+    assetClass: AssetClass | null;
+    floorUsd: number;
+  }): Promise<WhaleSummary>;
   /**
    * One book's options gamma exposure in one scope, for the Rates page's Gamma Exposure tab: the
    * collector's reads of Deribit, Cboe and the exchanges' daily files (migrations 034 and 036), with
@@ -2257,6 +2295,31 @@ function chosenClass(sql: postgres.Sql, base: string, assetClass: AssetClass | n
     GROUP BY asset_class
     ORDER BY (asset_class = 'crypto') DESC, sum(open_interest_usd) DESC NULLS LAST, asset_class
     LIMIT 1`;
+}
+
+/** Both the map and its summary use the same positions, including the tie-break at the row limit. */
+function whaleBook(
+  sql: postgres.Sql,
+  base: string,
+  assetClass: AssetClass | null,
+  floorUsd?: number,
+) {
+  return sql<WhalePosition[]>`
+    WITH chosen AS (${chosenClass(sql, base, assetClass)})
+    SELECT p.account AS address, p.coin, p.venue_id, p.asset_class, p.size::float8 AS size,
+           p.entry_price::float8 AS entry_price, p.position_usd::float8 AS position_usd,
+           p.liquidation_price::float8 AS liquidation_price, p.liquidation_reported,
+           p.leverage::float8 AS leverage, p.leverage_type,
+           p.unrealized_pnl_usd::float8 AS unrealized_pnl_usd,
+           p.account_value_usd::float8 AS account_value_usd, m.mark_price::float8 AS mark_price,
+           p.read_at
+    FROM whale_positions p
+    LEFT JOIN market_latest m ON m.venue_id = p.venue_id AND m.venue_symbol = p.coin
+    WHERE p.base = ${base} AND p.asset_class = (SELECT asset_class FROM chosen)
+      AND p.read_at > now() - interval '3 hours'
+      ${floorUsd === undefined ? sql`` : sql`AND p.position_usd >= ${floorUsd}`}
+    ORDER BY p.position_usd DESC, p.venue_id, p.coin, p.account
+    LIMIT 3000`;
 }
 
 // The chart reads one asset, so it starts from that asset's markets (market_latest_class_base)
@@ -3111,27 +3174,25 @@ const wallStats = (sql: postgres.Sql, currency: string) =>
 export function createDataSource(connect: () => postgres.Sql): DataSource {
   const source: DataSource = {
     async overview() {
-      const sql = connect();
-      // Two independent single-row reads, not a join: market_sentiment writes every 30 minutes
-      // while market_latest writes every cycle, so joining them would tie the header's freshness to
-      // whichever table happened to be older.
-      const [[row], [sentiment]] = await Promise.all([
-        sql<Overview[]>`
+      const [row] = await connect()<Overview[]>`
+        SELECT market.markets, market.venues, market.assets, market.open_interest_usd, market.updated_at,
+               sentiment.sentiment_score, sentiment.sentiment_label
+        FROM (
           SELECT count(*)::int AS markets,
                  count(DISTINCT venue_id)::int AS venues,
                  count(DISTINCT base)::int AS assets,
                  coalesce(sum(open_interest_usd), 0)::float8 AS open_interest_usd,
                  max(observed_at) AS updated_at
           FROM market_latest
-          WHERE observed_at > now() - ${FRESH_INTERVAL}::interval`,
-        sql<{ score: number; label: string }[]>`
-          SELECT score::float8, label FROM market_sentiment ORDER BY computed_at DESC LIMIT 1`,
-      ]);
-      return {
-        ...(row ?? EMPTY_OVERVIEW),
-        sentiment_score: sentiment?.score ?? null,
-        sentiment_label: sentiment?.label ?? null,
-      };
+          WHERE observed_at > now() - ${FRESH_INTERVAL}::interval
+        ) market
+        LEFT JOIN LATERAL (
+          SELECT score::float8 AS sentiment_score, label AS sentiment_label
+          FROM market_sentiment
+          ORDER BY computed_at DESC
+          LIMIT 1
+        ) sentiment ON true`;
+      return row ?? EMPTY_OVERVIEW;
     },
 
     async screener(f, options) {
@@ -3223,6 +3284,40 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       return row ?? null;
     },
 
+    async homeRankings(limit) {
+      const bar = HEADLINE_BAR;
+      const rows = await connect()<Array<VerifiedPair & { is_headline: boolean }>>`
+        WITH latest_run AS (
+          SELECT max(run_day) AS run_day FROM market_pair_backtests
+        ),
+        ranked AS (
+          SELECT pair.*
+          FROM market_pair_backtests pair, latest_run
+          WHERE pair.run_day = latest_run.run_day
+          ORDER BY pair.net_funding_usd DESC, pair.asset, pair.asset_class
+          LIMIT ${limit}
+        ),
+        headline AS (
+          SELECT pair.*
+          FROM market_pair_backtests pair, latest_run
+          WHERE pair.run_day = latest_run.run_day
+            AND pair.thinner_leg_oi_usd >= ${bar.minThinnerLegOiUsd}::float8
+            AND pair.worst_leg_abs_apr < ${bar.maxWorstLegAbsApr}::float8
+            AND pair.pair_stability >= ${bar.minPairStability}::float8
+            AND pair.missed_settlements = 0
+            AND pair.net_funding_usd > pair.size_usd * ${(bar.roundTripFills * bar.retailTakerBps) / 10_000}::float8
+          ORDER BY pair.net_funding_usd DESC, pair.asset, pair.asset_class
+          LIMIT 1
+        )
+        SELECT ranked.*, false AS is_headline FROM ranked
+        UNION ALL
+        SELECT headline.*, true AS is_headline FROM headline`;
+      return {
+        verified: rows.filter((row) => !row.is_headline),
+        best: rows.find((row) => row.is_headline) ?? null,
+      };
+    },
+
     async asset(base, assetClass) {
       const rows = await connect()<MarketRow[]>`
         WITH chosen AS (${chosenClass(connect(), base, assetClass)})
@@ -3255,15 +3350,20 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       return [...rows];
     },
 
-    async heatmap({ limit, offset, minVenues }) {
+    async heatmap({ limit, offset, minVenues, symbol, venueIds, timestamps }) {
+      const base = symbol ?? null;
+      const venues = venueIds?.join(",") ?? null;
       // Rank assets by depth first, then fetch every cell for just that page of assets. The order
       // is total (depth, then base, then venue) because LIMIT/OFFSET over a partial order silently
       // drops and repeats rows between pages -- the same trap as the settled_at tie below.
-      const rows = await connect()<HeatmapCell[]>`
+      const sql = connect();
+      const rows = await sql<HeatmapCell[]>`
         WITH ranked AS (
           SELECT asset_class, base, sum(open_interest_usd) AS asset_oi_usd
           FROM market_latest
           WHERE observed_at > now() - ${FRESH_INTERVAL}::interval
+            AND (${base}::text IS NULL OR base = ${base})
+            AND (${venues}::text IS NULL OR venue_id = ANY(string_to_array(${venues}, ',')))
           GROUP BY asset_class, base
           HAVING count(DISTINCT venue_id) >= ${minVenues}
           ORDER BY sum(open_interest_usd) DESC NULLS LAST, base, asset_class
@@ -3272,11 +3372,13 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
         SELECT m.base, m.asset_class, m.venue_id, m.venue_symbol, m.apr,
                s.apr_7d, s.apr_30d, s.apr_60d,
                m.open_interest_usd, r.asset_oi_usd
+               ${timestamps ? sql`, m.observed_at` : sql``}
         FROM ranked r
         JOIN market_latest m ON m.asset_class = r.asset_class AND m.base = r.base
         LEFT JOIN market_funding_stats s
           ON s.venue_id = m.venue_id AND s.venue_symbol = m.venue_symbol
         WHERE m.observed_at > now() - ${FRESH_INTERVAL}::interval
+          AND (${venues}::text IS NULL OR m.venue_id = ANY(string_to_array(${venues}, ',')))
         ORDER BY r.asset_oi_usd DESC NULLS LAST, m.base, m.asset_class, m.venue_id`;
       return [...rows];
     },
@@ -3848,50 +3950,57 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
           AND m.asset_class = ${resolvedClass}`;
 
       const sideSeconds = sideMinutes * 60;
-      const [cells, totals, sides, [pendingRow]] = await Promise.all([
-        sql<LiquidationAssetCell[]>`
-          WITH closes AS (${closes})
-          SELECT venue_id,
-                 -- Signed band index in band-widths from the mark, CLAMPED: the outer rows are
-                 -- catch-alls, which is what keeps one 12.9%-away liquidation from stretching the
-                 -- grid over rows nothing else occupies. Measured: linear bands over the raw
-                 -- min-to-max filled 3 rows of 12 for ETH.
-                 greatest(${-reach}, least(${reach},
-                   floor((fill_price / ${mark}::float8 - 1) * 100 / ${band}::float8)
-                 ))::int AS band,
-                 to_timestamp(floor(extract(epoch FROM liquidated_at) / ${bucketSeconds})
-                              * ${bucketSeconds}) AS bucket_start,
-                 sum(notional_usd)::float8 AS notional_usd,
-                 count(*)::int AS events,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd
-          FROM closes
-          GROUP BY 1, 2, 3
-          ORDER BY venue_id, band DESC, bucket_start`,
-
-        sql<LiquidationTotals[]>`
-          WITH closes AS (${closes})
-          SELECT venue_id,
-                 sum(notional_usd)::float8 AS notional_usd,
-                 count(*)::int AS events,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd,
-                 -- The venue's own markets in this asset, not a venue count: a venue can list the
-                 -- same asset as a USDT perp and a USDC one, and both die in this grid.
-                 count(DISTINCT venue_symbol)::int AS markets
-          FROM closes GROUP BY 1 ORDER BY 2 DESC NULLS LAST`,
-
-        // The same closes on time alone, at the chart's finer grain. No band and no venue: the chart
-        // answers "when did each side get taken out", and the grids below it answer where and on
-        // which book.
-        sql<LiquidationSidePoint[]>`
-          WITH closes AS (${closes})
-          SELECT to_timestamp(floor(extract(epoch FROM liquidated_at) / ${sideSeconds})
-                              * ${sideSeconds}) AS bucket_start,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
-                 coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd,
-                 count(*)::int AS events
-          FROM closes GROUP BY 1 ORDER BY 1`,
+      const [rows, [pendingRow]] = await Promise.all([
+        // Materialize the asset's closes once, then cut the grid, venue totals and time series from
+        // that shared set. These used to be three statements, each scanning the same close window
+        // on the one Hyperdrive connection and making the page wait for three database round trips.
+        sql<LiquidationAssetReadRow[]>`
+          WITH closes AS MATERIALIZED (${closes}),
+          cells AS (
+            SELECT venue_id,
+                   greatest(${-reach}, least(${reach},
+                     floor((fill_price / ${mark}::float8 - 1) * 100 / ${band}::float8)
+                   ))::int AS band,
+                   to_timestamp(floor(extract(epoch FROM liquidated_at) / ${bucketSeconds})
+                                * ${bucketSeconds}) AS bucket_start,
+                   sum(notional_usd)::float8 AS notional_usd,
+                   count(*)::int AS events,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd
+            FROM closes
+            GROUP BY 1, 2, 3
+          ),
+          totals AS (
+            SELECT venue_id,
+                   sum(notional_usd)::float8 AS notional_usd,
+                   count(*)::int AS events,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd,
+                   count(DISTINCT venue_symbol)::int AS markets,
+                   max(liquidated_at) AS last_at
+            FROM closes GROUP BY 1
+          ),
+          sides AS (
+            SELECT to_timestamp(floor(extract(epoch FROM liquidated_at) / ${sideSeconds})
+                                * ${sideSeconds}) AS bucket_start,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'long'), 0)::float8 AS long_usd,
+                   coalesce(sum(notional_usd) FILTER (WHERE side = 'short'), 0)::float8 AS short_usd,
+                   count(*)::int AS events
+            FROM closes GROUP BY 1
+          )
+          SELECT * FROM (
+            SELECT 'cell'::text AS kind, venue_id, band, bucket_start, notional_usd, events,
+                   long_usd, short_usd, NULL::int AS markets, NULL::timestamptz AS last_at FROM cells
+            UNION ALL
+            SELECT 'total', venue_id, NULL::int, NULL::timestamptz, notional_usd, events,
+                   long_usd, short_usd, markets, last_at FROM totals
+            UNION ALL
+            SELECT 'side', NULL::text, NULL::int, bucket_start, NULL::float8, events,
+                   long_usd, short_usd, NULL::int, NULL::timestamptz FROM sides
+          ) result
+          ORDER BY kind,
+                   CASE WHEN kind = 'total' THEN notional_usd END DESC NULLS LAST,
+                   venue_id NULLS LAST, band DESC NULLS LAST, bucket_start NULLS LAST`,
 
         // Prepared by the collector every five minutes, one row per asset. A row older than three
         // cycles is the collector having stopped, and a stale model drawn as current is worse than
@@ -3918,15 +4027,49 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
           }),
       ]);
 
+      const cells: LiquidationAssetCell[] = [];
+      const totals: LiquidationTotals[] = [];
+      const sides: LiquidationSidePoint[] = [];
+      for (const row of rows) {
+        if (row.kind === "cell") {
+          cells.push({
+            venue_id: row.venue_id as string,
+            band: row.band as number,
+            bucket_start: row.bucket_start as Date,
+            notional_usd: row.notional_usd as number,
+            events: row.events,
+            long_usd: row.long_usd,
+            short_usd: row.short_usd,
+          });
+        } else if (row.kind === "total") {
+          totals.push({
+            venue_id: row.venue_id as string,
+            notional_usd: row.notional_usd as number,
+            events: row.events,
+            long_usd: row.long_usd,
+            short_usd: row.short_usd,
+            markets: row.markets as number,
+            last_at: row.last_at,
+          });
+        } else {
+          sides.push({
+            bucket_start: row.bucket_start as Date,
+            long_usd: row.long_usd,
+            short_usd: row.short_usd,
+            events: row.events,
+          });
+        }
+      }
+
       return {
         asset_class: resolvedClass,
         mark,
         band_pct: band,
         band_fitted: bandPct === null,
         pending: pendingRow ? parsePending(pendingRow.long_usd, pendingRow.short_usd) : null,
-        cells: [...cells],
-        totals: [...totals],
-        sides: [...sides],
+        cells,
+        totals,
+        sides,
       };
     },
 
@@ -3972,6 +4115,27 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
                d.events::int AS events, d.venues::int AS venues, o.oi_usd::float8 AS oi_usd
         FROM daily d LEFT JOIN oi o USING (day)
         ORDER BY d.day`;
+      return [...rows];
+    },
+
+    async liquidationReplay({ base, assetClass, fromMs, toMs }) {
+      const sql = connect();
+      const rows = await sql<LiquidationSidePoint[]>`
+        WITH markets AS (
+          SELECT venue_id, venue_symbol
+          FROM market_latest
+          WHERE base = ${base} AND asset_class = ${assetClass}
+        )
+        SELECT date_bin(INTERVAL '5 minutes', l.liquidated_at, TIMESTAMPTZ '1970-01-01') AS bucket_start,
+               coalesce(sum(l.notional_usd) FILTER (WHERE l.side = 'long'), 0)::float8 AS long_usd,
+               coalesce(sum(l.notional_usd) FILTER (WHERE l.side = 'short'), 0)::float8 AS short_usd,
+               count(*)::int AS events
+        FROM markets m
+        JOIN liquidations l ON l.venue_id = m.venue_id AND l.venue_symbol = m.venue_symbol
+        WHERE l.liquidated_at >= to_timestamp(${fromMs / 1000})
+          AND l.liquidated_at < to_timestamp(${toMs / 1000})
+          AND l.notional_usd IS NOT NULL
+        GROUP BY 1 ORDER BY 1`;
       return [...rows];
     },
 
@@ -4035,6 +4199,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       // its own when no minute beat it, which is the common answer.
       const rows = await sql<
         {
+          asset_class: AssetClass | null;
           per_minute: number;
           minute: Date | null;
           long_usd: number | null;
@@ -4072,13 +4237,14 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
           WHERE liquidated_at > now() - ${windowInterval}::interval
           GROUP BY 1
         )
-        SELECT p.per_minute, m.minute, m.long_usd::float8 AS long_usd,
+        SELECT (SELECT asset_class FROM chosen) AS asset_class, p.per_minute, m.minute, m.long_usd::float8 AS long_usd,
                m.short_usd::float8 AS short_usd, m.events::int AS events, m.venues
         FROM pace p
         LEFT JOIN minutes m
           ON m.usd >= greatest(p.per_minute * ${CASCADE_PACE}, ${CASCADE_MINUTE_FLOOR})
         ORDER BY m.minute`;
       return {
+        asset_class: rows[0]?.asset_class ?? null,
         per_minute: rows[0]?.per_minute ?? 0,
         minutes: rows.flatMap((row) =>
           row.minute === null
@@ -4739,24 +4905,23 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
     },
 
     async whalePositions({ base, assetClass }) {
+      return whaleBook(connect(), base, assetClass);
+    },
+
+    async whaleSummary({ base, assetClass, floorUsd }) {
       const sql = connect();
-      // The view is a UNION ALL of hl_positions and venue_positions, each with an index on the
-      // asset that serves the filter; BTC holds a few hundred rows over $100k.
-      return sql<WhalePosition[]>`
-        WITH chosen AS (${chosenClass(sql, base, assetClass)})
-        SELECT p.account AS address, p.coin, p.venue_id, p.asset_class, p.size::float8 AS size,
-               p.entry_price::float8 AS entry_price, p.position_usd::float8 AS position_usd,
-               p.liquidation_price::float8 AS liquidation_price, p.liquidation_reported,
-               p.leverage::float8 AS leverage, p.leverage_type,
-               p.unrealized_pnl_usd::float8 AS unrealized_pnl_usd,
-               p.account_value_usd::float8 AS account_value_usd, m.mark_price::float8 AS mark_price,
-               p.read_at
-        FROM whale_positions p
-        LEFT JOIN market_latest m ON m.venue_id = p.venue_id AND m.venue_symbol = p.coin
-        WHERE p.base = ${base} AND p.asset_class = (SELECT asset_class FROM chosen)
-          AND p.read_at > now() - interval '3 hours'
-        ORDER BY p.position_usd DESC
-        LIMIT 3000`;
+      const [row] = await sql<WhaleSummary[]>`
+        WITH book AS (${whaleBook(sql, base, assetClass, floorUsd)}),
+        distances AS (
+          SELECT size, position_usd,
+                 CASE WHEN mark_price > 0 THEN abs(liquidation_price / mark_price - 1) END AS distance
+          FROM book
+        )
+        SELECT count(*)::int AS positions,
+               coalesce(sum(position_usd) FILTER (WHERE size > 0 AND distance <= ${WHALE_NEAR_MARK_DISTANCE}), 0)::float8 AS longs,
+               coalesce(sum(position_usd) FILTER (WHERE size <= 0 AND distance <= ${WHALE_NEAR_MARK_DISTANCE}), 0)::float8 AS shorts
+        FROM distances`;
+      return row ?? { positions: 0, longs: 0, shorts: 0 };
     },
 
     async gamma({ currency, scope }) {
