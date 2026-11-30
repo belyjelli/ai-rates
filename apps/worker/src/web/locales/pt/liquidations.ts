@@ -11,6 +11,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "Reprodução indisponível. Selecione uma cascata para tentar de novo.",
+  "Copy replay link": "Copiar link da reprodução",
+  "Replay link copied": "Link da reprodução copiado",
+  "Cascade replay": "Reprodução da cascata",
+  "Open replay": "Abrir reprodução",
+  "Reported liquidations": "Liquidações reportadas",
   // Axis dates.
   Jan: "jan",
   Feb: "fev",
@@ -276,7 +283,6 @@ export const liquidations: Catalog = {
   "{n} positions": "posições: {n}",
   "Whale shorts": "Shorts de baleias",
   "Within 5% of the mark": "Até 5% da marcação",
-  "longs below / shorts above": "longs abaixo / shorts acima",
   Accounts: "Contas",
   "read a median {age}": "lidas há uma mediana de {age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -338,8 +344,8 @@ export const liquidations: Catalog = {
     "A maior delas foi um long de {usd} na {venue} a {price}, {ago}.",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "A maior delas foi um short de {usd} na {venue} a {price}, {ago}.",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "Das posições de baleias de $1M ou mais acompanhadas na Hyperliquid, Lighter e dYdX, {longs} em longs seriam liquidados até 5% abaixo do preço e {shorts} em shorts até 5% acima.",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "Entre as posições de baleias de $1M ou mais acompanhadas na Hyperliquid, Lighter e dYdX, {longs} em longs e {shorts} em shorts têm preços de liquidação a até 5% do preço de marcação do respetivo mercado.",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window}, {total} em posições foram liquidados em {assets}, em {venues}, {sides}.",
   "The most liquidated: {list}.": "Os mais liquidados: {list}.",

@@ -10,6 +10,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "リアルタイム市場データ",
+  "Compare live funding rates": "現在の資金調達率を比較",
+  "No funding rates match these filters.": "この条件に一致する資金調達率はありません。",
   // shared helpers
   flat: "横ばい",
   crypto: "暗号資産",
@@ -358,14 +361,9 @@ export const pages: Catalog = {
   "Page not found.": "ページが見つかりません。",
   "Nothing lives at {path}.": "{path} には何もありません。",
   "See today's widest spreads": "今日の最大スプレッドを見る",
-  "A runner sprinting": "全力疾走するランナー",
-  "Data center busy": "データセンター混雑中",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "データセンターが混雑しており、ランナーが対応中です。しばらくしてから再度お試しください。",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "データセンターは大混雑で、ただいまぐるぐる全力疾走中です",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "サーバーは悲鳴を上げ、資金調達率は燃え上がり、インターン1人が全部を走って回しています。外の空気でも吸って、しばらくしてからまたどうぞ。",
+  "Market data is temporarily unavailable": "市場データは一時的に利用できません",
+  "We could not load market data for this page. Try again in a moment.":
+    "このページの市場データを読み込めませんでした。少し待ってから再試行してください。",
   "Try again": "再試行",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "この銘柄をショート",
@@ -591,4 +589,18 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "ライブデータが遅れています。これはこのページの最後に保存されたコピー（{ago}に作成）で、データベースが再び応答すると自動的に更新されます。",
+  "Crypto liquidation cascade alerts on Telegram": "Telegramで受け取る暗号資産の清算カスケード通知",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "暗号資産の清算カスケードをTelegramで個別に通知します。最大30銘柄または全銘柄を選び、最低規模を100万〜1億ドルに設定し、ロング・ショート・両方から選べます。",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "監視中のカスケードが条件に合うとAirRatesが通知します。通知には規模、清算された側、銘柄のカスケードページへのリンクが含まれます。",
+  "Choose what to receive": "受け取る条件を選ぶ",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "最大30銘柄または全銘柄を監視できます。最低規模を100万〜1億ドルに設定し、ロングの清算、ショートの清算、または両方を選べます。",
+  "Set up in three steps": "3つの手順で設定",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "無料アカウントを作成し、Alertsを開いて個人用Telegramチャットを接続します。通知は接続したチャットにのみ届き、グループには投稿されません。",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "通知は検出された清算の情報です。売買の推奨や将来価格の予測ではありません。",
+  "Telegram alerts": "Telegram通知",
 };

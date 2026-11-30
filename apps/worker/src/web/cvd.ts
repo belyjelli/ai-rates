@@ -1719,6 +1719,19 @@ export function cvd(data: {
     ? tr("Newest bucket {age}.", { age: esc(ageText(flow.newest, now)) })
     : "";
 
+  const lastBar = flow.bars.at(-1);
+  const newest = flow.newest?.getTime();
+  const lastBarEnd = lastBar
+    ? lastBar.bucket_start.getTime() + CVD_INTERVALS[params.interval].barMinutes * 60_000
+    : 0;
+  const ready =
+    !detailShown && flow.asset_class !== null && newest !== undefined && newest < lastBarEnd
+      ? ` data-market-ready="chart" data-market-at="${newest}"`
+      : "";
+  const chartStatus = `<p class="notes" data-live="cvd-asof">${ready ? `<span${ready}>${lag}</span>` : lag}</p>`;
+  const chartPanel = `${chartStatus}
+<div id="cvd-chart" class="cvd-anchor">${chart}${flow.bars.length ? KC_HOST : ""}</div>`;
+
   // In the Detail view the asset's own figures take the place of the tiles and the chart.
   const shown =
     detailShown && data.detail
@@ -1730,13 +1743,13 @@ export function cvd(data: {
           markets: data.detail.markets,
           params,
           base: assetInAddress ? selfPath : CHART_PATH,
-        })}</div>`
+        })}</div>${chartStatus}`
       : rateOnly && flow.rate
         ? `${rateTiles({ asset, rate: flow.rate, detail: flow.rate_detail ?? null, price: rows.find((row) => row.asset === asset && row.asset_class === "fx")?.price ?? null, now })}
-<div id="cvd-chart" class="cvd-anchor">${chart}${flow.bars.length ? KC_HOST : ""}</div>
+${chartPanel}
 ${rateTables({ asset, detail: flow.rate_detail ?? null, rows, params, now })}`
-        : `${tiles}
-<div id="cvd-chart" class="cvd-anchor">${chart}${flow.bars.length ? KC_HOST : ""}</div>`;
+        : `${chartPanel}
+${tiles}`;
 
   // An asset's chart is its own page to a search engine (until 2026-11-14 every /chart/<asset> named
   // /chart as its canonical address). BTC is the bare /chart, so it stays the hub.
@@ -1787,7 +1800,6 @@ ${shown}
 <script>${PICK_SCRIPT}</script>
 <script>${CVD_SWITCH_SCRIPT}</script>
 <script>${FUND_SCRIPT}</script>
-<p class="notes" data-live="cvd-asof">${lag}</p>
 ${empty}`,
   });
 }

@@ -512,7 +512,6 @@ export const KCHART_SCRIPT = `(() => {
     if (!host.isConnected) return;
     const colors = { ink: css("--ink", "#d8d8d8"), muted: css("--muted", "#7a7a7a"), rule: css("--rule", "#242424"), band: css("--band", "#0e0e0e"), bg: css("--bg", "#000"), long: css("--long", "#5f87ff"), short: css("--short", "#ff5f5f"), accent: css("--accent", "#c8f5a8"), em: css("--em", "#b69cff") };
     host.hidden = false;
-    anchor.classList.add("kc-on");
     // Looked up per label: the library can arrive before localtime.ts's script has run.
     const words = (ms) => {
       const T = window.airratesTime;
@@ -604,6 +603,7 @@ export const KCHART_SCRIPT = `(() => {
       if (r) ts.setVisibleLogicalRange(r);
       return shot;
     };
+    anchor.classList.add("kc-on");
     charts.add(st);
   };
 
@@ -613,7 +613,12 @@ export const KCHART_SCRIPT = `(() => {
       const el = st.anchor.querySelector(".kc-data");
       if (el && el !== st.el) { st.el = el; merge(st, JSON.parse(el.textContent)); }
     }
-    for (const host of document.querySelectorAll("[data-kc]:not([data-kc-on])")) mount(host);
+    for (const host of document.querySelectorAll("[data-kc]:not([data-kc-on])")) {
+      mount(host).catch(() => {
+        host.hidden = true;
+        host.replaceChildren();
+      });
+    }
   };
   scan();
   new MutationObserver(scan).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });

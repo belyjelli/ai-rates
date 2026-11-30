@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { VENUES } from "@ai-rates/venues";
+import { BUILD } from "../build-info";
 import { divergence, flowRatio } from "../web/cvd";
 import type { Locale } from "../web/i18n";
 import { icon } from "../web/icons";
+import { LIQUIDATION_TABS } from "../web/liquidations";
+import { localizeHtml, routeLocale } from "../web/locale-path";
 import { htmlToMarkdown } from "../web/markdown";
 import { bestPair, pivot } from "../web/pages";
 import { BOOK_SCRIPT } from "../web/whales";
@@ -161,6 +164,7 @@ function fakeData(overrides: Partial<DataSource> = {}) {
     hourlyFunding: async () => [],
     verifiedPairs: async () => [],
     bestVerifiedPair: async () => null,
+    liquidationReplay: async () => [],
     liquidationMap: async () => ({
       cells: [],
       columnTotals: [],
@@ -504,6 +508,57 @@ const get = (path: string, data: DataSource) =>
   handleApp(new Request(`https://airates.test${path}`), { data, now: () => NOW });
 
 describe("pages", () => {
+  test("every public fixture URL in the sitemap serves a complete localized page", async () => {
+    const { data } = fakeData({
+      heatmap: async () => [
+        {
+          asset_class: "crypto",
+          base: "BTC",
+          venue_id: "gate",
+          venue_symbol: "BTC_USDT",
+          apr: 1,
+          apr_7d: null,
+          apr_30d: null,
+          apr_60d: null,
+          open_interest_usd: 1000,
+          asset_oi_usd: 2000,
+        },
+      ],
+    });
+    const index = await (await get("/sitemap.xml", data)).text();
+    const urls = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1] as string);
+    expect(urls.length).toBeGreaterThan(100);
+    expect(urls).toContain("https://airrates.net/ru/price-pair/BTC");
+    for (const url of [
+      ...urls,
+      "https://airrates.net/settings",
+      "https://airrates.net/referrals",
+    ]) {
+      const request = new Request(url);
+      const localized = routeLocale(request);
+      const routed = localized?.kind === "localized" ? localized : null;
+      const response = await handleApp(routed?.request ?? request, {
+        data,
+        now: () => NOW,
+        ...(routed ? { locale: routed.locale } : {}),
+      });
+      expect(response.status, url).toBe(200);
+      const html = await localizeHtml(response, routed?.locale ?? null).text();
+      expect(html, url).toContain("<main");
+      expect(html, url).not.toContain('class="busy" role="status"');
+    }
+  });
+
+  test("malformed page and data URLs return their intended error formats", async () => {
+    const { data } = fakeData();
+    const page = await get("/liquidations/%E0%A4%A", data);
+    expect(page.status).toBe(404);
+    expect(page.headers.get("content-type")).toContain("text/html");
+    const replay = await get("/data/liquidation-replay/crypto/%E0%A4%A/1795779600000", data);
+    expect(replay.status).toBe(400);
+    expect(await replay.json()).toEqual({ error: "bad_request" });
+  });
+
   test("home shows the widest pair as the hero and a top-spreads table", async () => {
     const { data, calls } = fakeData();
     const res = await get("/", data);
@@ -544,8 +599,8 @@ describe("pages", () => {
   test("every page carries its build, so open tabs can tell a deploy landed", async () => {
     const { data } = fakeData();
     const html = await (await get("/rates", data)).text();
-    // BUILD.commit is null outside Workers Builds, so tests see an empty stamp and live.ts never reloads.
-    expect(html).toMatch(/<body data-rendered="\d+" data-build="">/);
+    const body = html.match(/<body data-rendered="\d+" data-build="([^"]*)">/);
+    expect(body?.[1]).toBe(BUILD.commit ?? "");
   });
 
   test("the asset page offers its best pair's backtest as a button, not a link in the sentence", async () => {
@@ -1984,6 +2039,18 @@ describe("pages", () => {
     });
   });
 
+  test("all liquidation tabs serve fragments on both hub and asset routes", async () => {
+    const { data } = fakeData({ liquidationMap: async () => liqMap() });
+    for (const path of ["/liquidations", "/liquidations/ETH"]) {
+      for (const panel of LIQUIDATION_TABS) {
+        const url = `${path}?panel=${panel}`;
+        const response = await get(url, data);
+        expect(response.status, url).toBe(200);
+        expect(await response.text(), url).toContain('class="lazy-body"');
+      }
+    }
+  });
+
   describe("the Cascades tab", () => {
     const at = (minutesAgo: number) =>
       new Date(Math.floor(NOW / 60_000) * 60_000 - minutesAgo * 60_000);
@@ -2021,8 +2088,13 @@ describe("pages", () => {
 
     test("loads only when opened, then lists each cascade with the price around it", async () => {
       const calls: string[] = [];
+      let assetReads = 0;
       const { data } = fakeData({
         liquidationMap: async () => liqMap(),
+        liquidationAsset: async () => {
+          assetReads++;
+          return liqAsset();
+        },
         liquidationCascades: async ({ base, windowHours }) => {
           calls.push(`cascades ${base} ${windowHours}`);
           return read;
@@ -2035,16 +2107,22 @@ describe("pages", () => {
       const page = await (await get("/liquidations/ETH", data)).text();
       expect(page).toContain('data-lazy="/liquidations/ETH?panel=cascades"');
       expect(page).toContain(">ETH cascades<");
+      expect(page).toContain('href="#cascades" data-replay-entry="liquidations">Cascade replay');
+      expect(page).not.toContain("data-replay-url=");
       expect(calls).toEqual([]);
 
       const html = await tab("/liquidations/ETH", "cascades", data);
       // Bars back to an hour before the oldest cascade, 5 hours ago, in 5-minute candles.
       expect(calls).toEqual(["cascades ETH 24", "bars 6 5"]);
+      expect(assetReads).toBe(1);
+      expect(html).toContain('data-featured-replay data-replay-entry="featured" href="/liquidations/ETH?window=24h#cascades/');
       expect(html).toContain('<p class="cvd-big">2</p>');
       expect(html).toContain("$3.5M longs");
       expect(html).toContain("$3.2M shorts");
       // Newest first: the short cascade, its hour not yet run.
-      const rows = [...html.matchAll(/<tr><td class="dim">.*?<\/tr>/g)].map((m) => m[0]);
+      const rows = [...html.matchAll(/<tr><td><a class="lq-replay-track".*?<\/tr>/g)].map(
+        (m) => m[0],
+      );
       expect(rows).toHaveLength(2);
       expect(rows[0]).toContain('<td class="lq-ink-s">shorts 100%</td>');
       expect(rows[0]).toContain('<td class="num dim">later</td>');
@@ -2061,6 +2139,51 @@ describe("pages", () => {
         '<p class="cvd-big cvd-up">+2.2%</p><p class="dim"><span class="lq-ink-l">higher in 1 of 1</span>',
       );
       expect(html).toContain('data-lq-swap="cascades"');
+      expect(html).toContain(`/liquidations/ETH?window=24h#cascades/${at(300).getTime()}`);
+      expect(html).toContain(`/data/liquidation-replay/crypto/ETH/${at(300).getTime()}`);
+    });
+
+    test("replays one verified cascade with bounded price and liquidation reads", async () => {
+      const start = at(300).getTime();
+      const route = `/data/liquidation-replay/crypto/ETH/${start}?venue=binance&market=ETHUSDT`;
+      let replayReads = 0;
+      const { data } = fakeData({
+        liquidationMap: async () => {
+          throw new Error("replay must not read the market map");
+        },
+        liquidationCascades: async () => read,
+        liquidationReplay: async ({ base, assetClass, fromMs, toMs }) => {
+          replayReads++;
+          expect({ base, assetClass }).toEqual({ base: "ETH", assetClass: "crypto" });
+          expect(fromMs % 300_000).toBe(0);
+          expect(toMs - fromMs).toBeLessThanOrEqual(36 * 300_000);
+          return [{ bucket_start: new Date(fromMs), long_usd: 1000, short_usd: 500, events: 2 }];
+        },
+        cvdHistory: async ({ fromMs, toMs, ref }) => {
+          expect(ref).toEqual({ venue: "binance", symbol: "ETHUSDT" });
+          return bars.filter((bar) => +bar.bucket_start >= fromMs && +bar.bucket_start < toMs);
+        },
+      });
+
+      const response = await get(route, data);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+      const body = (await response.json()) as {
+        start: number;
+        end: number;
+        fromMs: number;
+        candles: unknown[];
+        flows: number[][];
+      };
+      expect(body.start).toBe(start);
+      expect(body.end).toBe(start + 120_000);
+      expect(body.candles.length).toBeGreaterThan(0);
+      expect(body.flows).toEqual([[body.fromMs, 1000, 500, 2]]);
+      expect((await get(route.replace(String(start), String(start + 60_000)), data)).status).toBe(
+        404,
+      );
+      expect((await get(route.replace(String(start), String(start + 1)), data)).status).toBe(400);
+      expect(replayReads).toBe(1);
     });
 
     test("no cascade reads no bars, and says what the usual pace is", async () => {
@@ -2241,18 +2364,18 @@ describe("pages", () => {
       expect(words).toContain("The largest single one was a <b>$2.4M</b> long on OKX at 2,380.5,");
       // The whale map's "Within 5% of the mark" tile, in words: the $2M long 5% from liquidation.
       expect(words).toContain(
-        'watched on Hyperliquid, Lighter and dYdX, <b class="lq-ink-l">$2.0M</b> of longs would be liquidated within 5% below the price and <b class="lq-ink-s">$0</b> of shorts within 5% above.',
+        'watched on Hyperliquid, Lighter and dYdX, <b class="lq-ink-l">$2.0M</b> in longs and <b class="lq-ink-s">$0</b> in shorts have liquidation prices within 5% of their market’s mark price.',
       );
       expect(words).toContain('data-lq-brief="/liquidations/ETH"');
-      // The whale book is read for the page now, so its tab ships drawn too.
+      // The fallback summary read still supplies the sentence, while the full whale map stays lazy.
       expect(whales).toEqual(["ETH"]);
-      expect(html).not.toContain('data-lazy="/liquidations/ETH?panel=whales"');
+      expect(html).toContain('data-lazy="/liquidations/ETH?panel=whales"');
       expect(calls.map((call) => call.base)).toEqual(["ETH"]);
       // The list is the asset's: named for it, and no asset column.
       expect(html).toContain(">ETH largest liquidations<");
       const panel = html.slice(html.indexOf('data-tab-panel="largest"'));
       expect(panel.slice(0, panel.indexOf("</table>"))).not.toContain("<th>Asset</th>");
-      expect(panel).toContain('href="/liquidations#largest" data-lq-swap="largest">All assets<');
+      expect(panel).toContain('data-lazy="/liquidations/ETH?panel=largest"');
     });
 
     test("an asset with nothing closed in the window says so, rather than a total of zero", async () => {
@@ -2320,10 +2443,7 @@ describe("pages", () => {
       await get("/liquidations?order=newest", data);
       expect(calls).toEqual([]);
       await get("/liquidations/ETH?order=newest", data);
-      expect(calls.map((call) => [call.order, call.minUsd, call.limit])).toEqual([
-        ["time", 100_000, 50],
-        ["size", 0, 1],
-      ]);
+      expect(calls.map((call) => [call.order, call.minUsd, call.limit])).toEqual([["size", 0, 1]]);
       // A venue the window has no closes from reads as every feed.
       calls.length = 0;
       await tab("/liquidations?venue=bybit", "largest", data);
@@ -3721,7 +3841,7 @@ describe("pages", () => {
     expect(logs).toContain("/status: connection refused");
 
     const html = await response.text();
-    expect(html).not.toContain("The data center is getting too busy");
+    expect(html).not.toContain("Market data is temporarily unavailable");
     expect(html).toContain("The collector's database could not be read just now");
 
     // One row per exchange the site catalogues, from the Worker's own copy of the list.
@@ -3900,6 +4020,13 @@ describe("pages", () => {
     expect(pairRows).toContain("−283.5");
     // The mismatched instrument never sets a price in any direction.
     expect(pairRows).not.toContain("ONE-MISMATCH");
+  });
+
+  test("a listed asset's price page stays available while quotes are missing", async () => {
+    const { data } = fakeData();
+    const res = await get("/price-pair/BTC", data);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("No exchange is quoting a BTC book right now.");
   });
 
   test("price-pair 404s for an asset nobody quotes", async () => {
@@ -4319,6 +4446,42 @@ describe("pages", () => {
     expect(long).toContain("+3.00%");
     // The live column must not leak into the 60d view.
     expect(long).not.toContain("+12.0%");
+  });
+
+  test("a bookmarked rates view keeps its symbol and exchanges across timeframes", async () => {
+    const { data } = fakeData({
+      heatmap: async (options) => {
+        expect(options).toMatchObject({
+          symbol: "BTC",
+          venueIds: ["bybit", "gate"],
+          minVenues: 1,
+          timestamps: true,
+        });
+        return [
+          {
+            base: "BTC",
+            asset_class: "crypto",
+            venue_id: "gate",
+            venue_symbol: "BTC-USDT",
+            observed_at: new Date(NOW - 20_000),
+            apr: 12,
+            apr_7d: 10,
+            apr_30d: 8,
+            apr_60d: 6,
+            open_interest_usd: 1_000,
+            asset_oi_usd: 1_000,
+          },
+        ];
+      },
+    });
+
+    const response = await get("/rates?symbol=btc&venues=gate&venues=bybit&tf=7d", data);
+    const html = await response.text();
+    expect(response.headers.get("x-robots-tag")).toBe("noindex, follow");
+    expect(html).toContain('name="symbol" value="BTC"');
+    expect(html).toContain('<option value="gate" selected>');
+    expect(html).toContain("/rates?tf=30d&symbol=BTC&venues=bybit%2Cgate");
+    expect(html).toContain(`data-market-ready="rates" data-market-at="${NOW - 20_000}"`);
   });
 
   describe("rates gamma exposure tab", () => {
@@ -4959,8 +5122,7 @@ describe("pages", () => {
     expect(res.status).toBe(200);
     expect(html).toContain('<h1 class="has-help">About airrates<');
     expect(html).toContain("Recent changes");
-    // The tests run on the committed placeholder, which says so rather than inventing a commit.
-    expect(html).toContain("commit <b>not recorded</b>");
+    expect(html).toContain(`commit <b>${BUILD.commit?.slice(0, 7) ?? "not recorded"}</b>`);
     expect(html).toContain("4,286 markets");
     // Every page's footer links it, so it is reachable from anywhere.
     expect(await (await get("/", data)).text()).toContain('<a href="/about">about</a>');
@@ -5187,7 +5349,7 @@ describe("pages", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     // Told when to come back, so a client does not retry in a loop against a database that is down.
     expect(res.headers.get("retry-after")).toBe("10");
-    expect(await res.text()).toContain("The data center is getting too busy");
+    expect(await res.text()).toContain("Market data is temporarily unavailable");
     expect(logs).toEqual(["/: connection refused"]);
   });
 
@@ -5212,7 +5374,7 @@ describe("pages", () => {
     expect(page.headers.get("retry-after")).toBe("10");
     // Temporary, so never "noindex": Googlebot read that as "drop this page" through the outage.
     expect(page.headers.get("x-robots-tag")).toBeNull();
-    expect(await page.text()).toContain("The data center is getting too busy");
+    expect(await page.text()).toContain("Market data is temporarily unavailable");
     const api = unavailableResponse("/v1/screener", NOW);
     expect(api.headers.get("content-type")).toContain("application/json");
     // "/v1x" is a page, not the API: the prefix is a path segment, not a string prefix.
@@ -5396,6 +5558,8 @@ describe("cvd", () => {
     const html = await response.text();
 
     expect(seen).toEqual([{ windowHours: 24, barMinutes: 15, base: "BTC", assetClass: null }]);
+    expect(html.indexOf('id="cvd-chart"')).toBeLessThan(html.indexOf('data-live="cvd-tiles"'));
+    expect(html).toContain(`data-market-ready="chart" data-market-at="${flow().newest?.getTime()}"`);
     // Two of four assets net bought.
     expect(html).toContain('data-u="breadth">50.0%<');
     expect(html).toContain('data-u="bullish">1<');

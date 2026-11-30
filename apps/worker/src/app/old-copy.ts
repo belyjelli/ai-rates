@@ -28,12 +28,13 @@ export function withOldCopyNotice(response: Response, now: number, locale: Local
   if (!(response.headers.get("content-type") ?? "").includes("text/html")) return response;
   const ageMs = Number(response.headers.get("age")) * 1000;
   if (!Number.isFinite(ageMs) || ageMs < OLD_COPY_MS) return response;
-  const notice = withLocale(locale, () =>
-    tr(
+  const notice = withLocale(locale, () => {
+    const message = tr(
       "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.",
       { ago: since(new Date(now - ageMs), now) },
-    ),
-  );
+    );
+    return `${message} <a href="">${tr("Try again")}</a>`;
+  });
   // Classes the stylesheet already has, so a copy rendered by an older build shows it the same way.
   const html = `<p class="xq-lede lqc-warn" role="status" data-old-copy>${notice}</p>`;
   return new HTMLRewriter()

@@ -15,6 +15,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "Повтор недоступен. Выберите каскад, чтобы попробовать снова.",
+  "Copy replay link": "Копировать ссылку на повтор",
+  "Replay link copied": "Ссылка на повтор скопирована",
+  "Cascade replay": "Повтор каскада",
+  "Open replay": "Открыть повтор",
+  "Reported liquidations": "Зарегистрированные ликвидации",
   // Axis dates.
   Jan: "янв",
   Feb: "фев",
@@ -279,7 +286,6 @@ export const liquidations: Catalog = {
   "{n} positions": "позиций: {n}",
   "Whale shorts": "Шорты китов",
   "Within 5% of the mark": "В пределах 5% от маркировки",
-  "longs below / shorts above": "лонги ниже / шорты выше",
   Accounts: "Аккаунты",
   "read a median {age}": "медиана чтения: {age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -340,8 +346,8 @@ export const liquidations: Catalog = {
     "Крупнейшая — лонг на {usd} на {venue} по {price}, {ago}.",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "Крупнейшая — шорт на {usd} на {venue} по {price}, {ago}.",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "Из отслеживаемых позиций китов от $1M на Hyperliquid, Lighter и dYdX в пределах 5% ниже цены ликвидировались бы лонги на {longs}, а в пределах 5% выше — шорты на {shorts}.",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "Среди отслеживаемых позиций китов от $1M на Hyperliquid, Lighter и dYdX цена ликвидации отличается от цены маркировки соответствующего рынка не более чем на 5% у лонгов на {longs} и шортов на {shorts}.",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window} принудительно закрыто позиций на {total} ({assets}, {venues}), {sides}.",
   "The most liquidated: {list}.": "Больше всего ликвидаций: {list}.",

@@ -35,6 +35,7 @@ const LOCALIZED_SECTIONS: ReadonlySet<string> = new Set([
   "price-pair",
   "sentiment",
   "glossary",
+  "alerts",
   "status",
   "keys",
   "settings",
@@ -189,15 +190,18 @@ export function localizeHtml(response: Response, locale: Locale | null): Respons
       },
     });
   if (prefix) {
-    rewriter = rewriter.on("a[href], form[action]", {
-      element(element) {
-        const attribute = element.tagName === "form" ? "action" : "href";
+    const rewriteRelative = (attribute: string) => ({
+      element(element: AttributeElement) {
         const value = element.getAttribute(attribute);
         if (value === null) return;
         const next = prefixHref(prefix, value);
         if (next !== value) element.setAttribute(attribute, next);
       },
     });
+    rewriter = rewriter
+      .on("a[href]", rewriteRelative("href"))
+      .on("form[action]", rewriteRelative("action"))
+      .on("[data-lazy]", rewriteRelative("data-lazy"));
   }
   return rewriter.transform(response);
 }

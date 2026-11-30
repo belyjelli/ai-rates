@@ -13,6 +13,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "リプレイを読み込めません。カスケードを選んで再試行してください。",
+  "Copy replay link": "リプレイのリンクをコピー",
+  "Replay link copied": "リンクをコピーしました",
+  "Cascade replay": "カスケードのリプレイ",
+  "Open replay": "リプレイを開く",
+  "Reported liquidations": "報告された清算",
   // Axis dates.
   Jan: "1月",
   Feb: "2月",
@@ -277,7 +284,6 @@ export const liquidations: Catalog = {
   "{n} positions": "{n} ポジション",
   "Whale shorts": "クジラのショート",
   "Within 5% of the mark": "マーク価格から 5% 以内",
-  "longs below / shorts above": "下にロング / 上にショート",
   Accounts: "アカウント",
   "read a median {age}": "取得時刻の中央値：{age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -338,8 +344,8 @@ export const liquidations: Catalog = {
     "単独で最大は {venue} の {usd} のロングで、{price} で約定、{ago}。",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "単独で最大は {venue} の {usd} のショートで、{price} で約定、{ago}。",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "Hyperliquid、Lighter、dYdX で監視している $1M 以上のクジラのポジションのうち、価格の下 5% 以内で {longs} のロングが、上 5% 以内で {shorts} のショートが清算されます。",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "Hyperliquid、Lighter、dYdX で監視している $1M 以上のクジラのポジションのうち、清算価格が各市場のマーク価格の上下 5% 以内にあるのは、ロング {longs}、ショート {shorts} です。",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window}、{venues}で {assets}のポジション {total} が強制決済されました。{sides}。",
   "The most liquidated: {list}.": "清算が最も多いのは：{list}。",

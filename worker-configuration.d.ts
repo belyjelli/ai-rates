@@ -5,6 +5,7 @@ interface __BaseEnv_Env {
 	HYPERDRIVE: Hyperdrive;
 	ANAL: AnalyticsEngineDataset;
 	BACKTEST_LIMITER: RateLimit;
+	COLD_RENDER_LIMITER: RateLimit;
 	PROBE: DurableObjectNamespace<import("./apps/worker/src/index").ProbeDO>;
 	REFERRALS: DurableObjectNamespace<import("./apps/worker/src/index").ReferralStoreDO>;
 	PINS: DurableObjectNamespace<import("./apps/worker/src/index").PinStoreDO>;

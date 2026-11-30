@@ -1,6 +1,6 @@
 import type { Overview } from "../app/data";
 import { BUILD } from "../build-info";
-import { GA_TAG, INTERACTION_SCRIPT } from "./analytics";
+import { GA_TAG, INTERACTION_SCRIPT, MARKET_ANALYTICS_SCRIPT } from "./analytics";
 import { awaitScript } from "./await";
 import { SEARCH_CSS, searchButton, searchDialog, searchScript } from "./command";
 import { durationStrings, esc, sentimentLabel, sentimentTone, since } from "./format";
@@ -1348,7 +1348,7 @@ form.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;margi
 .field{display:grid;gap:3px;color:var(--muted);text-transform:lowercase}
 .field select{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;min-width:110px}
 /* Fees are typed, not picked: same box as a select so the row still reads as one control strip. */
-.field input[type=number]{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
+.field input[type=number],.field .rates-symbol{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
 .field input[type=number]::placeholder{color:var(--dim)}
 fieldset.field{border:0;margin:0;padding:0;display:grid}
 fieldset.field legend{padding:0;margin-bottom:3px}
@@ -1369,22 +1369,7 @@ a.btn[aria-busy=true],button[aria-busy=true]{color:var(--bg);background:var(--ac
 .spin{display:inline-block;box-sizing:border-box;width:1em;height:1em;margin-right:7px;vertical-align:-.15em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none;border-right-color:currentColor;opacity:.55}}
-/* The "data center is busy" page (pages.unavailable): a stick-figure runner, all CSS-driven. */
 .busy{text-align:center;padding:28px 0}
-.runner{width:200px;max-width:70%;height:auto;color:var(--accent);overflow:visible}
-.runner *{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.runner .head{fill:currentColor;stroke:none}
-.runner .limb{animation:run-swing .6s ease-in-out infinite alternate}
-.runner .shin{animation:run-knee .6s ease-in-out infinite alternate}
-.runner .lag{animation-delay:-.6s;animation-direction:alternate-reverse}
-.runner .lag .shin,.runner .lag.shin{animation-direction:alternate-reverse}
-.runner .body{animation:run-bob .3s ease-in-out infinite alternate}
-.runner .ground{stroke:var(--dim);stroke-width:2;stroke-dasharray:10 14;animation:run-ground .45s linear infinite}
-@keyframes run-swing{from{transform:rotate(-45deg)}to{transform:rotate(45deg)}}
-@keyframes run-knee{from{transform:rotate(5deg)}to{transform:rotate(70deg)}}
-@keyframes run-bob{to{transform:translateY(-2px)}}
-@keyframes run-ground{to{stroke-dashoffset:-24}}
-@media (prefers-reduced-motion:reduce){.runner *{animation:none!important}}
 input[type=checkbox]{accent-color:var(--accent)}
 .actions a:not(.btn){color:var(--muted)}
 .headline{font:700 clamp(24px,5vw,44px)/1 var(--mono);margin:0}
@@ -1519,6 +1504,7 @@ export function layout(options: {
   path: string;
   body: string;
   overview?: Overview | null;
+  marketUnavailable?: boolean;
   now: number;
 }): string {
   const { title, description, path, body, overview, now } = options;
@@ -1588,7 +1574,7 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 <a class="dock-item" href="${TELEGRAM_URL}" target="_blank" rel="noopener" title="${tr("Join the airrates group on Telegram: @airratesnet")}">${icon("send")}<span>${tr("telegram")}</span></a>
 <p class="dock-note">${coverage}</p>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false" aria-label="${tr("Language")}" title="${esc(LOCALE_INFO[currentLocale()].name)}">${icon("globe")}</button><nav class="dock-menu" aria-label="${tr("Language")}">${languages}</nav></div>
-<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu" aria-label="${tr("menu")}"><a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a><a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a><a href="/status">${tr("status")}</a><a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a><a href="/about">${tr("about")}</a><a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a><a href="/probe">${tr("geo-probe")}</a><a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a><a href="/referrals">${tr("referral links")}</a><a href="/legal">${tr("legal &amp; privacy")}</a><a href="/tos">${tr("terms")}</a><p class="dock-menu-note">${disclaimer}</p></nav></div>
+<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu" aria-label="${tr("menu")}"><a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a><a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a><a href="/status">${tr("status")}</a><a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a><a href="/about">${tr("about")}</a><a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a><a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a><a href="/probe">${tr("geo-probe")}</a><a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a><a href="/referrals">${tr("referral links")}</a><a href="/legal">${tr("legal &amp; privacy")}</a><a href="/tos">${tr("terms")}</a><p class="dock-menu-note">${disclaimer}</p></nav></div>
 </div></footer>
 ${searchDialog()}
 <script>${pageScript()}</script>
@@ -1603,6 +1589,7 @@ ${narrator ? `<script>${narratorScript()}</script>\n` : ""}<script>${hotkeyScrip
 <script>${shareScript()}</script>
 <script>${WEBMCP_SCRIPT}</script>
 <script>${INTERACTION_SCRIPT}</script>
+${path === "/chart" || path.startsWith("/chart/") || path === "/rates" || path === "/liquidations" || path.startsWith("/liquidations/") || options.marketUnavailable ? `<script>${MARKET_ANALYTICS_SCRIPT}</script>` : ""}
 </body>
 </html>`;
 }

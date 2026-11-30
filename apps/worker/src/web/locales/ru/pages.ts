@@ -11,6 +11,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "Рыночные данные в реальном времени",
+  "Compare live funding rates": "Сравнить текущие ставки финансирования",
+  "No funding rates match these filters.": "Нет ставок финансирования, соответствующих этим фильтрам.",
   // shared helpers
   flat: "флэт",
   crypto: "крипто",
@@ -360,14 +363,9 @@ export const pages: Catalog = {
   "Page not found.": "Страница не найдена.",
   "Nothing lives at {path}.": "По адресу {path} ничего нет.",
   "See today's widest spreads": "Самые широкие спреды сегодня",
-  "A runner sprinting": "Бегущий спринтер",
-  "Data center busy": "Дата-центр перегружен",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "Дата-центр перегружен, и бегун уже в пути. Попробуйте позже.",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "Дата-центр перегружен и сейчас бегает по кругу",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "Все серверы кричат, ставки финансирования горят, а один стажёр тащит всё это на своих двоих. Сходите потрогать траву и попробуйте позже.",
+  "Market data is temporarily unavailable": "Рыночные данные временно недоступны",
+  "We could not load market data for this page. Try again in a moment.":
+    "Не удалось загрузить рыночные данные для этой страницы. Попробуйте ещё раз через несколько секунд.",
   "Try again": "Повторить",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "шорт этого контракта",
@@ -596,4 +594,18 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "Данные в реальном времени задерживаются. Это последняя сохранённая копия страницы, созданная {ago}; она обновится сама, когда база данных снова ответит.",
+  "Crypto liquidation cascade alerts on Telegram": "Уведомления о каскадах ликвидаций в Telegram",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "Получайте личные уведомления в Telegram об обнаруженных каскадах криптоликвидаций. Выберите до 30 активов или все, задайте порог от 1 до 100 млн долларов и укажите лонги, шорты или оба направления.",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "AirRates отправит сообщение, когда наблюдаемый каскад соответствует вашим правилам. В каждом уведомлении указаны его размер, ликвидированная сторона и ссылка на страницу каскадов актива.",
+  "Choose what to receive": "Выберите, что получать",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "Следите за 30 активами или за всеми. Установите минимальный размер каскада от 1 до 100 млн долларов и выберите ликвидации лонгов, шортов или оба направления.",
+  "Set up in three steps": "Настройка в три шага",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "Создайте бесплатный аккаунт, откройте раздел Alerts и подключите личный чат Telegram. Бот отправляет уведомления только в привязанный чат и не публикует их в группах.",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "Эти сообщения информируют об обнаруженной ликвидационной активности. Это не торговые рекомендации и не прогнозы.",
+  "Telegram alerts": "Уведомления Telegram",
 };

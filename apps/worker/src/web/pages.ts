@@ -45,6 +45,7 @@ import {
   DEFAULT_BACKTEST_DAYS,
   DEFAULT_CONVERGENCE_SIZE,
   DEFAULT_FILTERS,
+  DEFAULT_HEATMAP_LIMIT,
   filtersToQuery,
   HEATMAP_TIMEFRAMES,
   heatmapToQuery,
@@ -354,7 +355,12 @@ export function home(data: {
     overview: data.overview,
     now: data.now,
     body: `${spreadsAgentBrief(data.pairs, data.verified)}
+<h1>${tr("Crypto funding rate arbitrage across perp exchanges")}</h1>
 ${hero}
+<section id="market-views">
+<div class="section-head"><h2>${tr("Live market data")}</h2><a href="/liquidations#cascades" data-replay-entry="home">${tr("Cascade replay")} <span aria-hidden="true">→</span></a></div>
+<p><a href="/rates">${tr("Compare live funding rates")}</a>${top ? ` · <a href="/rates${esc(heatmapToQuery({ tf: "now", limit: DEFAULT_HEATMAP_LIMIT, offset: 0, symbol: top.asset }))}">${esc(top.asset)}: ${formatApr(top.spread_apr)}</a>` : ""}</p>
+</section>
 ${betsSection()}
 <section>
 <div class="section-head"><h2>${tr("Widest spreads")}</h2><a href="/screener">${tr("Open the screener")}</a></div>
@@ -1061,14 +1067,32 @@ export function heatmap(data: {
     rows.length >= params.limit,
   )}</div>`;
 
+  const venueOptions = VENUES.filter((venue) => !venue.aliasOf && !venue.retired).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+  const filters = `<form class="filters" method="get" action="/rates">
+${params.tf === "now" ? "" : `<input type="hidden" name="tf" value="${params.tf}">`}
+${params.limit === DEFAULT_HEATMAP_LIMIT ? "" : `<input type="hidden" name="limit" value="${params.limit}">`}
+<label class="field">${tr("asset")} <input class="rates-symbol" name="symbol" value="${esc(params.symbol ?? "")}" placeholder="BTC" maxlength="24"></label>
+<label class="field">${tr("exchanges")} <select name="venues" multiple size="4">
+${venueOptions.map((venue) => `<option value="${esc(venue.id)}"${params.venueIds?.includes(venue.id) ? " selected" : ""}>${esc(venue.name)}</option>`).join("")}
+</select></label>
+<button type="submit">${tr("Apply")}</button>
+<a href="/rates${esc(heatmapToQuery({ tf: params.tf, limit: params.limit, offset: 0 }))}">${tr("Reset all")}</a>
+</form>`;
   const grid =
     rows.length === 0
-      ? `<div class="sheet-wrap"><p class="empty">${tr("No asset has live markets on two or more venues right now.")}</p></div>`
+      ? `<div class="sheet-wrap"><p class="empty">${params.symbol || params.venueIds ? tr("No funding rates match these filters.") : tr("No asset has live markets on two or more venues right now.")}</p></div>`
       : `<div class="heat-wrap"><table class="heat"><thead data-live="rates-head">${header}</thead><tbody data-live="rates">${body}</tbody></table></div>${pager}`;
 
   // Two tabs: the grid, always rendered, and the options book's gamma exposure, read only when the
   // address asks for it -- otherwise a placeholder at its own `?panel=gamma` address, so the grid's
   // readers pay nothing for a tab they never open.
+  const latest = cells.reduce<Date | null>(
+    (last, cell) =>
+      cell.observed_at && (!last || cell.observed_at > last) ? cell.observed_at : last,
+    null,
+  );
   const gammaFilled = gamma !== undefined;
   const gammaBody = gammaFilled
     ? gammaPanel({ data: gamma, params: gammaParams, heatmap: params, now })
@@ -1102,6 +1126,8 @@ ${tabBar({
 })}
 <div class="tabpanel" role="tabpanel" id="panel-rates-rates" data-tab-panel="rates" aria-labelledby="tab-rates-rates">
 <div class="tf">${strip}</div>
+${filters}
+<p class="notes" data-live="rates-asof">${latest && rows.some((row) => [...row.byVenue.values()].some((cell) => cellValue(cell) !== null)) ? `<span data-market-ready="rates" data-market-at="${latest.getTime()}">${tr("updated {value}", { value: since(latest, now) })}</span>` : ""}</p>
 ${grid}
 </div>
 <div class="tabpanel" role="tabpanel" id="${GAMMA_PANEL_ID}" data-tab-panel="gamma" aria-labelledby="tab-rates-gamma"${gammaLazy}>
@@ -1458,25 +1484,27 @@ ${helpPanel("pairs", `<p>${tr("One row per direction: buy at the first exchange,
 </table></div></div>`;
 
   const headline =
-    crossVenue === null
-      ? `<p class="lede" data-live="pp-lede">${tr("No two exchanges quote {asset} in a way that can be compared right now.", { asset: esc(name) })}</p>`
-      : `<p class="lede" data-live="pp-lede">${(() => {
-          const values = {
-            buy: `<b>${esc(venueName((lowestAsk as PriceQuote).venue_id))}</b>`,
-            sell: `<b>${esc(venueName((highestBid as PriceQuote).venue_id))}</b>`,
-            gap: `<b data-u="pp-gap">${formatGapBps(crossVenue)} bps</b>`,
-            size: `<b>${formatUsd(goodFor)}</b>`,
-          };
-          return goodFor === null
-            ? tr(
-                "Buying on {buy} and selling on {sell} quotes {gap}, though one side's resting size is unknown.",
-                values,
-              )
-            : tr(
-                "Buying on {buy} and selling on {sell} quotes {gap}, good for about {size}.",
-                values,
-              );
-        })()}</p>`;
+    quotes.length === 0
+      ? `<p class="lede" data-live="pp-lede">${tr("No exchange is quoting a {asset} book right now.", { asset: esc(name) })}</p>`
+      : crossVenue === null
+        ? `<p class="lede" data-live="pp-lede">${tr("No two exchanges quote {asset} in a way that can be compared right now.", { asset: esc(name) })}</p>`
+        : `<p class="lede" data-live="pp-lede">${(() => {
+            const values = {
+              buy: `<b>${esc(venueName((lowestAsk as PriceQuote).venue_id))}</b>`,
+              sell: `<b>${esc(venueName((highestBid as PriceQuote).venue_id))}</b>`,
+              gap: `<b data-u="pp-gap">${formatGapBps(crossVenue)} bps</b>`,
+              size: `<b>${formatUsd(goodFor)}</b>`,
+            };
+            return goodFor === null
+              ? tr(
+                  "Buying on {buy} and selling on {sell} quotes {gap}, though one side's resting size is unknown.",
+                  values,
+                )
+              : tr(
+                  "Buying on {buy} and selling on {sell} quotes {gap}, good for about {size}.",
+                  values,
+                );
+          })()}</p>`;
 
   const excluded =
     rejected.length === 0
@@ -2461,35 +2489,19 @@ export function notFound(path: string, now: number, message?: string): string {
   });
 }
 
-/** A stick-figure runner; the legs and arms swing in CSS (layout.ts), so it needs no script. */
-const runnerSvg =
-  () => `<svg class="runner" viewBox="0 0 120 90" role="img" aria-label="${tr("A runner sprinting")}">
-<line class="ground" x1="0" y1="84" x2="120" y2="84"/>
-<g class="body">
-<circle class="head" cx="62" cy="14" r="7"/>
-<line x1="62" y1="22" x2="58" y2="46"/>
-<g class="limb" style="transform-origin:61px 26px">
-<line x1="61" y1="26" x2="61" y2="38"/><g class="shin" style="transform-origin:61px 38px"><line x1="61" y1="38" x2="61" y2="50"/></g>
-</g>
-<g class="limb lag" style="transform-origin:61px 26px">
-<line x1="61" y1="26" x2="61" y2="38"/><g class="shin" style="transform-origin:61px 38px"><line x1="61" y1="38" x2="61" y2="50"/></g>
-</g>
-<g class="limb" style="transform-origin:58px 46px">
-<line x1="58" y1="46" x2="58" y2="62"/><g class="shin" style="transform-origin:58px 62px"><line x1="58" y1="62" x2="58" y2="78"/></g>
-</g>
-<g class="limb lag" style="transform-origin:58px 46px">
-<line x1="58" y1="46" x2="58" y2="62"/><g class="shin" style="transform-origin:58px 62px"><line x1="58" y1="62" x2="58" y2="78"/></g>
-</g>
-</g>
-</svg>`;
-
 export function unavailable(path: string, now: number): string {
   return layout({
-    title: tr("Data center busy"),
-    description: tr("The data center is too busy and a runner is on it. Try again later."),
+    title: tr("Market data is temporarily unavailable"),
+    marketUnavailable: true,
+    description: tr("We could not load market data for this page. Try again in a moment."),
     path,
     now,
-    body: `<div class="busy" role="status">${runnerSvg()}<h1>${tr("The data center is getting too busy and is currently sprinting in circles")}</h1><p class="lede" style="margin-inline:auto">${tr("Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.")}</p><p><a href="${esc(path)}">${tr("Try again")}</a></p></div>`,
+    body: `<section class="busy" data-market-busy="${esc(path)}">
+<h1>${tr("Market data is temporarily unavailable")}</h1>
+<p class="lede" style="margin-inline:auto">${tr("We could not load market data for this page. Try again in a moment.")}</p>
+<p><a class="btn" href="">${tr("Try again")}</a></p>
+<p><a href="/rates">${tr("Funding rates")}</a> · <a href="/liquidations">${tr("Liquidations")}</a></p>
+</section>`,
   });
 }
 

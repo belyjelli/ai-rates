@@ -55,6 +55,58 @@ ${GA_IDS.map((id) => `  gtag('config', '${id}', { content_group: section });`).j
 </script>`;
 
 /**
+ * Record successful loads only after a visible panel contains usable data. The tab remembers recent
+ * loads and outages so a refresh is counted once and a later working view can report recovery.
+ */
+export const MARKET_ANALYTICS_SCRIPT = `(() => {
+  const key = "airrates-market-visit";
+  const now = Date.now();
+  const windowMs = 30 * 60e3;
+  const send = (name, params) => {
+    try { window.gtag?.("event", name, params); } catch {}
+  };
+  let visit = {};
+  try { visit = JSON.parse(sessionStorage.getItem(key) || "{}") || {}; } catch {}
+  const save = () => {
+    try { sessionStorage.setItem(key, JSON.stringify(visit)); } catch {}
+  };
+  const busy = document.querySelector("[data-market-busy]");
+  if (busy) {
+    const route = busy.dataset.marketBusy.slice(0, 100);
+    send("market_data_unavailable", { page_path: route });
+    visit.busy = { route, at: now };
+    save();
+    return;
+  }
+  let reported = false;
+  const check = () => {
+    const loaded = document.querySelector("[data-market-ready]:not([hidden] *)");
+    if (!loaded) return;
+    const current = Date.now();
+    if (!(current - Number(loaded.dataset.marketAt) < 5 * 60e3)) return;
+    const market_view = loaded.dataset.marketReady;
+    if (!reported && !(current - visit.readyAt < windowMs)) {
+      send("market_data_ready", { market_view });
+      visit.readyAt = current;
+      save();
+    }
+    reported = true;
+    if (visit.busy && current - visit.busy.at < windowMs) {
+      send("market_data_recovered", { market_view, page_path: visit.busy.route });
+      delete visit.busy;
+      save();
+    }
+  };
+  check();
+  const main = document.querySelector("main");
+  if (main && typeof MutationObserver !== "undefined") {
+    new MutationObserver(check).observe(main, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"],
+    });
+  }
+})();`;
+
+/**
  * Plain text rather than a serialised function, as tabs.ts explains: this Worker's tsconfig has no DOM
  * lib. It must not throw on any page, and it does nothing at all when the GA tag is blocked.
  */
@@ -90,6 +142,8 @@ export const INTERACTION_SCRIPT = `(() => {
   document.addEventListener("click", (event) => {
     const t = event.target;
     if (!t || !t.closest || event.button !== 0) return;
+    const replay = t.closest("a[data-replay-entry]");
+    if (replay) send("liquidation_replay_entry", { ui_area: replay.getAttribute("data-replay-entry") });
     const tab = t.closest("[role=tab][data-tab]");
     if (tab) {
       const bar = tab.closest("[data-tabs]");

@@ -6,6 +6,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "ข้อมูลตลาดแบบเรียลไทม์",
+  "Compare live funding rates": "เปรียบเทียบอัตราฟันดิงแบบเรียลไทม์",
+  "No funding rates match these filters.": "ไม่มีอัตราฟันดิงที่ตรงกับตัวกรองนี้",
   // shared helpers
   flat: "ทรงตัว",
   crypto: "คริปโต",
@@ -350,14 +353,9 @@ export const pages: Catalog = {
   "Page not found.": "ไม่พบหน้านี้",
   "Nothing lives at {path}.": "ไม่มีอะไรอยู่ที่ {path}",
   "See today's widest spreads": "ดูสเปรดที่กว้างที่สุดวันนี้",
-  "A runner sprinting": "นักวิ่งกำลังวิ่งสุดแรง",
-  "Data center busy": "ศูนย์ข้อมูลยุ่งอยู่",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "ศูนย์ข้อมูลยุ่งเกินไป มีนักวิ่งกำลังจัดการอยู่ ลองใหม่ภายหลัง",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "ศูนย์ข้อมูลเริ่มยุ่งเกินไป และกำลังวิ่งวนไปมา",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "ทุกเซิร์ฟเวอร์กำลังกรีดร้อง Funding Rate กำลังลุกเป็นไฟ และมีเด็กฝึกงานคนเดียววิ่งแบกทั้งระบบด้วยสองขา ออกไปสูดอากาศก่อนแล้วค่อยลองใหม่",
+  "Market data is temporarily unavailable": "ข้อมูลตลาดไม่พร้อมใช้งานชั่วคราว",
+  "We could not load market data for this page. Try again in a moment.":
+    "โหลดข้อมูลตลาดสำหรับหน้านี้ไม่ได้ โปรดลองอีกครั้งในอีกสักครู่",
   "Try again": "ลองอีกครั้ง",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "Short สัญญานี้",
@@ -582,4 +580,18 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "ข้อมูลสดล่าช้า นี่คือสำเนาล่าสุดที่บันทึกไว้ของหน้านี้ สร้างเมื่อ {ago} และจะอัปเดตเองเมื่อฐานข้อมูลตอบกลับอีกครั้ง",
+  "Crypto liquidation cascade alerts on Telegram": "แจ้งเตือนการล้างพอร์ตคริปโตแบบต่อเนื่องทาง Telegram",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "รับการแจ้งเตือนส่วนตัวทาง Telegram เมื่อพบการล้างพอร์ตคริปโตต่อเนื่อง เลือกได้สูงสุด 30 สินทรัพย์หรือทั้งหมด ตั้งเกณฑ์ 1–100 ล้านดอลลาร์ และเลือกฝั่ง Long, Short หรือทั้งสองฝั่ง",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "AirRates จะส่งข้อความเมื่อเหตุการณ์ที่ติดตามตรงตามเงื่อนไข การแจ้งเตือนแต่ละครั้งระบุขนาด ฝั่งที่ถูกล้างพอร์ต และลิงก์ไปยังหน้าคาสเคดของสินทรัพย์นั้น",
+  "Choose what to receive": "เลือกสิ่งที่ต้องการรับ",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "ติดตามได้สูงสุด 30 สินทรัพย์หรือทั้งหมด ตั้งขนาดขั้นต่ำของคาสเคดตั้งแต่ 1–100 ล้านดอลลาร์ แล้วเลือกการล้างฝั่ง Long, Short หรือทั้งสองฝั่ง",
+  "Set up in three steps": "ตั้งค่าในสามขั้นตอน",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "สร้างบัญชีฟรี เปิดหน้า Alerts แล้วเชื่อมต่อแชต Telegram ส่วนตัว บอตจะส่งการแจ้งเตือนไปยังแชตที่เชื่อมต่อเท่านั้น และจะไม่โพสต์ลงกลุ่ม",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "ข้อความเหล่านี้รายงานกิจกรรมการล้างพอร์ตที่ตรวจพบ ไม่ใช่คำแนะนำการซื้อขายหรือการคาดการณ์",
+  "Telegram alerts": "การแจ้งเตือน Telegram",
 };

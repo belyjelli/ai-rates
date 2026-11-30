@@ -46,15 +46,24 @@ import * as pages from "../web/pages";
 import { assetHref } from "../web/pages";
 import { referralCta } from "../web/referral";
 import { referralLinks } from "../web/referral-links";
+import { replayAsset } from "../web/liquidation-replay";
 import { sentiment } from "../web/sentiment";
 import { settings } from "../web/settings";
+import { telegramAlerts } from "../web/telegram-alerts";
 import { tos } from "../web/tos";
 import { PNL_WINDOW_OF, WINNERS_ROWS } from "../web/trader";
 import { VENUE_BY_ID } from "../web/venues";
+import { whalesNearMark } from "../web/whale-map";
 import { whales, whaleVenueName } from "../web/whales";
 import { A2A_PATH, agentCard, handleA2a } from "./a2a";
 import type { BetsSource } from "./bets";
-import { barHoursFor, CASCADE_BAR_MINUTES, cascadeView, findCascades } from "./cascades";
+import {
+  barHoursFor,
+  CASCADE_BAR_MINUTES,
+  cascadeReplayRange,
+  cascadeView,
+  findCascades,
+} from "./cascades";
 import {
   type DataSource,
   type LiquidationEvent,
@@ -119,6 +128,7 @@ import {
   parseSentimentParams,
   parseWhaleParams,
   SENTIMENT_WINDOWS,
+  WHALE_FLOORS,
   WHALE_INTERVALS,
 } from "./params";
 
@@ -253,7 +263,6 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
   const url = new URL(request.url);
   const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : "/";
   const now = deps.now();
-  const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
   const locale = deps.locale ?? DEFAULT_LOCALE;
   // A render is handed over rather than its result, so that every string in it -- the not-found
   // messages built below included -- is produced inside the reader's language (web/i18n.ts).
@@ -314,12 +323,82 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
   }
 
   try {
+    let segments: string[];
+    try {
+      segments = path.split("/").filter(Boolean).map(decodeURIComponent);
+    } catch (error) {
+      if (!(error instanceof URIError)) throw error;
+      return path.startsWith("/data/") || path.startsWith("/v1/")
+        ? json({ error: "bad_request" }, 400, 0)
+        : page(() => pages.notFound(path, now), 404);
+    }
     // The app manifest and its icons: no data, so ahead of every route that reads any.
     const installable = installAsset(path);
     if (installable) return installable;
     // The trading chart's library (web/kchart.ts), served from here so the policy needs no new origin.
     const library = lwcAsset(path);
     if (library) return library;
+    const replay = replayAsset(path);
+    if (replay) return replay;
+
+    if (segments[0] === "data" && segments[1] === "liquidation-replay") {
+      const address = assetAddress(segments.slice(2, -1));
+      const id = segments.at(-1) ?? "";
+      const at = /^\d{13}$/.test(id) ? Number(id) : 0;
+      const { hours } = LIQUIDATION_WINDOWS[parseLiquidationParams(url.searchParams).window];
+      if (!address?.assetClass || !at || at % 60_000 || at <= now - hours * 3_600_000 || at > now) {
+        return json({ error: "invalid_replay" }, 400, 0);
+      }
+
+      const scope = { base: address.asset, assetClass: address.assetClass };
+      const read = await deps.data.liquidationCascades({ ...scope, windowHours: hours });
+      const event = findCascades(read).find((cascade) => cascade.start.getTime() === at);
+      if (!event) return json({ error: "cascade_not_found" }, 404, 0);
+
+      const range = cascadeReplayRange(event, now);
+      const { fromMs, toMs } = range;
+      const venue = url.searchParams.get("venue");
+      const symbol = url.searchParams.get("market");
+      const ref =
+        venue && /^[a-z0-9-]{1,40}$/.test(venue) && symbol && symbol.length <= 64
+          ? { venue, symbol }
+          : null;
+      const [flows, prices] = await Promise.all([
+        deps.data.liquidationReplay({ ...scope, fromMs, toMs }),
+        deps.data
+          .cvdHistory({
+            ...scope,
+            fromMs,
+            toMs,
+            ref,
+            barMinutes: CASCADE_BAR_MINUTES,
+          })
+          .catch(() => null),
+      ]);
+      // If the source named by the tab has no candle in the interval, leave the price pane blank.
+      // Swapping to another exchange would make its replay and the reaction table disagree.
+      const namedPrices = ref
+        ? (prices ?? []).filter(
+            (bar) => bar.price_venue === ref.venue && bar.price_symbol === ref.symbol,
+          )
+        : (prices ?? []);
+      return json(
+        {
+          ...range,
+          priceVenue: namedPrices[0]?.price_venue ?? null,
+          priceSymbol: namedPrices[0]?.price_symbol ?? null,
+          candles: kBars(namedPrices).map((bar) => bar.slice(0, 5)),
+          flows: flows.map((bar) => [
+            bar.bucket_start.getTime(),
+            bar.long_usd,
+            bar.short_usd,
+            bar.events,
+          ]),
+        },
+        200,
+        prices === null || range.end + 90 * 60_000 > now ? 30 : 3600,
+      );
+    }
 
     // One page of an asset's CVD bars, for the trading chart dragged back past what the page shipped.
     // A page that ended a quarter of an hour ago is final -- OKX's last revision lands ~7.5 minutes
@@ -426,31 +505,36 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     }
 
     if (path === "/") {
-      const [overview, pairs, verified, best] = await Promise.all([
+      const rankings = deps.data.homeRankings
+        ? deps.data.homeRankings(VERIFIED_LIMIT).catch((error) => {
+            deps.log?.(
+              `verified ranking unavailable: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            return { verified: [], best: null };
+          })
+        : Promise.all([
+            // Compatibility for alternate data sources used by local tools and tests.
+            deps.data.verifiedPairs(VERIFIED_LIMIT).catch((error) => {
+              deps.log?.(
+                `verified ranking unavailable: ${error instanceof Error ? error.message : String(error)}`,
+              );
+              return [];
+            }),
+            deps.data.bestVerifiedPair().catch((error) => {
+              deps.log?.(
+                `headline pair unavailable: ${error instanceof Error ? error.message : String(error)}`,
+              );
+              return null;
+            }),
+          ]).then(([verified, best]) => ({ verified, best }));
+      const [overview, pairs, homeRankings] = await Promise.all([
         deps.data.overview(),
         deps.data.screener({ ...DEFAULT_FILTERS, limit: 12 }),
         // Precomputed nightly, so this is one indexed read rather than ~650 replays per request.
-        //
-        // Fail-soft, and ONLY here. The ranking is an extra section; the overview and the spreads
-        // table are the page itself, so those still fail loudly. Without this catch a missing
-        // market_pair_backtests -- the state of any deployment where the worker ships before the
-        // collector has applied migration 011 -- would 503 the whole homepage over an optional
-        // block, and would make the deploy order a correctness requirement rather than a preference.
-        deps.data.verifiedPairs(VERIFIED_LIMIT).catch((error) => {
-          deps.log?.(
-            `verified ranking unavailable: ${error instanceof Error ? error.message : String(error)}`,
-          );
-          return [];
-        }),
-        // Fail-soft for the same reason: without it the page falls back to the live widest spread.
-        deps.data.bestVerifiedPair().catch((error) => {
-          deps.log?.(
-            `headline pair unavailable: ${error instanceof Error ? error.message : String(error)}`,
-          );
-          return null;
-        }),
+        // Fail-soft because this ranking is an extra section, not the live spreads table.
+        rankings,
       ]);
-      return page(() => pages.home({ overview, pairs, verified, best, now }));
+      return page(() => pages.home({ overview, pairs, ...homeRankings, now }));
     }
 
     if (path === "/screener") {
@@ -461,7 +545,11 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         // quoted the other way round (data.ts PairingOptions).
         deps.data.screener(filters, { crossFx: true }),
       ]);
-      return page(() => pages.screener({ overview, pairs, filters, now }));
+      const response = page(() => pages.screener({ overview, pairs, filters, now }));
+      // Search results have started surfacing sortable/filter variants of this live table. They
+      // already canonicalize to /screener; noindex keeps those temporary views out of the index.
+      if (url.search) response.headers.set("x-robots-tag", "noindex, follow");
+      return response;
     }
 
     // Renamed from /heatmap: every other nav item is a plain noun naming its contents, and
@@ -554,15 +642,19 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       const [overview, cells, gamma, macroData] = await Promise.all([
         deps.data.overview(),
         deps.data.heatmap({
-          limit: params.limit,
-          offset: params.offset,
-          minVenues: HEATMAP_MIN_VENUES,
+          ...params,
+          timestamps: true,
+          minVenues: params.symbol || params.venueIds ? 1 : HEATMAP_MIN_VENUES,
         }),
         asksForGamma(url.searchParams) ? readGamma() : undefined,
         macroTab ? readMacro(macroTab) : undefined,
       ]);
       const macro = macroTab ? { panel: macroTab, data: macroData ?? null } : undefined;
-      return page(() => pages.heatmap({ overview, cells, params, gamma, gammaParams, macro, now }));
+      const response = page(() =>
+        pages.heatmap({ overview, cells, params, gamma, gammaParams, macro, now }),
+      );
+      if (params.symbol || params.venueIds) response.headers.set("x-robots-tag", "noindex, follow");
+      return response;
     }
 
     // The phase's actual title: where one venue's bid sits above another's ask. Only three venues
@@ -777,6 +869,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // carries a control that only those tabs have -- a reader who just clicked Zoom out should
       // land on a drawn tab, not a spinner. The week of bars only for the Odds tab itself.
       const wantsAsset =
+        panel !== "cascades" &&
         wanted !== null &&
         ((panel !== null && panel !== "map" && panel !== "whales") ||
           address !== null ||
@@ -791,18 +884,19 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // on a drawn tab. A failed read says so in the tab, not a 500.
       // An asset's own page reads it too (2026-11-15): its summary quotes the book within 5% of the
       // price, and the tab then ships drawn.
+      // On an asset URL the first tab is Prices, so the whale map is a hidden lazy tab. Do not
+      // make that first page wait for Hyperliquid positions just to fill a panel the reader cannot
+      // see yet. The bare /liquidations page opens on Whales; an explicit panel or whale control
+      // still loads the positions here.
       const wantsWhales =
         wanted !== null &&
         (panel === "whales" ||
-          panel === null ||
+          (panel === null && address === null) ||
           assetParams.whale !== "1m" ||
           assetParams.wzoom !== DEFAULT_WHALE_ZOOM);
-      // The Largest list, for its own tab and for an asset's whole page, whose summary quotes the
-      // window's biggest close in that asset. The whole market's summary moved to the masthead
-      // narrator (2026-11-15), so the bare page no longer reads it. The venues are the ones picked
-      // among the feeds this window has, as the map reads them; a pick naming only quiet venues reads
-      // as every feed, not as an empty list the reader did not ask for.
-      const wantsLargest = panel === "largest" || (panel === null && address !== null);
+      // The full Largest list is a lazy tab. The asset page's visible summary needs only its top row,
+      // fetched separately below; loading fifty rows for a hidden tab made the initial page slower.
+      const wantsLargest = panel === "largest";
       const named = liquidationVenues(params);
       const picked = named
         ? map.totals.map((total) => total.venue_id).filter((id) => named.includes(id))
@@ -819,9 +913,6 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         minUsd: assetParams.order === "newest" ? LARGEST_FLOORS[assetParams.min] : 0,
         limit: LARGEST_ROWS,
       };
-      // The summary's biggest is the list's first row when the list is the default one; otherwise
-      // one more read of a single row.
-      const listIsDefault = listed.venues === null && listed.order === "size";
       // A failed read of the bars or the funding leaves the Odds tab saying it has too little
       // history, not the page 500. A failed Largest read says so in its tab.
       // Cascades only for their own tab: a week of the asset's closes cut into minutes, and the price
@@ -840,6 +931,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         oddsBars,
         oddsMarkets,
         whales,
+        whaleSummary,
         largest,
         biggestAlone,
         cascades,
@@ -879,8 +971,20 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
               .whalePositions({ base: wanted.asset, assetClass: wanted.assetClass })
               .catch(() => null)
           : undefined,
+        address !== null && panel === null && wanted
+          ? (deps.data.whaleSummary
+              ? deps.data.whaleSummary({
+                  base: wanted.asset,
+                  assetClass: wanted.assetClass,
+                  floorUsd: WHALE_FLOORS["1m"],
+                })
+              : deps.data
+                  .whalePositions({ base: wanted.asset, assetClass: wanted.assetClass })
+                  .then((positions) => whalesNearMark(positions, "1m"))
+            ).catch(() => null)
+          : undefined,
         wantsLargest ? deps.data.largestLiquidations(listed).catch(() => null) : undefined,
-        panel === null && address !== null && !listIsDefault
+        panel === null && address !== null
           ? deps.data
               .largestLiquidations({
                 ...largestScope,
@@ -955,7 +1059,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         // The Longs vs shorts tab's positioning strip, whenever that tab is drawn. A failed read
         // leaves the tab without the strip, not the page 500. An address without a class
         // (/liquidations/BTC, the page's own links) reads the class the figures are held under.
-        wanted !== null && wantsAsset && (panel === "sides" || panel === null)
+        wanted !== null && wantsAsset && panel === "sides"
           ? deps.data
               .positioning({
                 base: wanted.asset,
@@ -966,7 +1070,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
               .catch(() => null)
           : undefined,
       ]);
-      if (address && (!assetMap || assetMap.asset_class === null)) {
+      if (
+        address &&
+        (panel === "cascades"
+          ? cascades?.asset_class === null
+          : !assetMap || assetMap.asset_class === null)
+      ) {
         return page(
           () =>
             pages.notFound(
@@ -981,7 +1090,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         map,
         asset: wanted?.asset ?? null,
         addressed: address !== null,
-        assetClass: address?.assetClass ?? null,
+        assetClass: cascades?.asset_class ?? address?.assetClass ?? null,
         assetMap: wanted === null ? null : assetMap,
         outlook:
           wanted === null
@@ -1002,6 +1111,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
                   })
                 : null,
         whales: wanted === null ? null : whales,
+        whaleSummary: wanted === null ? null : whaleSummary,
         largest,
         cascades: wanted === null ? null : cascades,
         member,
@@ -1011,14 +1121,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         winners,
         trader,
         positioning: wanted === null ? null : positioning,
-        biggest:
-          panel !== null
-            ? undefined
-            : listIsDefault
-              ? largest
-                ? (largest[0] ?? null)
-                : null
-              : (biggestAlone ?? null),
+        biggest: panel !== null ? undefined : (biggestAlone ?? null),
         params,
         assetParams,
         now,
@@ -1109,6 +1212,19 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       ]);
       const [first] = quotes;
       if (!first) {
+        // Funding coverage can put an asset in the sitemap before a venue has a fresh quote.
+        const [market] = address ? await deps.data.asset(asset, address.assetClass) : [];
+        if (market) {
+          return page(() =>
+            pages.pricePair({
+              asset,
+              assetClass: market.asset_class,
+              quotes,
+              overview,
+              now,
+            }),
+          );
+        }
         return page(
           () =>
             pages.notFound(
@@ -1180,6 +1296,8 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       const overview = await deps.data.overview();
       return page(() => about({ overview, now }));
     }
+
+    if (path === "/alerts") return page(() => telegramAlerts(now));
 
     if (path === "/legal") {
       const overview = await deps.data.overview();
@@ -1437,9 +1555,8 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     if (path === "/v1/rates") {
       const params = parseHeatmapParams(url.searchParams);
       const cells = await deps.data.heatmap({
-        limit: params.limit,
-        offset: params.offset,
-        minVenues: HEATMAP_MIN_VENUES,
+        ...params,
+        minVenues: params.symbol || params.venueIds ? 1 : HEATMAP_MIN_VENUES,
       });
       return json({ params, query: heatmapToQuery(params), count: cells.length, cells });
     }
@@ -1737,6 +1854,7 @@ const SITEMAP_PATHS = [
   "/whales",
   "/holdings",
   "/liquidations",
+  "/alerts",
   "/sentiment",
   "/markets",
   "/status",
@@ -1762,7 +1880,7 @@ export function unavailableResponse(
   locale: Locale = DEFAULT_LOCALE,
 ): Response {
   const response =
-    path === "/v1" || path.startsWith("/v1/")
+    path === "/v1" || path.startsWith("/v1/") || path.startsWith("/data/liquidation-replay/")
       ? json({ error: "data_unavailable" }, 503, 0)
       : htmlResponse(
           withLocale(locale, () =>

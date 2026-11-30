@@ -10,6 +10,9 @@
 import type { Catalog } from "../../i18n";
 
 export const pages: Catalog = {
+  "Live market data": "실시간 시장 데이터",
+  "Compare live funding rates": "실시간 펀딩비율 비교",
+  "No funding rates match these filters.": "이 필터에 맞는 펀딩비율이 없습니다.",
   // shared helpers
   flat: "보합",
   crypto: "암호화폐",
@@ -357,14 +360,9 @@ export const pages: Catalog = {
   "Page not found.": "페이지를 찾을 수 없습니다.",
   "Nothing lives at {path}.": "{path}에는 아무것도 없습니다.",
   "See today's widest spreads": "오늘 가장 큰 스프레드 보기",
-  "A runner sprinting": "전력 질주하는 주자",
-  "Data center busy": "데이터 센터 혼잡",
-  "The data center is too busy and a runner is on it. Try again later.":
-    "데이터 센터가 너무 바빠 주자가 뛰고 있습니다. 나중에 다시 시도하세요.",
-  "The data center is getting too busy and is currently sprinting in circles":
-    "데이터 센터가 너무 바빠져서 지금 제자리를 맴돌며 전력 질주 중입니다",
-  "Every server is screaming, the funding rates are on fire, and one intern is running the whole thing on foot. Go touch grass and try again later.":
-    "서버는 전부 비명을 지르고, 펀딩비는 불타고, 인턴 한 명이 두 발로 뛰며 전부를 떠받치고 있습니다. 바람 좀 쐬고 나중에 다시 오세요.",
+  "Market data is temporarily unavailable": "시장 데이터를 일시적으로 사용할 수 없습니다",
+  "We could not load market data for this page. Try again in a moment.":
+    "이 페이지의 시장 데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
   "Try again": "다시 시도",
   // pages.ts invertedMark: an FX leg quoted the other way round (migration 041).
   "short this contract": "이 종목 숏",
@@ -592,4 +590,18 @@ export const pages: Catalog = {
   // the notice on an old copy of a page (app/old-copy.ts)
   "Live data is delayed. This is the last saved copy of this page, made {ago}; it updates by itself once the database answers again.":
     "실시간 데이터가 지연되고 있습니다. 이 페이지의 마지막 저장본({ago} 생성)이며, 데이터베이스가 다시 응답하면 자동으로 업데이트됩니다.",
+  "Crypto liquidation cascade alerts on Telegram": "텔레그램 암호화폐 청산 연쇄 알림",
+  "Get private Telegram alerts for detected crypto liquidation cascades. Choose up to 30 assets or all, set a $1M–$100M threshold, and choose long, short or both.":
+    "감지된 암호화폐 청산 연쇄를 텔레그램으로 비공개 알림 받으세요. 최대 30개 또는 전체 자산을 고르고, 최소 규모를 100만~1억 달러로 설정한 뒤 롱·숏 또는 모두를 선택하세요.",
+  "AirRates sends a message when a monitored cascade meets your rules. Each alert includes the cascade size, the liquidated side and a link to the asset's Cascades page.":
+    "감시 중인 연쇄 청산이 설정한 조건에 맞으면 AirRates가 메시지를 보냅니다. 알림에는 규모와 청산된 방향, 해당 자산의 연쇄 청산 페이지 링크가 포함됩니다.",
+  "Choose what to receive": "받을 알림 선택",
+  "Watch up to 30 assets or all assets. Set a minimum cascade size from $1M to $100M. Choose long liquidations, short liquidations or both.":
+    "최대 30개 또는 전체 자산을 감시하세요. 최소 규모를 100만~1억 달러로 설정하고 롱 청산, 숏 청산 또는 모두를 선택할 수 있습니다.",
+  "Set up in three steps": "세 단계로 설정",
+  "Create a free account, open Alerts, and connect your private Telegram chat. The bot sends alerts only to your linked chat; it does not post them to groups.":
+    "무료 계정을 만들고 Alerts를 연 다음 개인 텔레그램 채팅을 연결하세요. 봇은 연결한 채팅으로만 알림을 보내며 그룹에는 게시하지 않습니다.",
+  "These messages report detected liquidation activity. They are not trade recommendations or predictions.":
+    "이 메시지는 감지된 청산 활동을 알립니다. 매매 추천이나 가격 예측이 아닙니다.",
+  "Telegram alerts": "텔레그램 알림",
 };

@@ -5,9 +5,11 @@
   "main": "apps/worker/src/index.ts",
   // Stamps the commit into apps/worker/src/build-info.ts for the About page. `wrangler deploy` runs
   // this before bundling, through sh; the script acts only under Workers Builds (WORKERS_CI=1), where
-  // WORKERS_CI_COMMIT_SHA is set. `|| true` keeps the deploy going even if Node is missing or the
-  // script breaks: the placeholder then says the commit was not recorded, and the site still ships.
-  "build": { "command": "node apps/worker/scripts/stamp-build.mjs || true" },
+  // WORKERS_CI_COMMIT_SHA is set. Prefer Bun on this machine because its system Node is v12; Workers
+  // Builds can use its supported Node runtime. `|| true` keeps the deploy going if stamping fails.
+  "build": {
+    "command": "if command -v bun >/dev/null 2>&1; then bun apps/worker/scripts/stamp-build.mjs; else node apps/worker/scripts/stamp-build.mjs; fi || true"
+  },
   "compatibility_date": "2026-09-01",
   // The pages' browser scripts embed server functions as text (`${formatTime}` and the readouts in
   // slot-chart.ts). With wrangler's default keep_names, esbuild wraps every inner named function in
@@ -30,7 +32,14 @@
   // collector's daily rollup rather than replaying settlements. `period` accepts 10 or 60 seconds
   // and nothing else.
   "ratelimits": [
-    { "name": "BACKTEST_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+    { "name": "BACKTEST_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
+    // Cap likely scraper cold renders before pressure builds, verified search crawler cold renders,
+    // and other cold page renders during pressure. Cache hits stay free. Limits are per location.
+    {
+      "name": "COLD_RENDER_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 30, "period": 60 }
+    }
   ],
   // Page views by source and page, counted in index.ts ahead of the edge cache (app/visits.ts). No
   // cookies and no addresses. Included on Workers Free; read with apps/worker/scripts/visits.ts.

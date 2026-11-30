@@ -13,6 +13,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "โหลดการเล่นซ้ำไม่ได้ เลือกการล้างพอร์ตต่อเนื่องเพื่อลองใหม่",
+  "Copy replay link": "คัดลอกลิงก์การเล่นซ้ำ",
+  "Replay link copied": "คัดลอกลิงก์แล้ว",
+  "Cascade replay": "เล่นซ้ำการล้างพอร์ตต่อเนื่อง",
+  "Open replay": "เปิดการเล่นซ้ำ",
+  "Reported liquidations": "การล้างพอร์ตที่รายงาน",
   // Axis dates.
   Jan: "ม.ค.",
   Feb: "ก.พ.",
@@ -272,7 +279,6 @@ export const liquidations: Catalog = {
   "{n} positions": "{n} โพซิชัน",
   "Whale shorts": "Short ของวาฬ",
   "Within 5% of the mark": "ภายใน 5% จากราคา Mark",
-  "longs below / shorts above": "Long ด้านล่าง / Short ด้านบน",
   Accounts: "บัญชี",
   "read a median {age}": "อ่านเมื่อ (มัธยฐาน) {age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -333,8 +339,8 @@ export const liquidations: Catalog = {
     "รายการเดียวที่ใหญ่สุดคือ Long {usd} บน {venue} ที่ {price} เมื่อ {ago}",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "รายการเดียวที่ใหญ่สุดคือ Short {usd} บน {venue} ที่ {price} เมื่อ {ago}",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "ในโพซิชันวาฬขนาด $1M ขึ้นไปที่เฝ้าดูบน Hyperliquid, Lighter และ dYdX มี Long {longs} ที่จะถูกล้างภายใน 5% ใต้ราคา และ Short {shorts} ภายใน 5% เหนือราคา",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "ในบรรดาโพซิชันวาฬขนาด $1M ขึ้นไปที่ติดตามบน Hyperliquid, Lighter และ dYdX มี Long มูลค่า {longs} และ Short มูลค่า {shorts} ที่มีราคาล้างพอร์ตห่างจากราคามาร์กของตลาดนั้นไม่เกิน 5%",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window} โพซิชันถูกบังคับปิดรวม {total} ใน {assets} บน {venues} {sides}",
   "The most liquidated: {list}.": "ถูกล้างมากที่สุด: {list}",

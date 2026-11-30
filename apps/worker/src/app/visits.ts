@@ -1,4 +1,5 @@
 import { rankedLanguages } from "../web/i18n";
+import { DATACENTER_ASNS, isCrawler, staleDesktopChrome } from "./load-shed";
 
 /**
  * One page view as an Analytics Engine data point, or null for anything that is not a person opening
@@ -11,9 +12,17 @@ import { rankedLanguages } from "../web/i18n";
 export interface VisitPoint {
   /** The source again, as the sampling key: Analytics Engine samples within an index. */
   indexes: [string];
-  /** source, path, country, language. */
-  blobs: [string, string, string, string];
-  doubles: [number];
+  /** source, path, country, language, response status, cache result and Cloudflare colo. */
+  blobs: string[];
+  /** Page-view count, then elapsed milliseconds when a response outcome is supplied. */
+  doubles: number[];
+}
+
+export interface VisitOutcome {
+  status: number;
+  cache: string;
+  colo: string;
+  durationMs: number;
 }
 
 /** What a post's link may carry as `ref`: a short slug such as `x` or `tg`. Anything else is dropped. */
@@ -27,17 +36,32 @@ const MAX_PATH = 256;
  */
 const LANGUAGE_PATTERN = /^[a-z]{2,3}(-[a-z0-9]{2,8})?(?=-|$)/;
 
-export function visitPoint(request: Request, country?: string): VisitPoint | null {
+export function visitPoint(
+  request: Request,
+  country?: string,
+  outcome?: VisitOutcome,
+  asn?: number,
+): VisitPoint | null {
   if (request.method !== "GET") return null;
   // A page load only. The live refresh and the backtest button's polling fetch() the same address
   // every few seconds, and link-preview crawlers (X's card fetch among them) send no Sec-Fetch headers
   // at all, so none of them count as a reader.
   if (request.headers.get("sec-fetch-mode") !== "navigate") return null;
+  const agent = request.headers.get("user-agent") ?? "";
+  // Names alone are easy to fake, but they catch declared bots; the ASN and old desktop agent rules
+  // also catch the scraper patterns this service has seen using browser-style navigation headers.
+  if (
+    isCrawler(request) ||
+    staleDesktopChrome(agent, Date.now()) ||
+    (asn !== undefined && DATACENTER_ASNS.has(asn))
+  ) {
+    return null;
+  }
   const url = new URL(request.url);
   if (url.pathname.startsWith("/v1/") || url.pathname.startsWith("/probe")) return null;
 
   const from = source(url, request.headers.get("referer"));
-  return {
+  const point: VisitPoint = {
     indexes: [from],
     blobs: [
       from,
@@ -47,6 +71,11 @@ export function visitPoint(request: Request, country?: string): VisitPoint | nul
     ],
     doubles: [1],
   };
+  if (outcome) {
+    point.blobs.push(String(outcome.status), outcome.cache, outcome.colo);
+    point.doubles.push(Math.max(0, Math.round(outcome.durationMs)));
+  }
+  return point;
 }
 
 /**

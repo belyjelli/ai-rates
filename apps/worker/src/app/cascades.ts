@@ -1,3 +1,4 @@
+import type { AssetClass } from "@ai-rates/core";
 import type { CvdBar } from "./data";
 
 /**
@@ -40,6 +41,20 @@ export const CASCADE_AFTER = [60, 240] as const;
 
 const MINUTE = 60_000;
 const BAR = CASCADE_BAR_MINUTES * MINUTE;
+export const CASCADE_REPLAY_BARS = 36;
+
+export function cascadeReplayRange(cascade: Cascade, now: number) {
+  const start = cascade.start.getTime();
+  const end = cascade.last.getTime() + MINUTE;
+  const fromMs = Math.floor((start - 30 * MINUTE) / BAR) * BAR;
+  // Only closed candle slots. The event can be longer than the view, so bound its end explicitly.
+  const toMs = Math.min(
+    fromMs + CASCADE_REPLAY_BARS * BAR,
+    Math.ceil((end + 60 * MINUTE) / BAR) * BAR,
+    Math.floor(now / BAR) * BAR,
+  );
+  return { start, end, fromMs, toMs, barMs: BAR };
+}
 
 /** One hot minute as the data layer reads it: every venue's closes of the asset in that minute. */
 export interface HotMinute {
@@ -53,6 +68,7 @@ export interface HotMinute {
 
 /** What liquidationCascades reads: the asset's average pace, and its hot minutes in the window. */
 export interface CascadeRead {
+  asset_class?: AssetClass | null;
   /** Dollars force-closed per minute on average over CASCADE_BASELINE_HOURS. */
   per_minute: number;
   /** Oldest first. */
@@ -195,6 +211,7 @@ export function cascadeReaction(
 
 /** What the Cascades tab draws: the pace, each cascade with its reaction, and the price's source. */
 export interface CascadeView {
+  asset_class?: CascadeRead["asset_class"];
   per_minute: number;
   rows: { cascade: Cascade; reaction: CascadeReaction }[];
   /** The market the bars price, or null when the asset has none. */
@@ -210,6 +227,7 @@ export function cascadeView(
 ): CascadeView {
   const reference = bars.find((bar) => bar.price_venue !== null);
   return {
+    asset_class: read.asset_class,
     per_minute: read.per_minute,
     rows: found.map((cascade) => ({ cascade, reaction: cascadeReaction(cascade, bars, now) })),
     price_venue: reference?.price_venue ?? null,

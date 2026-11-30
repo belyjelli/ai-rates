@@ -25,6 +25,7 @@ class FakeCache implements CacheLike {
 }
 
 const URL_A = "https://www.airrates.net/cvd";
+const never = () => new Promise<Response>(() => {});
 
 function harness(options: Partial<EdgeCacheOptions> = {}) {
   let now = 1_000_000;
@@ -93,7 +94,9 @@ describe("EdgeCache", () => {
     const stored = h.cache.entries.get(URL_A);
     expect(stored).toBeDefined();
     // The edge keeps it for a day, so a database outage has something to fall back on.
-    expect(Object.fromEntries(stored?.headers ?? [])["cache-control"]).toBe("public, max-age=86400");
+    expect(Object.fromEntries(stored?.headers ?? [])["cache-control"]).toBe(
+      "public, max-age=86400",
+    );
   });
 
   test("a fresh copy is served without rendering, with its remaining freshness and its age", async () => {
@@ -297,7 +300,11 @@ describe("EdgeCache", () => {
     h.advance(2 * 3_600_000);
     const request = new Request(URL_A);
     const started = Date.now();
-    const response = await new EdgeCache({ now: () => 1_000_000 + 2 * 3_600_000, slowMs: 5, budgetMs: 60_000 }).serve({
+    const response = await new EdgeCache({
+      now: () => 1_000_000 + 2 * 3_600_000,
+      slowMs: 5,
+      budgetMs: 60_000,
+    }).serve({
       cache: h.cache,
       key: request,
       request,
@@ -441,8 +448,6 @@ describe("EdgeCache", () => {
 });
 
 describe("EdgeCache, as load shedding sees it", () => {
-  const never = () => new Promise<Response>(() => {});
-
   test("each render reports how long it took and whether it answered", async () => {
     const h = harness();
     await h.get(async () => {

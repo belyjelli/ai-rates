@@ -13,6 +13,13 @@
 import type { Catalog } from "../../i18n";
 
 export const liquidations: Catalog = {
+  "Replay unavailable. Select a cascade to try again.":
+    "리플레이를 불러올 수 없습니다. 연쇄 청산을 선택해 다시 시도하세요.",
+  "Copy replay link": "리플레이 링크 복사",
+  "Replay link copied": "리플레이 링크가 복사되었습니다",
+  "Cascade replay": "연쇄 청산 리플레이",
+  "Open replay": "리플레이 열기",
+  "Reported liquidations": "보고된 청산",
   // Axis dates.
   Jan: "1월",
   Feb: "2월",
@@ -273,7 +280,6 @@ export const liquidations: Catalog = {
   "{n} positions": "포지션 {n}개",
   "Whale shorts": "고래 숏",
   "Within 5% of the mark": "마크 가격 5% 이내",
-  "longs below / shorts above": "아래 롱 / 위 숏",
   Accounts: "계정",
   "read a median {age}": "읽기 시점 중앙값 {age}",
   "No live mark for {asset}, so the positions cannot be placed on a price axis.":
@@ -334,8 +340,8 @@ export const liquidations: Catalog = {
     "단일 최대는 {venue}의 {usd} 롱으로, {price}에 체결, {ago}.",
   "The largest single one was a {usd} short on {venue} at {price}, {ago}.":
     "단일 최대는 {venue}의 {usd} 숏으로, {price}에 체결, {ago}.",
-  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} of longs would be liquidated within 5% below the price and {shorts} of shorts within 5% above.":
-    "Hyperliquid, Lighter, dYdX에서 지켜보는 $1M 이상 고래 포지션 중 가격 아래 5% 이내에서 롱 {longs}, 위 5% 이내에서 숏 {shorts}이 청산됩니다.",
+  "Of the whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX, {longs} in longs and {shorts} in shorts have liquidation prices within 5% of their market’s mark price.":
+    "Hyperliquid, Lighter, dYdX에서 추적하는 $1M 이상 고래 포지션 중 청산 가격이 해당 시장 표시 가격의 ±5% 이내인 포지션은 롱 {longs}, 숏 {shorts}입니다.",
   "{window}, {total} of positions were force-closed across {assets} on {venues}, {sides}.":
     "{window} {venues}에서 {assets}의 포지션 {total}이 강제 청산되었습니다. {sides}.",
   "The most liquidated: {list}.": "청산이 가장 많은 자산: {list}.",
