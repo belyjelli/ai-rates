@@ -4336,71 +4336,31 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
 
     async cvd({ windowHours, barMinutes, base, assetClass }) {
       const sql = connect();
-      const windowInterval = `${windowHours} hours`;
-
-      // WHY THIS IS SHAPED AROUND ONE PASS AND NO JOIN ON THE RAW ROWS. The first version built a
-      // `flow` CTE of every taker_flow row in the window and then joined the reference markets back
-      // to it. taker_flow is a hypertable whose newest chunk is ascending-key: its statistics trail
-      // the data between autoanalyzes, and the planner priced the 24h window at ~1 row against ~95k
-      // real ones. Believing that, it chose a nested loop over the materialised CTE -- one scan of
-      // 95k rows per reference market -- and the page's query ran for 10+ minutes. Hyperdrive gives
-      // up on the request at 15s but the origin keeps executing, so every reload of /cvd left
-      // another one running, the pool filled, and every other page answered "data center busy".
-      //
-      // So: collapse taker_flow to one row per market inside the aggregate, and only then join
-      // market_latest and markets (hundreds of rows, not hundreds of thousands). Nothing after that
-      // step can go quadratic whatever the planner believes about the first.
-      //
-      // The first and last close come from a primary-key lookup of the market's earliest and latest
-      // priced bucket, not from an ordered array_agg: that sorts every group and cost twice as much.
-      const rowsQuery = sql<CvdAssetRow[]>`
-        WITH per_market AS (
-          SELECT t.venue_id, t.venue_symbol,
-                 sum(t.buy_usd) AS buy_usd,
-                 sum(t.sell_usd) AS sell_usd,
-                 -- The volume of the buckets that carry a price: what ranks a market as the reference.
-                 sum(t.buy_usd + t.sell_usd) FILTER (WHERE t.close_price > 0) AS priced_usd,
-                 min(t.bucket_start) FILTER (WHERE t.close_price > 0) AS first_at,
-                 max(t.bucket_start) FILTER (WHERE t.close_price > 0) AS last_at,
-                 count(*) FILTER (WHERE t.close_price > 0) AS closes
-          FROM taker_flow t
-          WHERE t.bucket_start > now() - ${windowInterval}::interval
-          GROUP BY t.venue_id, t.venue_symbol
-        ),
-        -- market_latest carries the canonical base and class; markets carries the multiplier a quoted
-        -- close has to be divided by. A zero or missing multiplier leaves the market without a price.
-        named AS (
-          SELECT p.*, ml.base AS asset, ml.asset_class, nullif(mk.multiplier, 0) AS mult
-          FROM per_market p
-          JOIN market_latest ml ON ml.venue_id = p.venue_id AND ml.venue_symbol = p.venue_symbol
-          JOIN markets mk ON mk.venue_id = p.venue_id AND mk.venue_symbol = p.venue_symbol
-        ),
-        -- The reference market per asset: the busiest one in the window that publishes a price. One
-        -- market, so the line and the change are one venue's quotes rather than a blend of books.
-        reference AS (
-          SELECT DISTINCT ON (n.asset, n.asset_class) n.asset, n.asset_class,
-                 a.close_price / n.mult AS first_price,
-                 z.close_price / n.mult AS last_price,
-                 n.closes
+      // All assets share the same rolling window. The collector database publishes the five
+      // windows together. A missing or expired snapshot raises before any chart bars are read.
+      const rows = await sql<CvdAssetRow[]>`
+        WITH named AS (
+          SELECT ml.base AS asset, ml.asset_class, c.venue_id, c.venue_symbol,
+                 c.buy_usd, c.sell_usd, c.priced_usd, c.closes,
+                 c.first_price / nullif(mk.multiplier, 0) AS first_price,
+                 c.last_price / nullif(mk.multiplier, 0) AS last_price
+          FROM cvd_cache_window(${windowHours}::int) c
+          JOIN market_latest ml USING (venue_id, venue_symbol)
+          JOIN markets mk USING (venue_id, venue_symbol)
+        ), ranked AS (
+          SELECT n.*, row_number() OVER (
+            PARTITION BY asset, asset_class
+            ORDER BY (last_price IS NOT NULL) DESC, priced_usd DESC, venue_id, venue_symbol
+          ) AS rank
           FROM named n
-          JOIN taker_flow a ON a.venue_id = n.venue_id AND a.venue_symbol = n.venue_symbol
-                           AND a.bucket_start = n.first_at
-          JOIN taker_flow z ON z.venue_id = n.venue_id AND z.venue_symbol = n.venue_symbol
-                           AND z.bucket_start = n.last_at
-          WHERE n.mult IS NOT NULL AND n.closes > 0
-          ORDER BY n.asset, n.asset_class, n.priced_usd DESC, n.venue_id, n.venue_symbol
         )
-        SELECT n.asset, n.asset_class,
-               sum(n.buy_usd)::float8 AS buy_usd,
-               sum(n.sell_usd)::float8 AS sell_usd,
-               count(DISTINCT n.venue_id)::int AS venues,
-               max(r.last_price)::float8 AS price,
-               CASE WHEN max(r.closes) >= 2 AND max(r.first_price) > 0
-                    THEN ((max(r.last_price) / max(r.first_price) - 1) * 100)::float8 END AS change_pct
-        FROM named n
-        LEFT JOIN reference r ON r.asset = n.asset AND r.asset_class = n.asset_class
-        GROUP BY n.asset, n.asset_class
-        ORDER BY sum(n.buy_usd + n.sell_usd) DESC, n.asset`;
+        SELECT asset, asset_class, sum(buy_usd)::float8 AS buy_usd, sum(sell_usd)::float8 AS sell_usd,
+               count(DISTINCT venue_id)::int AS venues,
+               max(last_price) FILTER (WHERE rank = 1)::float8 AS price,
+               max((last_price / nullif(first_price, 0) - 1) * 100)
+                 FILTER (WHERE rank = 1 AND closes >= 2 AND first_price > 0)::float8 AS change_pct
+        FROM ranked GROUP BY asset, asset_class
+        ORDER BY sum(buy_usd + sell_usd) DESC, asset`;
 
       const barsQuery = assetBarsQuery(
         sql,
@@ -4414,8 +4374,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       // is empty, and it comes back with no bars -- the same answer the early return gave. The spot
       // book is read for an address that names no class too, and dropped below unless the asset
       // resolves to crypto.
-      const [rows, [resolved], newest, bars, spot, rates, quoted] = await Promise.all([
-        rowsQuery,
+      const [[resolved], newest, bars, spot, rates, quoted] = await Promise.all([
         sql<{ asset_class: AssetClass }[]>`${chosenClass(sql, base, assetClass)}`,
         sql<{ newest: Date | null }[]>`SELECT max(bucket_start) AS newest FROM taker_flow
           WHERE bucket_start > now() - interval '1 day'`,
@@ -4490,37 +4449,15 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       const longest = `${hours.at(-1) ?? windowHours} hours`;
       // Text, not an array parameter: the client runs with fetch_types off.
       const list = hours.join(",");
-      // The asset's markets first, then taker_flow walked by its key for each, as the chart's bars
-      // are; every span is summed in the one pass over the longest. The ordered array_aggs sort
-      // within one market and span, a few thousand buckets at most.
-      const perps = sql<CvdSpanMarketRow[]>`
-        WITH mk AS (
-          SELECT ml.venue_id, ml.venue_symbol, nullif(k.multiplier, 0) AS mult
-          FROM market_latest ml
-          JOIN markets k ON k.venue_id = ml.venue_id AND k.venue_symbol = ml.venue_symbol
-          WHERE ml.base = ${base} AND ml.asset_class = ${assetClass}
-        ),
-        flow AS (
-          SELECT t.venue_id, t.venue_symbol, t.bucket_start, t.buy_usd, t.sell_usd,
-                 CASE WHEN t.close_price > 0 THEN t.close_price / mk.mult END AS price
-          FROM mk
-          JOIN taker_flow t ON t.venue_id = mk.venue_id AND t.venue_symbol = mk.venue_symbol
-          WHERE t.bucket_start > now() - ${longest}::interval
-        ),
-        w AS (SELECT unnest(string_to_array(${list}, ','))::int AS hours)
-        SELECT w.hours, f.venue_id, f.venue_symbol,
-               sum(f.buy_usd)::float8 AS buy_usd,
-               sum(f.sell_usd)::float8 AS sell_usd,
-               coalesce(sum(f.buy_usd + f.sell_usd) FILTER (WHERE f.price IS NOT NULL), 0)::float8
-                 AS priced_usd,
-               count(f.price)::int AS closes,
-               ((array_agg(f.price ORDER BY f.bucket_start) FILTER (WHERE f.price IS NOT NULL))[1])::float8
-                 AS first_price,
-               ((array_agg(f.price ORDER BY f.bucket_start DESC) FILTER (WHERE f.price IS NOT NULL))[1])::float8
-                 AS last_price
-        FROM w
-        JOIN flow f ON f.bucket_start > now() - make_interval(hours => w.hours)
-        GROUP BY w.hours, f.venue_id, f.venue_symbol`;
+      const markets = await sql<CvdSpanMarketRow[]>`
+        SELECT c.hours, c.venue_id, c.venue_symbol, c.buy_usd, c.sell_usd, c.priced_usd, c.closes,
+               c.first_price / nullif(k.multiplier, 0) AS first_price,
+               c.last_price / nullif(k.multiplier, 0) AS last_price
+        FROM unnest(string_to_array(${list}, ',')::int[]) AS w(hours)
+        CROSS JOIN LATERAL cvd_cache_window(w.hours) c
+        JOIN market_latest ml ON ml.venue_id = c.venue_id AND ml.venue_symbol = c.venue_symbol
+        JOIN markets k ON k.venue_id = c.venue_id AND k.venue_symbol = c.venue_symbol
+        WHERE ml.base = ${base} AND ml.asset_class = ${assetClass}`;
       // Spot books: crypto's, and a stock's tokenized shares (collector migration 054). Tolerant of a
       // database without the table or the grant, as spotBars is.
       const spotBooks = assetClass === "crypto" || assetClass === "equity";
@@ -4551,7 +4488,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
               },
             )
           : null;
-      const [markets, books, marketCap] = await Promise.all([perps, spot, cap]);
+      const [books, marketCap] = await Promise.all([spot, cap]);
       const busiest = (a: CvdVenueFlow, b: CvdVenueFlow) =>
         b.buy_usd + b.sell_usd - (a.buy_usd + a.sell_usd) ||
         (a.venue_id < b.venue_id ? -1 : a.venue_id > b.venue_id ? 1 : 0);
