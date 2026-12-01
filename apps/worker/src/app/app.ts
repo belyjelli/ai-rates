@@ -29,6 +29,7 @@ import { keyboard } from "../web/keyboard";
 import { SITE_ORIGIN } from "../web/layout";
 import { legal } from "../web/legal";
 import { levelsFragment } from "../web/levels";
+import { replayAsset } from "../web/liquidation-replay";
 import { liquidations, liquidationsPanel, marketLiquidationText } from "../web/liquidations";
 import { isLocalizable, localizedPath } from "../web/locale-path";
 import { isMacroPanel, MACRO_NEEDS, type MacroPanel, macroFragment } from "../web/macro";
@@ -46,7 +47,6 @@ import * as pages from "../web/pages";
 import { assetHref } from "../web/pages";
 import { referralCta } from "../web/referral";
 import { referralLinks } from "../web/referral-links";
-import { replayAsset } from "../web/liquidation-replay";
 import { sentiment } from "../web/sentiment";
 import { settings } from "../web/settings";
 import { telegramAlerts } from "../web/telegram-alerts";
@@ -66,6 +66,7 @@ import {
 } from "./cascades";
 import {
   type DataSource,
+  isCvdSnapshotUnavailable,
   type LiquidationEvent,
   type LiquidationMap,
   type MarketRow,
@@ -1840,6 +1841,15 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     return page(() => pages.notFound(path, now), 404);
   } catch (error) {
     deps.log?.(`${path}: ${error instanceof Error ? error.message : String(error)}`);
+    if (isCvdSnapshotUnavailable(error)) {
+      const response =
+        path === "/v1/cvd"
+          ? json({ error: "cvd_snapshot_unavailable" }, 503, 0)
+          : unavailableResponse(path, now, locale);
+      response.headers.set("x-airrates-cvd", "unavailable");
+      response.headers.set("retry-after", "300");
+      return response;
+    }
     return unavailableResponse(path, now, locale);
   }
 }

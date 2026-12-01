@@ -281,7 +281,14 @@ export class EdgeCache {
         log?.(`${new URL(id).pathname}: render failed: ${message(error)}`);
         rendered = unavailableSnapshot();
       }
-      args.observe?.({ ms: o.now() - startedAt, ok: rendered.status < 500 });
+      // One CVD window can lack historical coverage while the database is healthy.
+      if (
+        !rendered.headers.some(
+          ([name, value]) => name === "x-airrates-cvd" && value === "unavailable",
+        )
+      ) {
+        args.observe?.({ ms: o.now() - startedAt, ok: rendered.status < 500 });
+      }
       if (rendered.status >= 500) {
         this.failures.set(id, { at: o.now(), rendered });
         this.pruneFailures();

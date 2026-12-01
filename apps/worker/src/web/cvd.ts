@@ -1413,6 +1413,7 @@ export function cvdSummary(flow: CvdData, asset: string, interval: CvdInterval) 
     span: CVD_INTERVALS[interval].span,
     bar_minutes: CVD_INTERVALS[interval].barMinutes,
     newest_bucket: flow.newest,
+    snapshot_at: flow.snapshot_at ?? null,
     market: {
       assets: traded.length,
       net_buying_pct: traded.length > 0 ? Math.round((buying / traded.length) * 1000) / 10 : null,

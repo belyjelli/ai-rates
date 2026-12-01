@@ -1119,7 +1119,15 @@ export interface CvdHistoryOptions {
   spot?: boolean;
 }
 
+export function isCvdSnapshotUnavailable(error: unknown): boolean {
+  return (
+    error instanceof Error && /^CVD snapshot unavailable(?: for [0-9]+ hours)?$/.test(error.message)
+  );
+}
+
 export interface CvdData {
+  /** Exclusive end of the completed five-minute buckets included in the market rankings. */
+  snapshot_at?: Date | null;
   rows: CvdAssetRow[];
   /** The charted asset's class, resolved as every asset page resolves it; null when nothing lists it. */
   asset_class: AssetClass | null;
@@ -4336,9 +4344,9 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
 
     async cvd({ windowHours, barMinutes, base, assetClass }) {
       const sql = connect();
-      // All assets share the same rolling window. The collector database publishes the five
-      // windows together. A missing or expired snapshot raises before any chart bars are read.
-      const rows = await sql<CvdAssetRow[]>`
+      // All assets share the same rolling window. The collector database publishes each
+      // window in the background. A missing or expired snapshot raises before any chart bars are read.
+      const cached = await sql<(CvdAssetRow & { snapshot_at: Date })[]>`
         WITH named AS (
           SELECT ml.base AS asset, ml.asset_class, c.venue_id, c.venue_symbol,
                  c.buy_usd, c.sell_usd, c.priced_usd, c.closes,
@@ -4354,7 +4362,8 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
           ) AS rank
           FROM named n
         )
-        SELECT asset, asset_class, sum(buy_usd)::float8 AS buy_usd, sum(sell_usd)::float8 AS sell_usd,
+        SELECT (SELECT window_end FROM cvd_published_window WHERE hours = ${windowHours}) AS snapshot_at,
+               asset, asset_class, sum(buy_usd)::float8 AS buy_usd, sum(sell_usd)::float8 AS sell_usd,
                count(DISTINCT venue_id)::int AS venues,
                max(last_price) FILTER (WHERE rank = 1)::float8 AS price,
                max((last_price / nullif(first_price, 0) - 1) * 100)
@@ -4362,6 +4371,8 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
         FROM ranked GROUP BY asset, asset_class
         ORDER BY sum(buy_usd + sell_usd) DESC, asset`;
 
+      const snapshot_at = cached[0]?.snapshot_at ?? null;
+      const rows = cached.map(({ snapshot_at: _, ...row }) => row);
       const barsQuery = assetBarsQuery(
         sql,
         { windowHours, barMinutes, base, assetClass },
@@ -4393,6 +4404,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       if (own?.rate && quoted && ratePair(base, assetClass)) {
         const all = [...rows, ...rateOnly];
         return {
+          snapshot_at,
           rows: all,
           asset_class: "fx",
           bars: quoted,
@@ -4412,6 +4424,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       const withSpotBook = perps.length > 0 && spotFits && spot.rows.length > 0;
 
       return {
+        snapshot_at,
         rows: [...rows, ...rateOnly],
         asset_class: resolved?.asset_class ?? null,
         bars: withSpotBook ? withSpot(perps, spot.rows) : perps,
@@ -4443,9 +4456,16 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
 
     async cvdDetail({ base, assetClass, windowHours, spans }) {
       const sql = connect();
-      const hours = [...new Set([...spans, windowHours])]
-        .filter((h) => Number.isInteger(h) && h > 0)
-        .sort((a, b) => a - b);
+      const requested = [...new Set([...spans, windowHours])].filter(
+        (h) => Number.isInteger(h) && h > 0,
+      );
+      const published = await sql<{ hours: number }[]>`
+        SELECT hours FROM cvd_published_window
+        WHERE hours = ANY(string_to_array(${requested.join(",")}, ',')::int[])
+          AND window_end > now() - interval '20 minutes'
+        ORDER BY hours`;
+      const hours = published.map((row) => row.hours);
+      if (!hours.includes(windowHours)) throw new Error("CVD snapshot unavailable");
       const longest = `${hours.at(-1) ?? windowHours} hours`;
       // Text, not an array parameter: the client runs with fetch_types off.
       const list = hours.join(",");
