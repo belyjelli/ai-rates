@@ -1389,6 +1389,8 @@ describe.skipIf(!url)("createDataSource (integration)", () => {
           flow(venueA, zeroScale, 5, 5_000_000, 5_000_000, 7),
           flow(venueB, ghost, 6, 999_999_999, 999_999_999, 1),
         ])} ON CONFLICT DO NOTHING`;
+      // The fixture may cross a four-hour boundary, just like a production refresh.
+      await admin.unsafe(`CALL cvd_refresh_cache(0, '{"schema":"airates_it"}'::jsonb)`);
     });
 
     const mine = async (windowHours = 24, barMinutes = 5) =>
@@ -1411,6 +1413,20 @@ describe.skipIf(!url)("createDataSource (integration)", () => {
       // can be the reference: one has no close, the other no scale to divide it by.
       expect(row?.price).toBeCloseTo(51, 9);
       expect(row?.change_pct).toBeCloseTo(2, 9);
+    });
+
+    test("detail reads the same snapshot for each interval", async () => {
+      const detail = await data.cvdDetail({
+        base: cvdAsset,
+        assetClass: "crypto",
+        windowHours: 24,
+        spans: [8, 24, 720],
+      });
+      expect(detail.spans.map((span) => [span.hours, span.buy_usd, span.price])).toEqual([
+        [8, 5_020_300, 51],
+        [24, 5_020_300, 51],
+        [720, 5_020_300, 51],
+      ]);
     });
 
     test("charts one asset's flow by bar, with the reference market's close and nothing else's", async () => {

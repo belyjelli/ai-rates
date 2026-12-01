@@ -854,8 +854,7 @@ export function liquidationAssetToQuery(params: LiquidationAssetParams): string 
  * The ceiling is history: taker_flow keeps 35 days (and held 27 when this was written), so 24-hour
  * bars chart 30 days, and a 7-day bar -- offered, but locked -- would be four or five bars.
  *
- * Measured on production with the web role, 2026-10-07: the per-market sum over taker_flow took
- * 0.2-0.9 s for 7, 16 and 30 days, so the long spans need no rollup yet.
+ * The snapshot publisher in migration 061 caches these five lookback windows.
  */
 export const CVD_INTERVALS = {
   "5m": { barMinutes: 5, hours: 8, span: "8h" },

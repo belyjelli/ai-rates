@@ -1,7 +1,7 @@
 import { ASSET_CLASSES } from "@ai-rates/core";
 import { cvdSummary } from "../web/cvd";
 import { SITE_ORIGIN } from "../web/layout";
-import { type DataSource, STALE_MS } from "./data";
+import { type DataSource, isCvdSnapshotUnavailable, STALE_MS } from "./data";
 import {
   CVD_DEFAULT_INTERVAL,
   CVD_INTERVAL_KEYS,
@@ -196,7 +196,13 @@ async function callTool(
     const assetClass = ASSET_CLASSES.find((c) => c === args.asset_class) ?? null;
     const interval = CVD_INTERVAL_KEYS.find((key) => key === args.interval) ?? CVD_DEFAULT_INTERVAL;
     const { hours, barMinutes } = CVD_INTERVALS[interval];
-    const flow = await data.cvd({ windowHours: hours, barMinutes, base: asset, assetClass });
+    const flow = await data
+      .cvd({ windowHours: hours, barMinutes, base: asset, assetClass })
+      .catch((error) => {
+        if (isCvdSnapshotUnavailable(error)) return null;
+        throw error;
+      });
+    if (!flow) return text("The CVD snapshot for this interval is temporarily unavailable.", true);
     const summary = cvdSummary(flow, asset, interval);
     if (summary.asset === null) {
       return text(`No taker flow for ${asset} in the last ${summary.span}.`, true);
