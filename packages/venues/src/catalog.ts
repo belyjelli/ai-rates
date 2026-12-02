@@ -210,6 +210,20 @@ const cex: Venue[] = [
     notes: "Per-symbol funding only.",
   },
   {
+    id: "bitfinex",
+    name: "Bitfinex",
+    type: "cex",
+    ccxt: "bitfinex",
+    // Bitfinex's published derivatives maker and taker fees are zero, checked 2026-12-02.
+    takerBps: 0,
+    verified: true,
+    probes: [
+      get("derivatives status", "https://api-pub.bitfinex.com/v2/status/deriv?keys=ALL"),
+      get("tickers", "https://api-pub.bitfinex.com/v2/tickers?symbols=ALL"),
+    ],
+    notes: "Production USDT perpetuals. CURRENT_FUNDING applies at the next 8-hour boundary.",
+  },
+  {
     id: "deribit",
     name: "Deribit",
     type: "cex",

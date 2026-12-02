@@ -50,6 +50,11 @@
     "type": "cex"
   },
   {
+    "id": "bitfinex",
+    "name": "Bitfinex",
+    "type": "cex"
+  },
+  {
     "id": "deribit",
     "name": "Deribit",
     "type": "cex"

@@ -1,6 +1,7 @@
 import { type AssetClass, DIVERGENCE_TRIGGER, type IdentityVerdict } from "@ai-rates/core";
 import { DEFAULT_VENUE_IDS } from "@ai-rates/venues";
 import type postgres from "postgres";
+import { bitfinexBookQuote } from "./bitfinex";
 import {
   CASCADE_BASELINE_HOURS,
   CASCADE_MINUTE_FLOOR,
@@ -3564,7 +3565,9 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
         FROM candidates c LEFT JOIN anchor a ON true
         -- Cheapest to buy first, which is the order the page reads in.
         ORDER BY c.best_ask, c.venue_id`;
-      return [...rows];
+      if (!rows.some((row) => row.venue_id === "bitfinex")) return [...rows];
+      const quotes = await Promise.all(rows.map((row) => bitfinexBookQuote(row)));
+      return quotes.sort((a, b) => a.best_ask - b.best_ask || a.venue_id.localeCompare(b.venue_id));
     },
 
     async priceHistory(markets, days) {
