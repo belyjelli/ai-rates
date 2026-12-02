@@ -44,6 +44,12 @@ export const INDEX_BASES: ReadonlySet<string> = new Set([
   "TW88",
   "NIFTY",
   "IBOV",
+  // Bitfinex equity and implied-volatility index contracts.
+  "EUROPE50IX",
+  "FRANCE40IX",
+  "SPAIN35IX",
+  "BVIV",
+  "EVIV",
   // Volatility, rates and other benchmarks
   "VIX",
   "VOL",
