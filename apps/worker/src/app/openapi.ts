@@ -1,4 +1,6 @@
 import { SITE_ORIGIN } from "../web/layout";
+import { PREDICT_ASSETS, PREDICT_INTERVALS } from "./predict-fun";
+import { PREDICTION_STATS_PATH } from "./prediction-stats";
 
 /** One query parameter of an endpoint. Names are the ones app/params.ts reads. */
 interface Param {
@@ -7,6 +9,7 @@ interface Param {
   type?: "string" | "integer" | "number" | "boolean";
   in?: "path" | "query";
   required?: boolean;
+  enum?: readonly string[];
 }
 
 /** One read-only endpoint. The spec and the /docs page are both built from this list. */
@@ -120,6 +123,19 @@ export const ENDPOINTS: Endpoint[] = [
     ],
   },
   {
+    path: PREDICTION_STATS_PATH,
+    summary:
+      "Live Predict.fun crypto Up/Down odds, spread, volume, liquidity and same-round chance history, alongside AirRates funding, open interest, taker flow and reported liquidations for the asset. Rate limited per address.",
+    params: [
+      { name: "asset", enum: PREDICT_ASSETS, description: "Asset ticker. Defaults to BTC." },
+      {
+        name: "interval",
+        enum: PREDICT_INTERVALS,
+        description: "Round length. Omit to return all live intervals for the asset.",
+      },
+    ],
+  },
+  {
     path: "/v1/arbitrage",
     summary: "Price gaps where one exchange's bid sits above another's ask.",
     params: [
@@ -175,7 +191,7 @@ export function openApiSpec(): Record<string, unknown> {
           in: p.in ?? "query",
           required: p.required ?? false,
           description: p.description,
-          schema: { type: p.type ?? "string" },
+          schema: { type: p.type ?? "string", ...(p.enum ? { enum: p.enum } : {}) },
         })),
         responses: {
           "200": {
@@ -282,8 +298,18 @@ Full parameter list: ${SITE_ORIGIN}/v1/openapi.json. Human docs: ${SITE_ORIGIN}/
 
 - Funding rates are annualised (APR). Spreads and backtests are before fees and slippage; do not present them as a promise of return.
 - Check \`/v1/health\` first when freshness matters. A 503 means the data is stale or unavailable; wait for \`Retry-After\`.
-- Backtests are rate limited per address; on a 429 wait for \`Retry-After\`.
+- Backtests and prediction stats are rate limited per address. On a 429, wait for \`Retry-After\`.
 - Not financial advice. Credit and link ${SITE_ORIGIN} when you reuse the data. Every object response carries \`attribution\` and \`source\` fields for this.
+
+## Predict.fun crypto direction stats
+
+Use \`GET ${PREDICTION_STATS_PATH}?asset=BTC&interval=5m\` or the MCP tool \`get_prediction_stats\`.
+
+- \`prediction.rounds\` covers current, started contracts. Each row carries the market ID, round times, resolution feed, fee rate, reported USD volume and displayed book liquidity. Bid and ask sizes are shares. Quote prices are percentages of a $1 payout before fees.
+- A quote midpoint, its distance from 50%, and the bid/ask spread are available when both sides are present, uncrossed, and updated in the current round within the last 60 seconds. Changes and spreads use percentage points.
+- \`chance_history_1m\` is Predict.fun's one-minute series, clipped to the live round and the trailing hour. \`chance_change_pp\` is the last minus the first available point in that series. Each market ID has its own history.
+- \`airrates.perpetuals\` uses current reported open interest as the weight for current and seven-day settled funding APR. Positive funding means longs pay. The settled funding weight shows how much open interest has seven-day funding data.
+- \`airrates.recent_flow\` contains five-minute taker buy minus sell volumes and separately reported liquidations over the last hour of completed buckets. Data can be joined on UTC timestamps. Missing bars and null fields represent gaps or unavailable data. Liquidations cover the feeds AirRates collects.
 `;
 }
 

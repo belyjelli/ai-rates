@@ -27,6 +27,8 @@ import {
 } from "./app/load-shed";
 import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
+import { PredictFunDO } from "./app/predict-fun-do";
+import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutTracking } from "./app/tracking-params";
@@ -41,7 +43,7 @@ import { DEFAULT_LOCALE, languageSwitch, requestLocale } from "./web/i18n";
 import { localizeHtml, localizeSwitch, routeLocale } from "./web/locale-path";
 import { htmlToMarkdown, markdownAddress, wantsMarkdown } from "./web/markdown";
 
-export { PinStoreDO, ProbeDO, ReferralStoreDO };
+export { PinStoreDO, PredictFunDO, ProbeDO, ReferralStoreDO };
 
 // Module scope, so the renders in flight and the cooldowns are shared by every request this isolate
 // serves. That sharing is the point: it is what stops N readers of one cold page becoming N renders.
@@ -255,6 +257,7 @@ async function handle(
           referrals,
           locale,
           member,
+          predict: env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined,
           // Only the homepage's prediction-market section asks it anything (app/bets.ts).
           bets: betsSource({
             autoPins: pinStore(env),
@@ -344,8 +347,9 @@ async function handle(
     log: console.error,
     observe: (outcome: { ms: number; ok: boolean }) => {
       // A member tab's render can wait on Hyperliquid (the Top traders tab), which says nothing
-      // about the database path the shedding protects.
-      if (member) return;
+      // about the database path the shedding protects. The same applies to Predict.fun reads.
+      if (member || new URL(request.url).pathname.replace(/\/+$/, "") === PREDICTION_STATS_PATH)
+        return;
       const pressed = pressure.observe(outcome, cache);
       if (!pressed) return;
       ctx.waitUntil(pressed.share);

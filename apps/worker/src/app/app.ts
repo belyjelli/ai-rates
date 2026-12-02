@@ -134,6 +134,8 @@ import {
   WHALE_FLOORS,
   WHALE_INTERVALS,
 } from "./params";
+import { type PredictSource, predictionQuery } from "./predict-fun";
+import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
 
 export interface AppDeps {
   data: DataSource;
@@ -166,6 +168,8 @@ export interface AppDeps {
    * section. Absent means that section says the markets could not be read.
    */
   bets?: BetsSource;
+  /** Predict.fun's current crypto rounds, shared across all Worker locations. */
+  predict?: PredictSource;
 }
 
 const PAGE_MAX_AGE = 30;
@@ -278,7 +282,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return retryLater(json({ error: "rate_limited" }, 429, 0));
     }
     try {
-      return await handleMcp(request, deps.data, now);
+      return await handleMcp(request, deps.data, deps.now, deps.predict);
     } catch (error) {
       deps.log?.(`${path}: ${error instanceof Error ? error.message : String(error)}`);
       return json({ error: "data_unavailable" }, 503, 0);
@@ -1653,6 +1657,21 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         count: summary.rows.length,
         rows: summary.rows.slice(0, read.limit),
       });
+    }
+    if (path === PREDICTION_STATS_PATH) {
+      const query = predictionQuery(
+        url.searchParams.get("asset"),
+        url.searchParams.get("interval"),
+      );
+      if (!query) return json({ error: "bad_request", hint: PREDICTION_QUERY_HINT }, 400, 0);
+      if (!(await withinRate(deps, request, "prediction-stats"))) {
+        return retryLater(json({ error: "rate_limited" }, 429, 0));
+      }
+      const result = deps.predict
+        ? await predictionStats(query, deps.predict, deps.data, deps.now)
+        : null;
+      // The shared snapshot controls upstream reads. Edge copies could outlive a five-minute round.
+      return result ? json(result, 200, 0) : unavailableResponse(path, now, locale);
     }
     if (path === "/v1/arbitrage") {
       const params = parseArbitrageParams(url.searchParams);

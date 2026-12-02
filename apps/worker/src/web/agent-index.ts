@@ -342,10 +342,11 @@ ${AGENT_TABS.map((t) => `- [${t.title}](${SITE_ORIGIN}${t.page}.md?panel=${t.id}
 
 ## API and MCP
 
-- [OpenAPI description](${SITE_ORIGIN}/v1/openapi.json): the JSON API. No key and no sign-up; only the backtest endpoint is rate limited per address. [How access works](${SITE_ORIGIN}/auth.md).
+- [OpenAPI description](${SITE_ORIGIN}/v1/openapi.json): the JSON API. No key or sign-up. The backtest and prediction stats endpoints are rate limited per address. [How access works](${SITE_ORIGIN}/auth.md).
 - MCP server (streamable HTTP, no auth): ${SITE_ORIGIN}/mcp. [Server card](${SITE_ORIGIN}/.well-known/mcp/server-card.json).
 - [API skill for agents](${SITE_ORIGIN}/.well-known/agent-skills/airrates-api/SKILL.md)
 - [MCP and agents guide](${SITE_ORIGIN}/agents.md)
+- [Crypto prediction stats](${SITE_ORIGIN}/v1/prediction-stats?asset=BTC): Predict.fun Up/Down odds, book spread and changes alongside funding, open interest, taker flow and reported liquidations. MCP tool \`get_prediction_stats\`.
 
 ## Reference
 
