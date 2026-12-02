@@ -8,3 +8,6 @@
 # configured, which is what makes local development possible. That also means production is
 # UNGATED until the secret is set, so set it before launch.
 TURNSTILE_SECRET=
+
+# Predict.fun mainnet market data. In production set PREDICT_FUN_API_KEY as a Worker secret.
+PREDICT_FUN_API_KEY=
