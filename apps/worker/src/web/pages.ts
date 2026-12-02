@@ -146,6 +146,7 @@ export const assetName = (asset: string, assetClass: AssetClass) =>
 export const assetTitle = (asset: string, assetClass: AssetClass) =>
   assetClass === "crypto" ? asset : `${asset} (${assetClassLabel(assetClass)})`;
 export { exchangeHref };
+
 const apr = (value: number | null) => `<span class="${aprTone(value)}">${formatApr(value)}</span>`;
 /** A spread or gap for prose: always positive, so the "+" formatApr signs rates with is noise there. */
 const plainApr = (value: number | null) => formatApr(value).replace(/^\+/, "");

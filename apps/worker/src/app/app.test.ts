@@ -928,10 +928,14 @@ describe("pages", () => {
     const quiet = await (await get("/markets/exchange/bitfinex", data)).text();
     expect(quiet).toContain("0 confirmed fills");
     expect(quiet).toContain('href="/liquidations?venue=bitfinex#map"');
-    const unavailable = await (await get("/markets/exchange/bitfinex", {
-      ...data,
-      liquidationMap: async () => { throw new Error("unavailable"); },
-    })).text();
+    const unavailable = await (
+      await get("/markets/exchange/bitfinex", {
+        ...data,
+        liquidationMap: async () => {
+          throw new Error("unavailable");
+        },
+      })
+    ).text();
     expect(unavailable).not.toContain("0 confirmed fills");
     expect(unavailable).toContain("<h1>Bitfinex</h1>");
   });
@@ -975,7 +979,9 @@ describe("pages", () => {
     expect(okx).toContain(
       'href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="okx"',
     );
-    expect(okx).toContain('href="/liquidations?venue=gate,okx#map" data-lq-swap="map" data-lq-venue="gate"');
+    expect(okx).toContain(
+      'href="/liquidations?venue=gate,okx#map" data-lq-swap="map" data-lq-venue="gate"',
+    );
 
     // A venue with no rows retains its scope.
     const gone = await (await get("/liquidations?venue=bybit", data)).text();
