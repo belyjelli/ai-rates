@@ -241,6 +241,7 @@ async function handle(
       caches.default,
     );
     try {
+      const predict = env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined;
       // The policy is hashed from this render's own inline scripts and cached with it.
       return await withSecurityHeaders(
         await handleApp(request, {
@@ -257,10 +258,11 @@ async function handle(
           referrals,
           locale,
           member,
-          predict: env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined,
+          predict,
           // Only the homepage's prediction-market section asks it anything (app/bets.ts).
           bets: betsSource({
             autoPins: pinStore(env),
+            predictFun: predict ? () => predict.marketLeader() : undefined,
             fetch: (input, init) => fetch(input, init),
             cache: caches.default,
             waitUntil: (promise) => ctx.waitUntil(promise),

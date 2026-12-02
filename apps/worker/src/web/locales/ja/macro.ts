@@ -554,6 +554,9 @@ export const macro: Catalog = {
   "Volatility indexes (VIX, India VIX) are left out of the charts: their moves are not returns.":
     "ボラティリティ指数（VIX、インドVIX）はグラフから除外しています。その値動きはリターンではないためです。",
   // The homepage's prediction-market section (web/bets.ts).
+  "Lifetime volume": "累計取引高",
+  "The Predict.fun card shows the open contract with the highest dollar volume reported by Predict.fun over the last 24 hours.":
+    "Predict.fun のカードには、同サイトが公表する直近24時間の米ドル建て取引高が最も多い取引中の契約を表示します。",
   "What the crowd is betting on": "みんなが賭けているもの",
   "Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).":
     "Polymarket と Kalshi の予測市場：固定表示している質問、過去24時間に両取引所で最も多く取引された質問、それに続く質問（各取引所から最低3件）。スポーツは除外し、毎日・毎週繰り返す短期の質問（今日のビットコインの値幅、明日の天気、1週間のツイート数）も除外しています。",
