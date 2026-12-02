@@ -10,6 +10,10 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  "Thai premium": "พรีเมียมในไทย",
+  "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
+    "พรีเมียมคำนวณโดยเทียบราคากึ่งกลางระหว่างราคาเสนอซื้อและเสนอขายของ Bitkub กับราคา USDT/USD ของ Coinbase คูณด้วยอัตรา USD/THB ระหว่างธนาคาร ก่อนหักค่าธรรมเนียม",
+  "Waiting for fresh quotes.": "กำลังรอราคาล่าสุด",
   // Dates on the axes and in the hover readouts; the month names are marked in web/slot-chart.ts.
   Jan: "ม.ค.",
   Feb: "ก.พ.",

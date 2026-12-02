@@ -1,4 +1,5 @@
 import { ASSET_CLASSES, type AssetClass } from "@ai-rates/core";
+import { type BahtSpot, bahtPrices } from "../app/bitkub";
 import {
   type CvdAssetRow,
   type CvdBar,
@@ -1595,7 +1596,31 @@ function cvdAgentBrief(flow: CvdData, asset: string, params: CvdParams): string 
   });
 }
 
+function bahtSpotPanel(spot: BahtSpot | null, now: number): string {
+  const { local, spread, premium } = bahtPrices(
+    spot ?? { bitkub: null, coinbase: null, interbank: null },
+    now,
+  );
+  const tile = (label: string, value: string, key: string) =>
+    `<div class="cvd-tile"><p class="eyebrow">${label}</p><p class="cvd-big cvd-big-sm" data-u="${key}">${value}</p></div>`;
+  const references = [
+    spot?.bitkub && `Bitkub · ${tr("As of")} ${timeTag(spot.bitkub.at, "when")}`,
+    spot?.coinbase &&
+      `Coinbase USDT/USD ${fxPrice((spot.coinbase.bid + spot.coinbase.ask) / 2)} · ${timeTag(spot.coinbase.at, "when")}`,
+    spot?.interbank &&
+      `USD/THB (${tr("interbank rate")}) ${fxPrice(spot.interbank.price)} · ${timeTag(spot.interbank.at.getTime(), "when")}`,
+  ].filter(Boolean);
+  return `<section data-live="baht-spot"><h2 class="cvd-h2">Bitkub USDT/THB</h2>
+<div class="cvd-tiles">${tile(tr("Best bid"), local ? `฿${fxPrice(local.bid)}` : "–", "bid")}
+${tile(tr("Best ask"), local ? `฿${fxPrice(local.ask)}` : "–", "ask")}
+${tile(tr("Spread"), spread === null ? "–" : `${spread.toFixed(2)} bps`, "spread")}
+${tile(tr("Thai premium"), premium === null ? "–" : `${premium > 0 ? "+" : ""}${premium.toFixed(2)} bps`, "premium")}</div>
+<p class="notes">${tr("The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.")} ${premium === null ? tr("Waiting for fresh quotes.") : ""}</p>
+${references.length ? `<p class="notes">${references.join(" · ")}</p>` : ""}</section>`;
+}
+
 export function cvd(data: {
+  baht?: BahtSpot | null;
   overview: Overview;
   cvd: CvdData;
   /** The charted asset. */
@@ -1795,6 +1820,7 @@ ${tiles}`;
 <style>${FUND_CSS}${DETAIL_CSS}${KIND_CSS}${RATE_CSS}</style>
 ${cvdAgentBrief(flow, asset, params)}
 <div class="lq-controls wh-controls">${picker}${flow.asset_class === null || rateOnly ? "" : fundPanel(asset, chartClass)}${viewButton}${intervalStrip}</div>
+${data.baht === undefined ? "" : bahtSpotPanel(data.baht, now)}
 ${shown}
 <script>${SLOT_SCRIPT}</script>
 <script>${KCHART_SCRIPT}</script>

@@ -2,6 +2,7 @@ import { type AssetClass, DIVERGENCE_TRIGGER, type IdentityVerdict } from "@ai-r
 import { DEFAULT_VENUE_IDS } from "@ai-rates/venues";
 import type postgres from "postgres";
 import { bitfinexBookQuote } from "./bitfinex";
+import { type BahtReference, type BahtSpot, readBahtSpot } from "./bitkub";
 import {
   CASCADE_BASELINE_HOURS,
   CASCADE_MINUTE_FLOOR,
@@ -1768,6 +1769,7 @@ export interface GammaRead {
 }
 
 export interface DataSource {
+  bahtSpot(): Promise<BahtSpot>;
   overview(): Promise<Overview>;
   screener(filters: ScreenerFilters, options?: PairingOptions): Promise<ScreenerPair[]>;
   /** The newest nightly ranking of pairs by what they actually settled. Empty until a run lands. */
@@ -3182,6 +3184,13 @@ const wallStats = (sql: postgres.Sql, currency: string) =>
 
 export function createDataSource(connect: () => postgres.Sql): DataSource {
   const source: DataSource = {
+    bahtSpot() {
+      // A daily fallback can be stamped at midnight. Only timed interbank quotes qualify.
+      const reference = connect()<BahtReference[]>`
+        SELECT price::float8 AS price, at FROM fx_rates
+        WHERE pair = 'USDTHB' AND source IN ('sina', 'yahoo') AND price > 0`;
+      return readBahtSpot(reference.then((rows) => rows[0] ?? null));
+    },
     async overview() {
       const [row] = await connect()<Overview[]>`
         SELECT market.markets, market.venues, market.assets, market.open_interest_usd, market.updated_at,
