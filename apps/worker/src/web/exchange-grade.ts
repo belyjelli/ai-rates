@@ -14,7 +14,7 @@ import { RETAIL_TAKER_BPS } from "../app/retail-fees";
  * majors every ten minutes (collector/internal/books, migration 040) and keeps each market's
  * seven-day medians: the spread, what a $10k and a $100k market order would pay beyond the mid, the
  * dollars resting within 1% and 0.1%. Those are the books' promises, not fills: nothing here sees a
- * trade. Reserves are DefiLlama's (collector/internal/reserves, migration 043): a centralized
+ * trade. DefiLlama supplies the primary reserves (collector/internal/reserves): a centralized
  * exchange's wallets tracked on-chain, all of it and "clean" (without its own token), and a
  * decentralized exchange's protocol collateral, its bridge or vault -- a floor, since a market maker's
  * money can sit elsewhere.
@@ -33,8 +33,8 @@ import { RETAIL_TAKER_BPS } from "../app/retail-fees";
  *   - Reserves: two thirds magnitude (clean reserves against the largest), one third consistency --
  *     custody (the clean share) and backing: open interest, a day's volume and the book shown within 1%
  *     across the basket, each against the reserves, free up to a limit (BACKING_LIMITS) and marked down
- *     beyond it. A CEX with no wallets on DefiLlama scores 0, as its peers publish; a DEX whose
- *     collateral is not identified scores the median of the measured DEXes.
+ *     beyond it. A CEX without a comparable reserve total gets a provisional grade using the
+ *     measured pillars. A DEX without identified collateral uses the median of the measured DEXes.
  *   - Execution: DefiLlama's cost to trade (21) and slippage at size (36), from the book: the published
  *     standard taker fee plus the book's walk for $10k, and what $10k and $100k pay beyond the mid,
  *     against the cheapest venue (EXECUTION_SLOPE). Its markouts (43) and its check of fills against
@@ -44,8 +44,7 @@ import { RETAIL_TAKER_BPS } from "../app/retail-fees";
  *   - Liquidity: three quarters the depth within 0.1% -- the band every measured book reaches --
  *     credited up to a tenth of each market's open interest, 2% of the venue's daily volume and 5% of
  *     its clean reserves (DefiLlama credits its 2% band up to all of them; this band is a twentieth as
- *     wide); one quarter breadth, the basket markets holding $100k within 0.1%. Halved for a CEX that
- *     publishes no reserves.
+ *     wide); one quarter breadth, the basket markets holding $100k within 0.1%.
  * Nothing self-reported that cannot be checked enters it: no reputation, age, brand or listings count.
  */
 
@@ -99,6 +98,7 @@ export type Grade = "S" | "A" | "B" | "C" | "D";
 
 export interface VenueReserves {
   kind: "wallets" | "collateral";
+  source: string;
   totalUsd: number;
   cleanUsd: number;
   day: Date;
@@ -129,8 +129,10 @@ export interface VenueQuality {
   cost10kUsd: number;
   slip10kUsd: number;
   slip100kUsd: number;
-  /** What the venue holds; null where DefiLlama has nothing for it, or the read failed. */
+  /** The measured reserve total, when available. */
   reserves: VenueReserves | null;
+  /** A CEX grade calculated without a measured reserves pillar. */
+  provisional: boolean;
   /** Open interest and volume as reported, and as the grade credits them. Open interest is 0 where the
    * venue publishes none, and then its activity is volume alone. */
   openInterestUsd: number;
@@ -206,6 +208,7 @@ export function reservesById(rows: readonly ExchangeReserveRow[]): Map<string, V
     if (had && had.day >= r.day) continue;
     out.set(r.venue_id, {
       kind: r.kind,
+      source: r.source,
       totalUsd: r.total_usd,
       cleanUsd: r.clean_usd,
       day: r.day,
@@ -369,14 +372,10 @@ export function venueQualities(
       const custody = (100 * v.r.cleanUsd) / v.r.totalUsd;
       reservesPillar =
         (2 / 3) * versusLeader(v.r.cleanUsd, largest) + (1 / 3) * ((custody + 2 * backing) / 3);
-    } else if (held && isCex(v.type)) {
-      reservesPillar = 0;
     }
-    const noReserves = held !== null && v.r === null && isCex(v.type);
     const liquidity =
-      (0.75 * versusLeader(v.depthCredited, deepest) +
-        (0.25 * 100 * v.figures.broad) / BOOK_BASKET.length) *
-      (noReserves ? 0.5 : 1);
+      0.75 * versusLeader(v.depthCredited, deepest) +
+      (0.25 * 100 * v.figures.broad) / BOOK_BASKET.length;
     const activity = v.hasOi
       ? 0.6 * versusLeader(v.oiCredited, topOi) + 0.4 * versusLeader(v.volumeCredited, topVolume)
       : versusLeader(v.volumeCredited, topVolume);
@@ -414,6 +413,7 @@ export function venueQualities(
       slip10kUsd: v.figures.slip10kBps,
       slip100kUsd: 10 * v.figures.slip100kBps,
       reserves: v.r,
+      provisional: isCex(v.type) && v.r === null,
       openInterestUsd: v.s.open_interest_usd,
       volumeUsd: v.s.volume_24h_usd,
       oiCreditedUsd: v.oiCredited,

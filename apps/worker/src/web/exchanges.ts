@@ -17,6 +17,7 @@ import { esc, formatUsd, since } from "./format";
 import { helpButton, helpPanel } from "./help";
 import { tr, trMsg } from "./i18n";
 import { layout } from "./layout";
+import { reserveDisclosure, reserveDisclosureId } from "./reserve-disclosures";
 import { MONTHS } from "./slot-chart";
 import { VENUE_TYPE_SHORT } from "./venues";
 
@@ -75,10 +76,11 @@ function pillarWhy(q: VenueQuality, p: Pillar): string {
     case "reserves": {
       const r = q.reserves;
       if (q.pillars.reserves === null) return tr("not measured");
-      if (!r)
-        return q.type === "cex"
-          ? tr("no wallets published")
-          : tr("collateral not identified: the DEXes' median");
+      if (!r) return tr("collateral not identified: the DEXes' median");
+      if (r.source.startsWith("coinmarketcap:"))
+        return tr("{usd} credited from CoinMarketCap’s published wallet sample", {
+          usd: formatUsd(r.cleanUsd),
+        });
       return r.kind === "wallets"
         ? tr("{clean} clean of {total} in tracked wallets", {
             clean: formatUsd(r.cleanUsd),
@@ -119,8 +121,9 @@ function card(q: VenueQuality, withMethodLink: boolean): string {
     return `<li><span class="xg-pn">${pillarName(p)} <i>${PILLAR_WEIGHTS[p]}%</i></span><span class="xg-bar"><b style="width:${v === null ? 0 : Math.round(v)}%"></b></span><span class="xg-pv">${v === null ? tr("n/a") : Math.round(v)}</span><span class="xg-why">${pillarWhy(q, p)}</span></li>`;
   }).join("");
   return `<p class="xg-top"><span class="xg xg-${q.grade}">${GRADE_WORDS[q.grade]}</span><b>${q.score.toFixed(1)}</b><span class="dim">/ 100</span><span class="xg-rank">${kind}</span></p>
+${q.provisional ? `<p class="xg-note"><b>${tr("Reserve coverage missing")}</b> ${tr("Provisional grade based on execution, activity and liquidity.")}</p>` : ""}
 <ul class="xg-bars">${bars}</ul>
-<p class="xg-note">${tr("Built from this site's own reading of the order books and DefiLlama's reserves. n/a never counts as zero; its weight goes to the others. S from 85, A 70, B 55, C 40, else D.")}${
+<p class="xg-note">${tr("The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.")}${
     withMethodLink ? ` <a href="/markets#grade-method">${tr("How the grade is built")}</a>` : ""
   }</p>`;
 }
@@ -136,8 +139,15 @@ function gradePanel(q: VenueQuality, name: string): string {
   return `<div class="help-pop xg-pop" id="${esc(target)}" popover style="position-anchor:--${esc(target)}"><p class="help-head">${esc(name)}</p>${card(q, true)}</div>`;
 }
 
-function reservesCell(r: VenueReserves | undefined): string {
-  if (!r) return `<td class="num">${dash}</td>`;
+function reservesCell(venueId: string, r: VenueReserves | undefined): string {
+  if (!r) {
+    const disclosure = reserveDisclosureId(venueId);
+    return `<td class="num">${dash}${disclosure ? `<a class="xc-sub" href="#${disclosure}">${tr("View disclosure")}</a>` : ""}</td>`;
+  }
+  if (r.source.startsWith("coinmarketcap:")) {
+    const slug = encodeURIComponent(r.source.slice("coinmarketcap:".length));
+    return `<td class="num"><b>${formatUsd(r.cleanUsd)}</b><a class="xc-sub" href="https://coinmarketcap.com/exchanges/${slug}/#reserve">${tr("CoinMarketCap reports {total} total", { total: formatUsd(r.totalUsd) })}</a></td>`;
+  }
   const sub =
     r.kind === "wallets"
       ? tr("clean, of {total} in wallets", { total: formatUsd(r.totalUsd) })
@@ -207,10 +217,10 @@ function method(): string {
 <h2 class="cvd-h2">${tr("How the grade is built")}</h2>
 <p class="lede">${tr("After DefiLlama's REAL score: a weighted mean of four pillars, each 0 to 100. Sizes are on a log scale, so an exchange a tenth the size of the leader still scores about 70. A pillar this site cannot measure for an exchange hands its weight to the others and never counts as zero. CEXes and DEXes are scored together and ranked within their own kind. Fixed bands, so a new exchange does not reshuffle the rest: S from 85, A from 70, B from 55, C from 40, D below.")}</p>
 <div class="xg-pillars">
-${pillar("R", tr("Reserves"), PILLAR_WEIGHTS.reserves, tr("What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain, without its own token; a DEX's protocol collateral, a floor, since market makers' money can sit elsewhere. Two thirds is size against the largest; one third is whether its open interest, a day's volume and the book it shows within 1% are sizes it could back, and how much of it is its own token. A CEX publishing no wallets scores 0; a DEX whose collateral is not identified scores the DEXes' median."))}
+${pillar("R", tr("Reserves"), PILLAR_WEIGHTS.reserves, tr("DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes."))}
 ${pillar("E", tr("Execution"), PILLAR_WEIGHTS.execution, tr("What a market order costs, from each exchange's book every ten minutes over seven days: $10k all in (the published standard taker fee and the walk through the book), and what $10k and $100k pay beyond the mid, each against the cheapest exchange. DefiLlama also scores markouts and fills against the quote; those need trades, which this site does not record, so their weight goes to cost and slippage."))}
 ${pillar("A", tr("Activity"), PILLAR_WEIGHTS.activity, tr("Open interest, credited up to three times clean reserves, and a day's volume, credited up to five times open interest, each against the leader. An exchange that publishes no open interest is scored on volume alone, credited up to three times clean reserves."))}
-${pillar("L", tr("Liquidity"), PILLAR_WEIGHTS.liquidity, tr("Depth within 0.1% of the mid across the twelve majors, credited up to a tenth of each market's open interest, 2% of the exchange's daily volume and 5% of its clean reserves; and breadth, how many of the twelve hold $100k within 0.1%. Halved for a CEX publishing no reserves."))}
+${pillar("L", tr("Liquidity"), PILLAR_WEIGHTS.liquidity, tr("Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%."))}
 </div>
 <p class="notes">${tr("These are this site's grades by DefiLlama's method, not DefiLlama's scores. What exchanges report about themselves counts only as far as it can be checked: open interest up to three times reserves, volume up to five times open interest. Reputation, age, brand and listings count not at all.")}</p>
 </section>`;
@@ -264,9 +274,9 @@ export function exchangesPage(data: {
         : `<td class="num">${dash}</td>`;
       return `<tr data-k="${esc(s.id)}">
 <td class="num dim">${i + 1}</td>
-<td class="xc-grade">${q ? `${gradeButton(q)}<span class="xc-score">${Math.round(q.score)}</span>` : `<span class="xg xg-none" title="${esc(tr("Not measured: its order book is not read yet"))}">–</span>`}</td>
+<td class="xc-grade">${q ? `${gradeButton(q)}<span class="xc-score">${Math.round(q.score)}</span>${q.provisional ? `<span class="xc-sub" title="${esc(tr("Reserve coverage missing"))}">${tr("Provisional")}</span>` : ""}` : `<span class="xg xg-none" title="${esc(tr("Not measured: its order book is not read yet"))}">–</span>`}</td>
 <td><a href="${exchangeHref(s.id)}">${esc(s.name)}</a> <span class="xc-type">${VENUE_TYPE_SHORT[s.type] ?? esc(s.type)}</span>${quarantineBadge(s.id)}</td>
-${reservesCell(r)}
+${reservesCell(s.id, r)}
 ${cost}
 ${slip}
 <td class="num">${q ? tr("{n} bp", { n: q.spreadBps.toFixed(2) }) : dash}</td>
@@ -309,7 +319,7 @@ ${depth}
 <th class="num">#</th>
 ${th("grade", sort, tr("Grade"), tr("This site's grade after DefiLlama's REAL score: reserves, execution, activity and liquidity. A grade opens its breakdown"))}
 <th>${tr("Exchange")}</th>
-${th("reserves", sort, tr("Reserves"), tr("What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain without its own token, a DEX's protocol collateral"))}
+${th("reserves", sort, tr("Reserves"), tr("Tracked CEX wallets or DEX protocol collateral"))}
 ${th("cost", sort, tr("Cost to trade $10k"), tr("A $10k market order all in: the published standard taker fee plus what the book makes it pay beyond the mid"))}
 ${th("slippage", sort, tr("Slippage"), tr("What a $10k and a $100k market order pay beyond the mid, from the book, before fees"))}
 <th class="num" title="${esc(tr("The gap between the best bid and ask, basis points of the mid"))}">${tr("Spread")}</th>
@@ -360,7 +370,7 @@ ${table}
           })
         : tr("Order books are not measured yet."),
       reserves
-        ? tr("Reserves: DefiLlama, read every six hours.")
+        ? tr("Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.")
         : tr("Reserves are not available right now; the grade goes on without them."),
       unverified.length
         ? tr(
@@ -383,6 +393,7 @@ ${table}
     ]
       .filter(Boolean)
       .join(" ")}</p>
+${exchanges.map((s) => reserveDisclosure(s.id)).join("")}
 ${qualities.length ? method() : ""}`,
   });
 }
@@ -397,10 +408,11 @@ export function exchangeCosts(
   summaries: readonly ExchangeSummary[],
   reserves: readonly ExchangeReserveRow[] | null = null,
 ): string {
-  if (!quality) return "";
+  const disclosure = reserveDisclosure(venueId);
+  if (!quality) return disclosure;
   const q = venueQualities(quality, summaries, reserves).find((v) => v.id === venueId);
   const rows = quality.rows.filter((r) => r.venue_id === venueId);
-  if (!q || rows.length === 0) return "";
+  if (!q || rows.length === 0) return disclosure;
   const bp = (v: number | null) => (v === null ? dash : tr("{n} bp", { n: v.toFixed(2) }));
   const body = BOOK_BASKET.map((base) => {
     const r = rows.find((x) => x.base === base);
@@ -414,8 +426,9 @@ export function exchangeCosts(
   }).join("");
   return `<h2 class="cvd-h2 wm-h2">${tr("Grade")}</h2>
 <div class="xg-card">${card(q, true)}</div>
+${disclosure}
 <h2 class="cvd-h2 wm-h2">${tr("Trading cost")}</h2>
 <div class="facts"><span>${tr("{value} to trade $10k", { value: `<b>${usd2(q.cost10kUsd)}</b>` })}</span><span>${tr("taker fee {fee}{mark}", { fee: usd2(q.feeBps), mark: q.feeVerified ? "" : "*" })}</span><span>${tr("{value} slippage at $100k", { value: `<b>${usd2(q.slip100kUsd)}</b>` })}</span><span>${tr("{value} within 0.1%", { value: `<b>${formatUsd(q.depthNearUsd)}</b>` })}</span></div>
 <div class="sheet-wrap"><table class="sheet xc-table"><thead><tr><th>${tr("Asset")}</th><th class="num">${tr("Spread")}</th><th class="num" title="${esc(tr("What a $10k market order pays beyond the mid, before fees"))}">${tr("$10k slippage")}</th><th class="num" title="${esc(tr("What a $100k market order pays beyond the mid, before fees"))}">${tr("$100k slippage")}</th><th class="num">${tr("Depth ±0.1%")}</th><th class="num">${tr("Depth ±1%")}</th><th class="num" title="${esc(tr("How far from the mid the published book reached"))}">${tr("Book reach")}</th><th class="num" title="${esc(tr("Snapshots in the last seven days"))}">${tr("Samples")}</th></tr></thead><tbody>${body}</tbody></table></div>
-<p class="notes">${tr("Medians of the last seven days of snapshots of {venue}'s public order book, every ten minutes; the costs are the book's, not fills. Reserves are DefiLlama's.", { venue: esc(VENUES.find((v) => v.id === venueId)?.name ?? venueId) })}</p>`;
+<p class="notes">${tr("The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.", { venue: esc(VENUES.find((v) => v.id === venueId)?.name ?? venueId) })}</p>`;
 }
