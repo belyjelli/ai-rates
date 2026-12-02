@@ -6026,13 +6026,20 @@ describe("cvd", () => {
     const body = await eth.text();
     expect(body).not.toContain("<html");
     expect(body).toContain("No list read yet for Ethereum");
+    for (const [chain, label] of [
+      ["base", "Base"],
+      ["arbitrum", "Arbitrum One"],
+    ]) {
+      const panel = await get(`/holdings?panel=richlist&chain=${chain}`, data);
+      expect(await panel.text()).toContain(`aria-current="page">${label}</a>`);
+    }
     await get("/holdings?panel=richlist&chain=dogecoin", data);
     await get("/holdings?panel=richlist", data);
     // A failed read says so in the tab.
     expect(await (await get("/holdings?panel=richlist&chain=tron", data)).text()).toContain(
       "could not be read",
     );
-    expect(asked).toEqual(["ethereum", "bitcoin", "bitcoin", "tron"]);
+    expect(asked).toEqual(["ethereum", "base", "arbitrum", "bitcoin", "bitcoin", "tron"]);
     const hub = await (await get("/holdings?chain=tron", data)).text();
     expect(hub).toContain('data-lazy="/holdings?panel=richlist&amp;chain=tron"');
     expect(hub).toContain('id="tab-holdings-richlist"');
