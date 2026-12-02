@@ -1,5 +1,6 @@
 import type { BetAnswer, BetEvent, BetLine, BetsRead, BetVenue } from "../app/bet-types";
 import type { PinReasons } from "../app/pin-finder";
+import type { PredictMarketLeader } from "../app/predict-fun";
 import { chartSkeleton } from "./chart-skeleton";
 import { esc, formatUsd } from "./format";
 import { helpButton, helpPanel } from "./help";
@@ -12,7 +13,8 @@ import { MONTHS } from "./slot-chart";
  * Kalshi. Two events lead, each with its answers' chances, their change over the day and a chart of
  * the odds since the market opened -- the one the owner pinned (app/bets.ts PINS) and the most traded
  * of the last 24 hours on either venue -- and the next most traded follow in a table. Sports and the
- * self-repeating short questions are left out.
+ * self-repeating short questions are left out of that ranking. Predict.fun has its own card for
+ * the most traded open contract.
  *
  * WHY ON THE HOMEPAGE. Owner, 2026-11-18: a section for the bets people are most interested in, with
  * Jensen Huang's return to NVIDIA (Polymarket's busiest non-sports question that day, $2.0M in 24
@@ -49,9 +51,11 @@ const pp = (change: number | null): { text: string; tone: string } => {
 const outLink = (href: string, inner: string) =>
   `<a href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>`;
 const venueLinks = () =>
-  (["polymarket", "kalshi"] as const)
-    .map((v) => outLink(VENUE_HOME[v], `${VENUE_NAME[v]} ↗`))
-    .join(" · ");
+  [
+    outLink(VENUE_HOME.polymarket, "Polymarket ↗"),
+    outLink(VENUE_HOME.kalshi, "Kalshi ↗"),
+    outLink("https://predict.fun/", "Predict.fun ↗"),
+  ].join(" · ");
 /** An answer's label; a single Yes/No market's one answer is the word Yes, in the page's language. */
 const answerLabel = (event: BetEvent, a: BetAnswer) =>
   event.answers.length === 1 && a.label === "Yes" ? tr("Yes") : esc(a.label);
@@ -66,7 +70,8 @@ export function betsSection(): string {
 <div class="section-head"><h2 class="has-help">${tr("What the crowd is betting on")}${helpButton("bets")}</h2><span class="bets-venues">${venueLinks()}</span></div>
 ${helpPanel(
   "bets",
-  `<p>${tr("Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).")}</p><p>${tr("When nothing is pinned by hand, the biggest new story is pinned by itself for three days. Questions that share a topic Polymarket tagged in the last month are one story; it scores the money traded on it over 24 hours, more for questions opened this week, for markets, companies, the economy and tech, and for what Polymarket features. It is pinned when it scores at least half as much again as any other, and a story twice its size takes the pin sooner. The card says why it was picked.")}</p><p>${tr("A price is the crowd's chance: a Yes share at 9¢ pays $1 if it happens, so the crowd puts it at 9%. Kalshi counts its volume in contracts that pay $1; here it is contracts times their price, the dollars paid, as Polymarket counts it. The charts are each venue's own price history. Read every five minutes.")}</p>`,
+  `<p>${tr("The Predict.fun card shows the open contract with the highest dollar volume reported by Predict.fun over the last 24 hours.")}</p>` +
+    `<p>${tr("Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).")}</p><p>${tr("When nothing is pinned by hand, the biggest new story is pinned by itself for three days. Questions that share a topic Polymarket tagged in the last month are one story; it scores the money traded on it over 24 hours, more for questions opened this week, for markets, companies, the economy and tech, and for what Polymarket features. It is pinned when it scores at least half as much again as any other, and a story twice its size takes the pin sooner. The card says why it was picked.")}</p><p>${tr("A price is the crowd's chance: a Yes share at 9¢ pays $1 if it happens, so the crowd puts it at 9%. Kalshi counts its volume in contracts that pay $1; here it is contracts times their price, the dollars paid, as Polymarket counts it. The charts are each venue's own price history. Read every five minutes.")}</p>`,
 )}
 <div class="bets-box" data-bets-src="${BETS_PATH}" aria-busy="true">${chartSkeleton(
     `<span class="lazy-msg">${tr("Loading…")}</span><noscript><a href="${BETS_PATH}">${tr("Prediction markets")}</a> · ${venueLinks()}</noscript>`,
@@ -76,6 +81,27 @@ ${helpPanel(
     },
   )}</div>
 </section>`;
+}
+
+function predictCard(market: PredictMarketLeader): string {
+  const { chance, question, title, url, volume24h, volume } = market;
+  const facts = [`<span>${tr("24h volume")} <b>${formatUsd(volume24h)}</b></span>`];
+  if (volume !== null)
+    facts.push(`<span>${tr("Lifetime volume")} <b>${formatUsd(volume)}</b></span>`);
+  if (chance) {
+    const outcome = chance.label === "Yes" ? tr("Yes") : esc(chance.label);
+    facts.push(`<span>${tr("Chance")} · ${outcome} <b>${prob(chance.price)}</b></span>`);
+  }
+  const contract =
+    title && !question.toLowerCase().includes(title.toLowerCase())
+      ? `<p class="dim">${esc(title)}</p>`
+      : "";
+  return `<article class="bets-top bets-predict">
+<p class="eyebrow">${tr("Most traded in the last 24 hours")} · Predict.fun</p>
+<h3 class="bets-q">${outLink(url, esc(question))}</h3>
+${contract}
+<p class="facts">${facts.join("")}</p>
+</article>`;
 }
 
 /** A round step for a chance axis whose top is `top`. */
@@ -226,9 +252,12 @@ export function betsFragment(read: BetsRead): string {
     cards.push(
       card(tr("Most traded in the last 24 hours"), read.busiest.event, read.busiest.lines),
     );
-  if (cards.length === 0)
+  const predict = read.predictFun ? predictCard(read.predictFun) : "";
+  if (cards.length === 0 && !predict)
     return `<p class="empty">${tr("No open question on Polymarket or Kalshi right now.")}</p>`;
+  if (cards.length === 0) return predict;
   return `<div class="bets-cards${cards.length > 1 ? " bets-two" : ""}">${cards.join("")}</div>
+${predict}
 ${table(read.events)}
 <p class="notes">${tr("Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.", { time: timeTag(read.readAt, "hm") })}</p>`;
 }
@@ -250,12 +279,15 @@ export function betsResponse(html: string | null): Response {
 }
 
 export const BETS_CSS = `.bets{margin-bottom:6px}
+.bets .section-head{flex-wrap:wrap;gap:4px 16px}
 .bets-venues{color:var(--dim)}
 .bets-box{min-height:120px}
 .bets-cards{display:grid;gap:12px;margin:0 0 12px}
 @media (min-width:1100px){.bets-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bets-top{border:1px solid var(--rule);background:var(--panel);padding:12px 14px 4px;min-width:0}
 .bets-top .eyebrow{margin:0 0 4px}
+.bets-predict{margin-bottom:12px}
+.bets-predict>.dim{margin:0 0 4px}
 .bets-q{font-size:18px;margin:0 0 4px;line-height:1.3}
 .bets-q a{color:var(--ink)}
 .bets-why{display:flex;flex-wrap:wrap;gap:4px 6px;margin:2px 0 8px}

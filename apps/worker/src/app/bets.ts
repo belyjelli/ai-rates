@@ -3,11 +3,12 @@ import { kalshiBusiest, kalshiEvent, kalshiLines } from "./kalshi";
 import { findStories, pinCandidate } from "./pin-finder";
 import type { AutoPin, AutoPinStore } from "./pin-store";
 import { polymarketEvent, polymarketLines, polymarketRead } from "./polymarket";
+import type { PredictMarketLeader } from "./predict-fun";
 
 /**
  * The homepage's prediction-market section (web/bets.ts), from Polymarket (app/polymarket.ts) and
  * Kalshi (app/kalshi.ts) together: the pinned event, the most traded event of the last 24 hours on
- * either venue, and the next ones in a table. Dollars traded rank the two venues as one.
+ * either venue, and the next ones in a table. Predict.fun's busiest contract is shown alongside.
  *
  * THE PIN is the owner's while one of PINS lasts; otherwise the pin finder's (app/pin-finder.ts): the
  * biggest new story, held for every location by app/pin-store.ts. With neither, nothing is pinned.
@@ -53,7 +54,7 @@ export const MIN_PER_VENUE = 3;
 export const BETS_FRESH_MS = 5 * 60_000;
 /** An older one is still served, and read again behind it, up to this age. */
 export const BETS_KEEP_MS = 2 * 3_600_000;
-const BETS_CACHE_KEY = "https://airrates.internal/predictions/bets?v=3";
+const BETS_CACHE_KEY = "https://airrates.internal/predictions/bets?v=4";
 
 /** The owner's pin in force at `now`, the first if several are. */
 export const activePin = (now: number, pins: readonly Pin[] = PINS): Pin | null =>
@@ -121,6 +122,7 @@ export interface BetsOptions {
   pins?: readonly Pin[];
   /** The automatic pin's store (app/pin-store.ts); absent in tests and local dev: no automatic pin. */
   autoPins?: AutoPinStore;
+  predictFun?: () => Promise<PredictMarketLeader | null>;
 }
 
 /**
@@ -139,7 +141,16 @@ export function forgetBets(): void {
 }
 
 export function betsSource(options: BetsOptions): BetsSource {
-  const { fetch: get, cache = null, waitUntil, now, log, pins = PINS, autoPins } = options;
+  const {
+    fetch: get,
+    cache = null,
+    waitUntil,
+    now,
+    log,
+    pins = PINS,
+    autoPins,
+    predictFun,
+  } = options;
 
   const lines = (event: BetEvent, at: number): Promise<BetLine[]> =>
     (event.venue === "kalshi"
@@ -156,15 +167,18 @@ export function betsSource(options: BetsOptions): BetsSource {
   const read = async (): Promise<BetsRead> => {
     const at = now();
     const manual = activePin(at, pins);
-    const [poly, kalshi, manualRead] = await Promise.allSettled([
+    const [poly, kalshi, manualRead, predict] = await Promise.allSettled([
       polymarketRead(get, at),
       kalshiBusiest(get, at),
       manual ? eventById(manual, at) : Promise.resolve(null),
+      predictFun?.(),
     ]);
     if (poly.status === "rejected") log?.(`polymarket not read: ${String(poly.reason)}`);
     if (kalshi.status === "rejected") log?.(`kalshi not read: ${String(kalshi.reason)}`);
     if (manualRead.status === "rejected")
       log?.(`pinned event not read: ${String(manualRead.reason)}`);
+    if (predict.status === "rejected") log?.(`Predict.fun not read: ${String(predict.reason)}`);
+    const predictMarket = predict.status === "fulfilled" ? (predict.value ?? null) : null;
     const kalshiEvents = kalshi.status === "fulfilled" ? kalshi.value : [];
     const ranked = rankEvents([poly.status === "fulfilled" ? poly.value.events : [], kalshiEvents]);
     // The pin finder weighs every read, a hand pin or not, so the store's pin is current when the
@@ -190,7 +204,7 @@ export function betsSource(options: BetsOptions): BetsSource {
       });
     }
     const { pinned, busiest, table } = arrange(ranked, pin, pinnedRead);
-    if (!pinned && !busiest) throw new Error("no open event on either venue");
+    if (!pinned && !busiest && !predictMarket) throw new Error("no open prediction market");
     const [pinnedLines, busiestLines] = await Promise.all([
       pinned ? lines(pinned, at) : Promise.resolve([]),
       busiest ? lines(busiest, at) : Promise.resolve([]),
@@ -208,6 +222,7 @@ export function betsSource(options: BetsOptions): BetsSource {
           : null,
       busiest: busiest ? { event: busiest, lines: busiestLines } : null,
       events: table,
+      predictFun: predictMarket,
     };
     memo = result;
     if (cache) {

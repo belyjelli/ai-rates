@@ -562,6 +562,9 @@ export const macro: Catalog = {
   "Volatility indexes (VIX, India VIX) are left out of the charts: their moves are not returns.":
     "Volatilitätsindizes (VIX, India VIX) bleiben aus den Charts heraus: Ihre Bewegungen sind keine Renditen.",
   // The homepage's prediction-market section (web/bets.ts).
+  "Lifetime volume": "Gesamtes Handelsvolumen",
+  "The Predict.fun card shows the open contract with the highest dollar volume reported by Predict.fun over the last 24 hours.":
+    "Die Predict.fun-Karte zeigt den offenen Kontrakt mit dem höchsten von Predict.fun gemeldeten Dollar-Handelsvolumen der letzten 24 Stunden.",
   "What the crowd is betting on": "Worauf die Crowd setzt",
   "Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).":
     "Prognosemärkte auf Polymarket und Kalshi: die Frage, die wir angepinnt haben, die mit dem meisten Geld gehandelte der letzten 24 Stunden auf einer der beiden Plattformen und die nächsten, mindestens drei von jeder. Sport bleibt außen vor, ebenso die kurzen Fragen, die sich jeden Tag oder jede Woche wiederholen (die heutige Bitcoin-Spanne, das Wetter von morgen, eine Woche Tweets).",
