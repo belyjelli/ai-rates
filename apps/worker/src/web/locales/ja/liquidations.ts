@@ -62,8 +62,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "各列は {zone} での {hours} 時間ごとの区間で、右端が最新です。最後の列はまだ集計中です。",
   "Newest liquidation {age}.": "最新の清算：{age}。",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "各行は全フィードの想定元本で上位 {count} の銘柄で、残りは「その他の銘柄」にまとめています。そのため表の下の合計は実際の合計で、足し合わせると一致します。",
+  "{count} confirmed fills": "確認済みの約定 {count} 件",
+  Longs: "ロング",
+  Shorts: "ショート",
+  "Liquidation map": "清算マップ",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "各行は選択したフィードの想定元本で上位 {count} の銘柄で、残りは「その他の銘柄」にまとめています。そのため表の下の合計は実際の合計で、足し合わせると一致します。",
   "Any row opens that asset at the price it died at.":
     "行をクリックすると、その銘柄を清算された価格別に表示します。",
 
@@ -139,8 +143,8 @@ export const liquidations: Catalog = {
   All: "すべて",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "直近 {window}、{asset} ではロング・ショートとも強制清算はありませんでした。",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "<b>{asset}</b> を全取引所の合計で表示しています — 取引所別の内訳は隣のタブにあります。各行は <b>{mark}</b> を基準にした同じ {pct}% 刻みの価格帯です。ロングの清算は強制的な売り、ショートの清算は強制的な買いなので、多い側が値動きに逆らっていた側です。この一覧にない銘柄は、マップタブの行から開けます。",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "<b>{asset}</b> を選択した取引所の合計で表示しています — 取引所別の内訳は隣のタブにあります。各行は <b>{mark}</b> を基準にした同じ {pct}% 刻みの価格帯です。ロングの清算は強制的な売り、ショートの清算は強制的な買いなので、多い側が値動きに逆らっていた側です。この一覧にない銘柄は、マップタブの行から開けます。",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":

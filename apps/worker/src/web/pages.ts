@@ -16,6 +16,7 @@ import type {
   IdentityCheckRow,
   LeverageTierRow,
   LiquidationFeedRow,
+  LiquidationTotals,
   MacroData,
   MarketRow,
   Overview,
@@ -106,7 +107,7 @@ import { citeMark } from "./share";
 import { SLOT_SCRIPT } from "./slot-chart";
 import { tabBar } from "./tabs";
 import { PICKER_SCRIPT, venuePicker } from "./venue-picker";
-import { VENUE_BY_ID, VENUE_TYPE_LABEL, venueName } from "./venues";
+import { exchangeHref, VENUE_BY_ID, VENUE_TYPE_LABEL, venueName } from "./venues";
 
 /** Each class's tag, marked for translation; the class itself stays the English code in every URL. */
 const ASSET_CLASS_LABELS: Readonly<Record<AssetClass, string>> = {
@@ -144,7 +145,7 @@ export const assetName = (asset: string, assetClass: AssetClass) =>
   `${esc(asset)}${assetClass === "crypto" ? "" : ` <span class="cls">${assetClassLabel(assetClass)}</span>`}`;
 export const assetTitle = (asset: string, assetClass: AssetClass) =>
   assetClass === "crypto" ? asset : `${asset} (${assetClassLabel(assetClass)})`;
-export const exchangeHref = (venueId: string) => `/markets/exchange/${encodeURIComponent(venueId)}`;
+export { exchangeHref };
 const apr = (value: number | null) => `<span class="${aprTone(value)}">${formatApr(value)}</span>`;
 /** A spread or gap for prose: always positive, so the "+" formatApr signs rates with is noise there. */
 const plainApr = (value: number | null) => formatApr(value).replace(/^\+/, "");
@@ -790,8 +791,10 @@ export function exchange(data: {
   cta?: string;
   /** Its trading costs and grade from the order books (exchanges.ts), or empty where not measured. */
   costs?: string;
+  liquidationSummary?: LiquidationTotals | null;
 }): string {
-  const { venue, markets, now } = data;
+  const { venue, markets, now, liquidationSummary } = data;
+  const liquidationUrl = `/liquidations?venue=${encodeURIComponent(venue.id)}`;
   const oi = markets.reduce((sum, m) => sum + (m.open_interest_usd ?? 0), 0);
   // The two ends of the venue's funding, which is what a reader quoting a venue wants to say.
   const byApr = [...markets].sort((a, b) => b.apr - a.apr);
@@ -849,6 +852,13 @@ export function exchange(data: {
 <h1>${esc(venue.name)}</h1>
 ${quarantineLede(venue)}
 ${data.cta ?? ""}
+${
+  liquidationSummary === undefined
+    ? ""
+    : `<section data-live="exchange-liquidations"><h2>${tr("Liquidations")} · 24h</h2>
+<p>${tr("{count} confirmed fills", { count: (liquidationSummary?.events ?? 0).toLocaleString("en-US") })} · ${formatUsd(liquidationSummary?.notional_usd ?? 0)} · ${tr("Longs")} ${formatUsd(liquidationSummary?.long_usd ?? 0)} · ${tr("Shorts")} ${formatUsd(liquidationSummary?.short_usd ?? 0)}</p>
+<p><a href="${liquidationUrl}#map">${tr("Liquidation map")}</a> · <a href="${liquidationUrl}#largest">${tr("Largest liquidations")}</a></p></section>`
+}
 ${data.costs ?? ""}
 ${
   markets.length === 0

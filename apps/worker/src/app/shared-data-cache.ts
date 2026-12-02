@@ -71,7 +71,7 @@ export function sharedDataReads(data: DataSource, cache: CacheLike): DataSource 
       if (property === "liquidationMap") {
         return (options: LiquidationMapOptions) => {
           const until = options.until?.toISOString() ?? "rolling";
-          const key = `liquidation-map/${options.windowHours}/${options.bucketHours}/${options.assets}/${encodeURIComponent(until)}`;
+          const key = `liquidation-map/${options.windowHours}/${options.bucketHours}/${options.assets}/${encodeURIComponent(until)}/${encodeURIComponent(options.venues?.slice().sort().join(",") || "*")}`;
           return read(key, () => target.liquidationMap(options));
         };
       }
