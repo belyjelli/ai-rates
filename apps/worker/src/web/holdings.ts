@@ -336,10 +336,34 @@ const TRADER_ACCOUNTS = [
   },
   { venue: "Hyperliquid", name: "0x5b5d…", address: "", pnl: "–", note: "Partial address" },
   { venue: "Hyperliquid", name: "0xb83d…", address: "", pnl: "–", note: "Partial address" },
-  { venue: "Hyperliquid", name: "0xdf95…7d72", address: "", pnl: "–", note: "Partial address" },
-  { venue: "Hyperliquid", name: "0x45d2…4029", address: "", pnl: "–", note: "Partial address" },
-  { venue: "Hyperliquid", name: "0x15a4…dfdb", address: "", pnl: "–", note: "Partial address" },
-  { venue: "Hyperliquid", name: "0xfc27…9d9d", address: "", pnl: "–", note: "Partial address" },
+  {
+    venue: "Hyperliquid",
+    name: "0xdf95…7d72",
+    address: "0xdf954bbe619273a56e0cfa90dad8382195dc7d72",
+    pnl: "–",
+    note: "Perpetual futures",
+  },
+  {
+    venue: "Hyperliquid",
+    name: "0x45d2…4029",
+    address: "0x45d26f28196d226497130c4bac709d808fed4029",
+    pnl: "–",
+    note: "Perpetual futures",
+  },
+  {
+    venue: "Hyperliquid",
+    name: "0x15a4…dfdb",
+    address: "0x15a4f009bb324a3fb9e36137136b201e3fe0dfdb",
+    pnl: "–",
+    note: "Perpetual futures",
+  },
+  {
+    venue: "Hyperliquid",
+    name: "0xfc27…9d9d",
+    address: "0xfc27136e42af1732ddc9ce2605ea9bff1b959d9d",
+    pnl: "–",
+    note: "Perpetual futures",
+  },
   {
     venue: "Kalshi",
     name: "@Unitdor",
@@ -372,7 +396,7 @@ function traderAccountTable(): string {
           ? `https://bscscan.com/address/${address}`
           : `https://hypurrscan.io/address/${address}`;
     const wallet = address
-      ? `<a href="${esc(href)}" rel="noopener" target="_blank" title="${esc(address)}">${esc(`${address.slice(0, 8)}…${address.slice(-6)}`)}</a>`
+      ? `<a href="${esc(href)}" rel="noopener" target="_blank" title="${esc(address)}">${esc(venue === "Hyperliquid" ? address : shortAddress(address))}</a>`
       : `<span class="dim">${venue === "Kalshi" ? tr("No public wallet") : "–"}</span>`;
     return `<tr><td>${esc(venue)}</td><td>${esc(name)}</td><td>${wallet}</td><td>${esc(pnl)}</td><td>${esc(tr(note))}</td></tr>`;
   }).join("");
