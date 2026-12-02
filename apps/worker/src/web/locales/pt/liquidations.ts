@@ -60,8 +60,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "As colunas são blocos de {hours} h em {zone}, o mais recente à direita; o último ainda está se completando.",
   "Newest liquidation {age}.": "Liquidação mais recente {age}.",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "As linhas são os {count} ativos com mais valor nocional em todos os feeds, e o resto é somado em “outros mercados”, então os totais abaixo da grade são totais de verdade e batem.",
+  "{count} confirmed fills": "{count} execuções confirmadas",
+  Longs: "Longs",
+  Shorts: "Shorts",
+  "Liquidation map": "Mapa de liquidações",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "As linhas são os {count} ativos com mais valor nocional nos feeds selecionados, e o resto é somado em “outros mercados”, então os totais abaixo da grade são totais de verdade e batem.",
   "Any row opens that asset at the price it died at.":
     "Qualquer linha abre esse ativo pelo preço em que as posições foram liquidadas.",
 
@@ -137,8 +141,8 @@ export const liquidations: Catalog = {
   All: "Tudo",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "Nada foi liquidado em {asset} no período de {window}, em nenhum dos lados.",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "Mostrando <b>{asset}</b>, com todas as corretoras somadas — a divisão por corretora fica na aba ao lado. As linhas são as mesmas faixas de preço de {pct}%, a partir de <b>{mark}</b>. A liquidação de um long é uma VENDA forçada e a de um short uma COMPRA forçada, então o lado mais pesado é aquele contra o qual o movimento foi. Qualquer ativo fora desta lista abre a partir de uma linha na aba do mapa.",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "Mostrando <b>{asset}</b>, com as corretoras selecionadas somadas — a divisão por corretora fica na aba ao lado. As linhas são as mesmas faixas de preço de {pct}%, a partir de <b>{mark}</b>. A liquidação de um long é uma VENDA forçada e a de um short uma COMPRA forçada, então o lado mais pesado é aquele contra o qual o movimento foi. Qualquer ativo fora desta lista abre a partir de uma linha na aba do mapa.",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":

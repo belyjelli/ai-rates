@@ -1,6 +1,6 @@
 import type { LiquidationFeedRow, VenueStatus } from "../app/data";
 import { ageText, esc, formatUsd, since } from "./format";
-import { venueName } from "./venues";
+import { exchangeHref, venueName } from "./venues";
 
 /**
  * Which venues publish forced closes, which were proven not to, and what each feed has actually
@@ -264,6 +264,10 @@ export function feedState(
   return { state: "live", title: VERDICT_TITLE.live };
 }
 
+export const LIVE_LIQUIDATION_VENUES = FEEDS.filter((feed) => feed.verdict === "live").map(
+  (feed) => feed.venueId,
+);
+
 export function liquidationFeedTable(data: {
   feeds: LiquidationFeedRow[] | null;
   /** Null when the collector's database could not be read at all: an ingested feed reads `unknown`. */
@@ -297,7 +301,7 @@ export function liquidationFeedTable(data: {
           ? `${Math.round((row.longs_24h / row.events_24h) * 100)}%`
           : '<span class="dim">–</span>';
       return `<tr data-k="${esc(entry.venueId)}">
-<td><div class="leg"><a class="venue" href="/markets/${esc(entry.venueId)}">${esc(venueName(entry.venueId))}</a><span class="meta">${esc(entry.transport || "no public feed")}</span></div></td>
+<td><div class="leg"><a class="venue" href="${exchangeHref(entry.venueId)}">${esc(venueName(entry.venueId))}</a><span class="meta">${esc(entry.transport || "no public feed")}</span></div></td>
 <td><span class="st st-${state}" title="${esc(title)}">${state}</span></td>
 <td class="num">${row ? row.events_24h.toLocaleString("en-US") : '<span class="dim">–</span>'}</td>
 <td class="num dim">${row ? row.events_1h.toLocaleString("en-US") : ""}</td>
@@ -315,7 +319,7 @@ export function liquidationFeedTable(data: {
   const events = (feeds ?? []).reduce((sum, row) => sum + row.events_24h, 0);
 
   return `<h2>Liquidation feeds</h2>
-<p class="lede">Which exchanges publish forced closes, and which were tested and publish none. Every venue here was probed with a <b>control channel on the same connection</b> — a channel known to be pushing — so a quiet market and a venue that sends us nothing are different findings. Silence in the count below is not a fault by itself: the measured rates run from 4.5 a minute to one every twelve minutes. A feed that connects and is repeatedly dropped is a fault, and reports as one.</p>
+<p class="lede">Which exchanges publish forced closes, and which were tested and publish none. REST feeds are polled for records. Socket probes use a control channel to verify the connection. Quiet periods can occur on healthy feeds. The evidence column describes how each source was checked.</p>
 <p class="facts" data-live="liqfeed-facts"><span><b>${live}</b> feeds ingested</span><span><b>${none}</b> publish nothing</span><span><b>${events.toLocaleString("en-US")}</b> forced closes in 24h</span></p>
 ${
   unread

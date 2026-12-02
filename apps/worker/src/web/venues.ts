@@ -4,6 +4,8 @@ import { msg, tr } from "./i18n";
 
 export const VENUE_BY_ID: ReadonlyMap<string, Venue> = new Map(VENUES.map((v) => [v.id, v]));
 
+export const exchangeHref = (venueId: string) => `/markets/exchange/${encodeURIComponent(venueId)}`;
+
 export function venueName(id: string): string {
   return VENUE_BY_ID.get(id)?.name ?? id;
 }

@@ -91,7 +91,8 @@ const assetPathFor = (asset: string, assetClass: AssetClass | null) =>
     ? encodeURIComponent(asset)
     : `${assetClass}/${encodeURIComponent(asset)}`;
 
-import { venueName } from "./venues";
+import { LIVE_LIQUIDATION_VENUES } from "./liquidation-feeds";
+import { exchangeHref, venueName } from "./venues";
 
 /**
  * The liquidation map: what each venue force-closed, by asset and by hour.
@@ -333,24 +334,12 @@ function windowStrip(state: {
 }
 
 /**
- * The venues a view is narrowed to, among the feeds this window actually has: empty means every
- * feed. A named venue with nothing in the window is dropped, so a selection that names only quiet
- * venues reads as "all" rather than as an empty grid the reader did not ask for.
- */
-function pickedFeeds(params: Pick<LiquidationParams, "venue">, feeds: readonly string[]): string[] {
-  const named = liquidationVenues(params);
-  return named ? feeds.filter((venueId) => named.includes(venueId)) : [];
-}
-
-/**
  * Which venues the map adds up: every feed, or any combination of them.
  *
  * A strip of links rather than checkboxes, like every other control here: no JavaScript, each entry
  * is an address. A venue is a toggle -- its link is the current selection with that venue added or
  * taken away -- and the selected ones are highlighted. "all" clears the selection, and picking every
- * feed is the same grid as picking none, so it is the same address. The strip disappears on a
- * single-feed window, where a chooser would be a control with one choice. The venues come from the
- * data, so a feed added to the collector appears here without this page being edited.
+ * feed is the same grid as picking none. Known feeds remain selectable during quiet windows.
  */
 function venueStrip(
   state: {
@@ -359,12 +348,12 @@ function venueStrip(
     params: LiquidationParams;
     assetParams: LiquidationAssetParams;
   },
-  feeds: readonly string[],
+  observed: readonly string[],
   /** The tab the strip sits in, which a click reloads: the map, or the Largest list. */
   tab: "map" | "largest" = "map",
 ): string {
-  if (feeds.length < 2) return "";
-  const picked = pickedFeeds(state.params, feeds);
+  const picked = liquidationVenues(state.params) ?? [];
+  const feeds = [...new Set([...observed, ...LIVE_LIQUIDATION_VENUES, ...picked])];
   const href = (ids: readonly string[]) =>
     esc(
       controlHref(
@@ -457,7 +446,7 @@ const LQ_SWAP_SCRIPT = `(() => {
     }
     // The summary speaks for the address it was rendered for, not one a tab swapped to in place.
     const brief = document.querySelector("[data-lq-brief]");
-    if (brief) brief.hidden = brief.getAttribute("data-lq-brief") !== here.pathname;
+    if (brief) brief.hidden = brief.getAttribute("data-lq-brief") !== here.pathname + here.search;
     for (const id in labels) {
       const label = document.querySelector('[data-tab="' + id + '"] .tab-label--full, [data-tab="' + id + '"] .tab-label');
       if (label) label.textContent = labels[id];
@@ -550,7 +539,7 @@ function mapPanel(data: {
   const cols = columns(params, now);
 
   const feeds = map.totals.map((total) => total.venue_id);
-  const picked = pickedFeeds(params, feeds);
+  const picked = liquidationVenues(params) ?? [];
   const counted = (venueId: string) => picked.length === 0 || picked.includes(venueId);
 
   // One grid, summed over the selected venues -- every feed when none is selected. The cells are
@@ -631,7 +620,7 @@ function mapPanel(data: {
       return `<tr data-k="${esc(key)}"><th class="asset" scope="row"><a href="/liquidations/${assetPathFor(
         asset.asset,
         asset.asset_class,
-      )}">${assetName(asset.asset, asset.asset_class)}</a></th>${cells}</tr>`;
+      )}${esc(liquidationsToQuery(params))}">${assetName(asset.asset, asset.asset_class)}</a></th>${cells}</tr>`;
     })
     .join("");
 
@@ -720,7 +709,7 @@ ${helpPanel(
     "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.",
     { hours: bucketHours, zone: zoneTag() },
   )}</p><p>${tr(
-    "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.",
+    "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.",
     { count: map.assets.length },
   )} ${tr("Any row opens that asset at the price it died at.")}</p>`,
 )}`;
@@ -826,7 +815,7 @@ function assetPanel(data: {
       : tr("nothing force-closed here in this window");
 
     return `<section class="lq-panel">
-<h2 class="lq-venue"><a href="/markets/${esc(venueId)}">${esc(venueName(venueId))}</a></h2>
+<h2 class="lq-venue"><a href="${exchangeHref(venueId)}">${esc(venueName(venueId))}</a></h2>
 <p class="lq-sum">${heading}</p>
 <div class="heat-wrap"><table class="heat lq lq-asset">
 <thead><tr><th class="asset" scope="col">${tr("Fill price")}</th>${head}</tr></thead>
@@ -839,8 +828,8 @@ function assetPanel(data: {
   // -- so it draws a panel per venue: the ones selected on the map tab's strip, or every one when none
   // is, which is what makes the strip mean the same thing on this tab.
   const all = map.totals.map((total) => total.venue_id);
-  const picked = pickedFeeds(params, all);
-  const venues = picked.length > 0 ? picked : all;
+  const named = liquidationVenues(params);
+  const venues = all.filter((id) => !named || named.includes(id));
   const body =
     mark === null
       ? `<p class="empty">${tr(
@@ -1476,11 +1465,11 @@ function sidesPanel(data: {
 ${helpPanel(
   "liq-sides",
   `<p>${tr(
-    "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.",
+    "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.",
     { asset: label, pct: bandPct, mark: formatPrice(mark) },
   )}</p><p>${tr("Longs closed above the line, shorts closed below, on the same linear scale. Hover a bar to read it beside the cursor; on a phone, tap and it reads in the line above the chart. The last bar is still filling.")}</p>${columnsHelp(bucketHours, true)}`,
 )}
-${sidesChart({ label, points: map.sides, params, now, pending: { show: showPending, zoom: pendingZoom, strip: pendingStrip, map } })}
+${sidesChart({ label, points: map.sides, params, now, pending: liquidationVenues(params) ? null : { show: showPending, zoom: pendingZoom, strip: pendingStrip, map } })}
 ${positioningStrip(label, positioning ?? [], params)}
 ${table}`;
 }
@@ -2329,7 +2318,7 @@ function liquidationBrief(view: LiquidationView): string {
   }
   // Which address the words describe: a tab that swaps the asset in place hides them (LQ_SWAP_SCRIPT),
   // rather than leave one asset's figures above another's tabs.
-  const path = esc(controlHref(controlState(view)).split("?")[0] as string);
+  const path = esc(controlHref(controlState(view)));
   return `<p class="lede lq-brief" data-lq-brief="${path}">${sentences.join(" ")}</p>`;
 }
 
@@ -3040,17 +3029,19 @@ ${body ?? lazyPanel(data, id)}
           shorts: `<span class="lq-ink-s">${tr("red for shorts")}</span>`,
         },
       )} ${
-        feeds.length === 0
-          ? tr("No venue has reported a liquidation in this window.")
-          : feeds.length === 1
-            ? tr(
-                "This is {venues}, the one venue whose liquidation feed the collector reads — not the whole market.",
-                { venues: feedNames },
-              )
-            : tr(
-                "This is {venues}, the {count} venues whose liquidation feed the collector reads — not the whole market.",
-                { venues: feedNames, count: feeds.length },
-              )
+        liquidationVenues(params)
+          ? esc((liquidationVenues(params) ?? []).map(venueName).join(", "))
+          : feeds.length === 0
+            ? tr("No venue has reported a liquidation in this window.")
+            : feeds.length === 1
+              ? tr(
+                  "This is {venues}, the one venue whose liquidation feed the collector reads — not the whole market.",
+                  { venues: feedNames },
+                )
+              : tr(
+                  "This is {venues}, the {count} venues whose liquidation feed the collector reads — not the whole market.",
+                  { venues: feedNames, count: feeds.length },
+                )
       }</p>`,
     )}
 ${liquidationsAgentBrief(data)}

@@ -62,8 +62,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "คอลัมน์คือช่วงละ {hours} ชม. ตามเวลา {zone} ใหม่สุดอยู่ขวา คอลัมน์สุดท้ายยังสะสมอยู่",
   "Newest liquidation {age}.": "การล้างพอร์ตล่าสุด {age}",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "แถวคือ {count} สินทรัพย์ที่คึกคักที่สุดตามมูลค่า Notional จากทุกฟีด ที่เหลือรวมไว้ใน “ตลาดอื่น” ยอดรวมใต้ตารางจึงเป็นยอดจริงและบวกกันได้ลงตัว",
+  "{count} confirmed fills": "ยืนยันการจับคู่แล้ว {count} รายการ",
+  Longs: "ฝั่ง Long",
+  Shorts: "ฝั่ง Short",
+  "Liquidation map": "แผนที่การล้างสถานะ",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "แถวคือ {count} สินทรัพย์ที่คึกคักที่สุดตามมูลค่า Notional จากฟีดที่เลือก ที่เหลือรวมไว้ใน “ตลาดอื่น” ยอดรวมใต้ตารางจึงเป็นยอดจริงและบวกกันได้ลงตัว",
   "Any row opens that asset at the price it died at.":
     "คลิกแถวไหนก็ได้เพื่อเปิดสินทรัพย์นั้นตามราคาที่ถูกล้างพอร์ต",
 
@@ -139,8 +143,8 @@ export const liquidations: Catalog = {
   All: "ทั้งหมด",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "ไม่มีโพซิชัน {asset} ถูกบังคับปิดเลยทั้งสองฝั่งใน {window} ที่ผ่านมา",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "แสดง <b>{asset}</b> รวมทุกกระดานเทรด — แบบแยกตามกระดานอยู่ในแท็บถัดไป แถวคือช่วงราคา {pct}% ชุดเดียวกัน แบ่งจาก <b>{mark}</b> Long ที่ถูกล้างคือการถูกบังคับขาย Short ที่ถูกล้างคือการถูกบังคับซื้อ ฝั่งที่หนักกว่าจึงเป็นฝั่งที่ราคาวิ่งสวน สินทรัพย์ที่อยู่นอกรายการนี้เปิดได้จากแถวในแท็บแผนที่",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "แสดง <b>{asset}</b> รวมกระดานเทรดที่เลือก — แบบแยกตามกระดานอยู่ในแท็บถัดไป แถวคือช่วงราคา {pct}% ชุดเดียวกัน แบ่งจาก <b>{mark}</b> Long ที่ถูกล้างคือการถูกบังคับขาย Short ที่ถูกล้างคือการถูกบังคับซื้อ ฝั่งที่หนักกว่าจึงเป็นฝั่งที่ราคาวิ่งสวน สินทรัพย์ที่อยู่นอกรายการนี้เปิดได้จากแถวในแท็บแผนที่",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":

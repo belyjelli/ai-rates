@@ -57,8 +57,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "每列为 {hours} 小时的时段（{zone}），最新的在最右侧；最后一列仍在累计中。",
   "Newest liquidation {age}.": "最新爆仓：{age}。",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "各行是所有数据源中按名义价值排名前 {count} 的资产，其余合并为“其他市场”，因此表格下方的合计是真实合计，可以逐项相加核对。",
+  "{count} confirmed fills": "已确认 {count} 笔成交",
+  Longs: "多头",
+  Shorts: "空头",
+  "Liquidation map": "清算地图",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "各行是所选数据源中按名义价值排名前 {count} 的资产，其余合并为“其他市场”，因此表格下方的合计是真实合计，可以逐项相加核对。",
   "Any row opens that asset at the price it died at.": "点击任意一行，可按爆仓价格查看该资产。",
 
   // The priced tab.
@@ -133,8 +137,8 @@ export const liquidations: Catalog = {
   All: "全部",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "最近 {window} 内 {asset} 的多空双方均没有被强制平仓。",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "当前显示 <b>{asset}</b>，已汇总所有交易所 — 按交易所拆分的视图在相邻标签页。各行使用相同的 {pct}% 价格区间，以 <b>{mark}</b> 为基准。多头爆仓是被迫卖出，空头爆仓是被迫买入，因此爆仓更重的一方就是行情所针对的一方。列表之外的资产可从地图标签页中的对应行打开。",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "当前显示 <b>{asset}</b>，已汇总所选交易所 — 按交易所拆分的视图在相邻标签页。各行使用相同的 {pct}% 价格区间，以 <b>{mark}</b> 为基准。多头爆仓是被迫卖出，空头爆仓是被迫买入，因此爆仓更重的一方就是行情所针对的一方。列表之外的资产可从地图标签页中的对应行打开。",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":

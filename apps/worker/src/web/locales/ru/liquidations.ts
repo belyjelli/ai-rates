@@ -64,8 +64,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "Столбцы — интервалы по {hours} ч ({zone}), новые справа; последний ещё заполняется.",
   "Newest liquidation {age}.": "Последняя ликвидация: {age}.",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "Строки — активы с наибольшим объёмом ликвидаций по всем потокам (всего: {count}), остальные сложены в «другие рынки», поэтому итоги под таблицей — настоящие итоги, и они сходятся.",
+  "{count} confirmed fills": "Подтверждённых исполнений: {count}",
+  Longs: "Лонги",
+  Shorts: "Шорты",
+  "Liquidation map": "Карта ликвидаций",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "Строки — активы с наибольшим объёмом ликвидаций по выбранным потокам (всего: {count}), остальные сложены в «другие рынки», поэтому итоги под таблицей — настоящие итоги, и они сходятся.",
   "Any row opens that asset at the price it died at.":
     "Любая строка открывает этот актив с разбивкой по ценам, на которых закрывались позиции.",
 
@@ -141,8 +145,8 @@ export const liquidations: Catalog = {
   All: "Все",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "За {window} по {asset} не было принудительных закрытий ни с одной стороны.",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "Актив <b>{asset}</b>, все биржи вместе — разбивка по биржам на соседней вкладке. Строки — те же ценовые диапазоны по {pct}% от <b>{mark}</b>. Ликвидация лонга — это принудительная ПРОДАЖА, а шорта — принудительная ПОКУПКА, поэтому перевешивает та сторона, против которой пошла цена. Актив не из этого списка открывается из строки на вкладке карты.",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "Актив <b>{asset}</b>, сумма по выбранным биржам — разбивка по биржам на соседней вкладке. Строки — те же ценовые диапазоны по {pct}% от <b>{mark}</b>. Ликвидация лонга — это принудительная ПРОДАЖА, а шорта — принудительная ПОКУПКА, поэтому перевешивает та сторона, против которой пошла цена. Актив не из этого списка открывается из строки на вкладке карты.",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":

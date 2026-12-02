@@ -62,8 +62,12 @@ export const liquidations: Catalog = {
   "Columns are {hours}-hour buckets in {zone}, newest on the right; the last one is still filling.":
     "각 열은 {hours}시간 단위({zone})이며 최신이 오른쪽입니다. 마지막 열은 아직 집계 중입니다.",
   "Newest liquidation {age}.": "최근 청산: {age}.",
-  "Rows are the {count} busiest assets by notional across every feed, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
-    "행은 모든 피드에서 명목 금액 기준 상위 {count}개 자산이며, 나머지는 ‘기타 종목’으로 합산됩니다. 따라서 표 아래의 합계는 실제 합계이며 각 행을 더하면 일치합니다.",
+  "{count} confirmed fills": "확인된 체결 {count}건",
+  Longs: "롱",
+  Shorts: "숏",
+  "Liquidation map": "청산 지도",
+  "Rows are the {count} busiest assets by notional across the selected feeds, and the rest are summed into “other markets”, so the totals below the grid are real totals and add up.":
+    "행은 선택한 피드에서 명목 금액 기준 상위 {count}개 자산이며, 나머지는 ‘기타 종목’으로 합산됩니다. 따라서 표 아래의 합계는 실제 합계이며 각 행을 더하면 일치합니다.",
   "Any row opens that asset at the price it died at.":
     "행을 누르면 그 자산의 청산을 가격별로 볼 수 있습니다.",
 
@@ -139,8 +143,8 @@ export const liquidations: Catalog = {
   All: "전체",
   "Nothing was force-closed in {asset} in the last {window}, on either side.":
     "최근 {window} 동안 {asset}에서 롱과 숏 모두 강제 청산이 없었습니다.",
-  "Showing <b>{asset}</b>, every exchange added together — the split by exchange is one tab along. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
-    "<b>{asset}</b>을(를) 모든 거래소를 합산해 표시합니다 — 거래소별로 나눈 화면은 옆 탭에 있습니다. 행은 <b>{mark}</b> 기준의 같은 {pct}% 가격 구간입니다. 롱 청산은 강제 매도, 숏 청산은 강제 매수이므로, 더 큰 쪽이 가격 움직임에 당한 쪽입니다. 이 목록에 없는 자산은 자산 탭의 행에서 열 수 있습니다.",
+  "Showing <b>{asset}</b>, with the selected exchanges added together. Rows are the same {pct}% price bands, banded from <b>{mark}</b>. A long close is a forced SELL and a short close a forced BUY, so the heavier side is the one the move ran against. Any asset outside this list opens from a row on the map tab.":
+    "<b>{asset}</b>을(를) 선택한 거래소를 합산해 표시합니다 — 거래소별로 나눈 화면은 옆 탭에 있습니다. 행은 <b>{mark}</b> 기준의 같은 {pct}% 가격 구간입니다. 롱 청산은 강제 매도, 숏 청산은 강제 매수이므로, 더 큰 쪽이 가격 움직임에 당한 쪽입니다. 이 목록에 없는 자산은 자산 탭의 행에서 열 수 있습니다.",
 
   // The page.
   "Nothing has been force-closed in this window, so there is no asset to price.":
