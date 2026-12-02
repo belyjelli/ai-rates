@@ -14,6 +14,10 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  "Thai premium": "Премия в Таиланде",
+  "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
+    "Премия рассчитывается сравнением средней цены между лучшими заявками на Bitkub с произведением курса USDT/USD на Coinbase и межбанковского курса USD/THB, без учёта комиссий.",
+  "Waiting for fresh quotes.": "Ожидаются свежие котировки.",
   // Dates on the axes and in the hover readouts; the month names are marked in web/slot-chart.ts.
   Jan: "янв",
   Feb: "фев",

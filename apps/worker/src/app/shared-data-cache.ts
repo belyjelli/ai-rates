@@ -46,6 +46,7 @@ export function sharedDataReads(data: DataSource, cache: CacheLike): DataSource 
   return new Proxy(data, {
     get(target, property, receiver) {
       if (property === "overview") return () => read("overview", () => target.overview());
+      if (property === "bahtSpot") return () => read("baht-spot/v1", () => target.bahtSpot());
       if (property === "cvd") {
         return (options: CvdOptions) => {
           const { base, assetClass, windowHours, barMinutes } = options;

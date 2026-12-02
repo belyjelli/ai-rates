@@ -723,7 +723,9 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // The spot ETFs' daily flows, pinned on the price (crypto only: a stock's ETFs are not read).
       // Fail-soft: the chart is the page, the pins an extra. The Detail view draws no chart.
       const etfAsset = guess === "crypto" && !wantDetail;
-      const [overview, flow, etf, early] = await Promise.all([
+      const bahtPair =
+        /^(?:THB[A-Z]{3}|[A-Z]{3}THB)$/.test(asset) && (!address?.assetClass || guess === "fx");
+      const [overview, flow, etf, early, baht] = await Promise.all([
         deps.data.overview(),
         deps.data.cvd({
           windowHours: hours,
@@ -738,6 +740,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
             })
           : null,
         wantDetail ? readDetail(guess) : null,
+        bahtPair ? deps.data.bahtSpot().catch(() => null) : null,
       ]);
       if (address && flow.asset_class === null) {
         return page(
@@ -749,7 +752,18 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         wantDetail && flow.asset_class !== null && flow.asset_class !== guess
           ? await readDetail(flow.asset_class)
           : early;
-      return page(() => cvd({ overview, cvd: flow, asset, params, now, etf, detail }));
+      return page(() =>
+        cvd({
+          overview,
+          cvd: flow,
+          asset,
+          params,
+          now,
+          etf,
+          detail,
+          baht: bahtPair && flow.asset_class === "fx" ? baht : undefined,
+        }),
+      );
     }
 
     // Whale orders: /whales is BTC, /whales/<asset> (or /whales/<class>/<asset>) one of the forty

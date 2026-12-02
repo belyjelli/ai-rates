@@ -132,6 +132,7 @@ const market = (overrides: Partial<MarketRow>): MarketRow => ({
 function fakeData(overrides: Partial<DataSource> = {}) {
   const calls: { screener: ScreenerFilters[] } = { screener: [] };
   const data: DataSource = {
+    bahtSpot: async () => ({ bitkub: null, coinbase: null, interbank: null }),
     overview: async () => overview,
     screener: async (filters) => {
       calls.screener.push(filters);
@@ -6664,6 +6665,35 @@ describe("cvd", () => {
       futures_venues: [],
       rate: hkdRate,
     });
+
+  test("baht charts show the Bitkub book and update the premium as references become available", async () => {
+    let reads = 0;
+    const { data } = fakeData({
+      cvd: async () => flow({ asset_class: "fx" }),
+      bahtSpot: async () => {
+        reads++;
+        return {
+          bitkub: { bid: 33.95, ask: 33.96, at: NOW },
+          coinbase: { bid: 1, ask: 1, at: NOW },
+          interbank: reads === 1 ? null : { price: 34, at: new Date(NOW) },
+        };
+      },
+    });
+    for (const path of ["/chart/fx/USDTHB", "/chart/THBJPY"]) {
+      const response = await get(path, data);
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('data-live="baht-spot"');
+      expect(html).toContain('data-u="bid">฿33.95');
+      expect(html).toContain('data-u="ask">฿33.96');
+      expect(html).toContain('data-u="spread">2.95 bps');
+      expect(html).toContain(reads === 1 ? 'data-u="premium">–' : 'data-u="premium">-13.24 bps');
+    }
+    expect(await (await get("/chart/fx/USDJPY", data)).text()).not.toContain(
+      'data-live="baht-spot"',
+    );
+    expect(reads).toBe(2);
+  });
 
   test("a rate-only pair is priced from its dollar rates: one for USDHKD, two for a cross", () => {
     const at = new Map([
