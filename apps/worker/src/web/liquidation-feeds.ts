@@ -33,6 +33,13 @@ export interface FeedEntry {
 /** Measured 2026-09-18 from hklab and from a development machine; see commit 727d489 and 154faf1. */
 export const FEEDS: readonly FeedEntry[] = [
   {
+    venueId: "bitfinex",
+    verdict: "live",
+    transport: "REST",
+    evidence:
+      "USDt perpetuals. Each forced fill is matched to a public trade for its executed size and price. Ambiguous fills are omitted.",
+  },
+  {
     venueId: "okx",
     verdict: "live",
     transport: "socket + REST",
