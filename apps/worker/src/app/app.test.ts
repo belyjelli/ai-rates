@@ -4501,7 +4501,8 @@ describe("pages", () => {
     const html = await response.text();
     expect(response.headers.get("x-robots-tag")).toBe("noindex, follow");
     expect(html).toContain('name="symbol" value="BTC"');
-    expect(html).toContain('<option value="gate" selected>');
+    expect(html).toContain('name="venues" value="gate" data-vp-name="Gate" checked>');
+    expect(html).toContain('name="venues" value="binance" data-vp-name="Binance">');
     expect(html).toContain("/rates?tf=30d&symbol=BTC&venues=bybit%2Cgate");
     expect(html).toContain(`data-market-ready="rates" data-market-at="${NOW - 20_000}"`);
   });
