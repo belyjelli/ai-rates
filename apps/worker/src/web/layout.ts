@@ -1303,6 +1303,10 @@ a.pc-trade.pc-long:hover{background:var(--long)}a.pc-trade.pc-short:hover{backgr
 .pc-row b{font-weight:400;text-align:right}
 .pc-leg .pc-trade{margin-top:10px}
 @media (max-width:640px){.pc-trades,.pc-legs{grid-template-columns:1fr}.pc-window{margin-left:0}.pc-big{font-size:24px}}
+/* Anchor the rates picker to the toolbar when its controls wrap on a tablet. */
+@media (min-width:641px) and (max-width:900px){
+#panel-rates-rates .sx-pop{position:static}
+}
 /* On a phone a panel may open from a button at the right edge: it spans the screen instead. */
 @media (max-width:640px){
 .sx-search{flex-basis:100%}
@@ -1348,7 +1352,7 @@ form.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;margi
 .field{display:grid;gap:3px;color:var(--muted);text-transform:lowercase}
 .field select{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;min-width:110px}
 /* Fees are typed, not picked: same box as a select so the row still reads as one control strip. */
-.field input[type=number],.field .rates-symbol{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
+.field input[type=number]{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
 .field input[type=number]::placeholder{color:var(--dim)}
 fieldset.field{border:0;margin:0;padding:0;display:grid}
 fieldset.field legend{padding:0;margin-bottom:3px}

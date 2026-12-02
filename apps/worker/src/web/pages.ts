@@ -7,7 +7,7 @@ import {
   pairCapitalUsd,
   tierForSize,
 } from "@ai-rates/core";
-import { VENUES, type Venue } from "@ai-rates/venues";
+import { LISTED_VENUES, VENUES, type Venue } from "@ai-rates/venues";
 import type {
   ArbitrageRow,
   ExchangeSummary,
@@ -1078,19 +1078,27 @@ export function heatmap(data: {
     rows.length >= params.limit,
   )}</div>`;
 
-  const venueOptions = VENUES.filter((venue) => !venue.aliasOf && !venue.retired).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
-  const filters = `<form class="filters" method="get" action="/rates">
+  const exchanges = venuePicker({
+    label: tr("Exchanges"),
+    lead: icon("stack"),
+    venues: LISTED_VENUES,
+    type: "checkbox",
+    name: "venues",
+    checked: (venue) => params.venueIds?.includes(venue.id) ?? false,
+    emptyLabel: tr("All"),
+    panelClass: "sx-right",
+    foot: `<button type="submit">${tr("Apply")}</button>`,
+  });
+  const filters = `<form class="sx" method="get" action="/rates">
 ${params.tf === "now" ? "" : `<input type="hidden" name="tf" value="${params.tf}">`}
 ${params.limit === DEFAULT_HEATMAP_LIMIT ? "" : `<input type="hidden" name="limit" value="${params.limit}">`}
-<label class="field">${tr("asset")} <input class="rates-symbol" name="symbol" value="${esc(params.symbol ?? "")}" placeholder="BTC" maxlength="24"></label>
-<label class="field">${tr("exchanges")} <select name="venues" multiple size="4">
-${venueOptions.map((venue) => `<option value="${esc(venue.id)}"${params.venueIds?.includes(venue.id) ? " selected" : ""}>${esc(venue.name)}</option>`).join("")}
-</select></label>
+<div class="sx-bar">
+<label class="sx-search">${icon("search")}<input type="search" name="symbol" value="${esc(params.symbol ?? "")}" placeholder="${esc(tr("Search asset…"))}" aria-label="${esc(tr("Search asset"))}" maxlength="24" autocomplete="off" spellcheck="false"></label>
+<nav class="seg seg-links" aria-label="${esc(tr("Period"))}">${strip}</nav>
+${exchanges}
 <button type="submit">${tr("Apply")}</button>
-<a href="/rates${esc(heatmapToQuery({ tf: params.tf, limit: params.limit, offset: 0 }))}">${tr("Reset all")}</a>
-</form>`;
+<a class="btn ghost" href="/rates${esc(heatmapToQuery({ tf: params.tf, limit: params.limit, offset: 0 }))}">${tr("Reset all")}</a>
+</div></form>`;
   const grid =
     rows.length === 0
       ? `<div class="sheet-wrap"><p class="empty">${params.symbol || params.venueIds ? tr("No funding rates match these filters.") : tr("No asset has live markets on two or more venues right now.")}</p></div>`
@@ -1136,7 +1144,6 @@ ${tabBar({
   activeId: macro ? macro.panel : gammaFilled ? "gamma" : "rates",
 })}
 <div class="tabpanel" role="tabpanel" id="panel-rates-rates" data-tab-panel="rates" aria-labelledby="tab-rates-rates">
-<div class="tf">${strip}</div>
 ${filters}
 <p class="notes" data-live="rates-asof">${latest && rows.some((row) => [...row.byVenue.values()].some((cell) => cellValue(cell) !== null)) ? `<span data-market-ready="rates" data-market-at="${latest.getTime()}">${tr("updated {value}", { value: since(latest, now) })}</span>` : ""}</p>
 ${grid}
@@ -1175,6 +1182,7 @@ ${crowdPlaceholder(id)}
 ${indexesPlaceholder()}
 </div>
 <script>${SLOT_SCRIPT}</script>
+<script>${PICKER_SCRIPT}</script>
 <script>${GX_SWAP_SCRIPT}</script>
 ${GREEKS.map((greek) => `<script>${gxSwapScript(greekPanelId(greek), greek)}</script>`).join("")}
 <script>${gxSwapScript(IVWALLS_PANEL_ID, "ivwalls")}</script>
