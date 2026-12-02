@@ -288,9 +288,104 @@ export const addressRule = () =>
     "An address is shown only when the holder published it, an official record names it (a sanctions list, a court or seizure filing, a financial disclosure), or established news outlets or explorers attribute it to a public figure. Guessed or AI-predicted attributions are left out: tying a named person to a large wallet can put them in danger.",
   );
 
+/** User-supplied trader examples, kept separate from the tracked wallet balances above. */
+const TRADER_ACCOUNTS = [
+  {
+    venue: "Polymarket",
+    name: "Theo4",
+    address: "0x56687bf447db6ffa42ffe2204a05edaa20f55839",
+    pnl: "+$22.1M · all time",
+    note: "Politics",
+  },
+  {
+    venue: "Polymarket",
+    name: "swisstony",
+    address: "0x204f72f35326db932158cba6adff0b9a1da95e14",
+    pnl: "+$18.5M+ · all time",
+    note: "Sports",
+  },
+  {
+    venue: "Polymarket",
+    name: "Fredi9999",
+    address: "0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf",
+    pnl: "+$16.6M · all time",
+    note: "Politics",
+  },
+  { venue: "Polymarket", name: "RN1", address: "", pnl: "+$11–13M range", note: "High volume" },
+  { venue: "Polymarket", name: "kch123", address: "", pnl: "+$11–13M range", note: "High volume" },
+  {
+    venue: "predict.fun",
+    name: "JJJJ",
+    address: "0x8Ad2C531324567a4008D9e2BCcC59CC5C8fcFC25",
+    pnl: "~+$1.1M · older snapshot",
+    note: "Prediction markets",
+  },
+  {
+    venue: "predict.fun",
+    name: "Zzzz-",
+    address: "",
+    pnl: "Lower six figures · older snapshot",
+    note: "Prediction markets",
+  },
+  {
+    venue: "Hyperliquid",
+    name: "BobbyBigSize",
+    address: "0x7fdafde5cfb5465924316eced2d3715494c517d1",
+    pnl: "Nine figures · historical",
+    note: "Perpetual futures",
+  },
+  { venue: "Hyperliquid", name: "0x5b5d…", address: "", pnl: "–", note: "Partial address" },
+  { venue: "Hyperliquid", name: "0xb83d…", address: "", pnl: "–", note: "Partial address" },
+  { venue: "Hyperliquid", name: "0xdf95…7d72", address: "", pnl: "–", note: "Partial address" },
+  { venue: "Hyperliquid", name: "0x45d2…4029", address: "", pnl: "–", note: "Partial address" },
+  { venue: "Hyperliquid", name: "0x15a4…dfdb", address: "", pnl: "–", note: "Partial address" },
+  { venue: "Hyperliquid", name: "0xfc27…9d9d", address: "", pnl: "–", note: "Partial address" },
+  {
+    venue: "Kalshi",
+    name: "@Unitdor",
+    address: "",
+    pnl: "~+$652K · lifetime realized",
+    note: "Sports",
+  },
+  {
+    venue: "Kalshi",
+    name: "@BitcoinTradingChallenge",
+    address: "",
+    pnl: "~+$530K · lifetime realized",
+    note: "Sports and crypto",
+  },
+  {
+    venue: "Kalshi",
+    name: "@autofade",
+    address: "",
+    pnl: "~+$519K · lifetime realized",
+    note: "Prediction markets",
+  },
+] as const;
+
+function traderAccountTable(): string {
+  const rows = TRADER_ACCOUNTS.map(({ venue, name, address, pnl, note }) => {
+    const href =
+      venue === "Polymarket"
+        ? `https://polymarket.com/profile/${address}`
+        : venue === "predict.fun"
+          ? `https://bscscan.com/address/${address}`
+          : `https://hypurrscan.io/address/${address}`;
+    const wallet = address
+      ? `<a href="${esc(href)}" rel="noopener" target="_blank" title="${esc(address)}">${esc(`${address.slice(0, 8)}…${address.slice(-6)}`)}</a>`
+      : `<span class="dim">${venue === "Kalshi" ? tr("No public wallet") : "–"}</span>`;
+    return `<tr><td>${esc(venue)}</td><td>${esc(name)}</td><td>${wallet}</td><td>${esc(pnl)}</td><td>${esc(tr(note))}</td></tr>`;
+  }).join("");
+  return `<section class="hd-traders"><h2>${tr("Reported trading accounts")}</h2>
+<p class="lede">${tr("Examples grouped by venue, with reported profit and public account links where available.")}</p>
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("venue")}</th><th>${tr("trader / account")}</th><th>${tr("wallet")}</th><th>${tr("reported PnL")}</th><th>${tr("context")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="notes">${tr("User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.")}</p></section>`;
+}
+
 /** The On chain topic: the holders with traced wallets. */
 export function onchainPanel(rows: readonly OnchainHolder[]): string {
-  if (!rows.length) return `<p class="empty">${tr("No wallet traced yet.")}</p>`;
+  if (!rows.length)
+    return `<p class="empty">${tr("No wallet traced yet.")}</p>${traderAccountTable()}`;
   const body = rows
     .map((r) => {
       const name = r.portfolio
@@ -307,7 +402,7 @@ export function onchainPanel(rows: readonly OnchainHolder[]): string {
     .join("");
   return `<p class="lede">${tr("Holders whose wallets are known from public evidence, with what those wallets hold now. Each holder's page lists every address with its source.")}</p>
 <div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("holder")}</th><th class="num">${tr("addresses")}</th><th>${tr("chains")}</th><th>${tr("evidence")}</th><th class="num">${tr("value")}</th><th>${tr("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>
-<p class="notes">${addressRule()}</p>`;
+<p class="notes">${addressRule()}</p>${traderAccountTable()}`;
 }
 
 /** A topic loaded on its own (`?panel=`), for tabs.ts. */
@@ -527,5 +622,6 @@ export const HOLDINGS_CSS = `${HOLDINGS_CHART_CSS}
 .hd-name{max-width:28ch;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.sheet .hd-name,.sheet th.hd-name{display:none}}
 .hd-coins{white-space:normal;min-width:180px}
+.hd-traders{margin-top:2.5rem}.hd-traders h2{margin-bottom:.5rem}
 .hd-chg{white-space:nowrap}
 .hd-more{margin:12px 0}`;
