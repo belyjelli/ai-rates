@@ -13,21 +13,29 @@ import { icon } from "./icons";
 
 /**
  * The Holdings section's Rich list topic (/holdings?panel=richlist&chain=): the 500 largest addresses
- * on Bitcoin, Ethereum and Tron, read once a day by the holdings worker (collector migration 059), with
+ * on each supported chain, read once a day by the holdings worker (collector migration 059), with
  * a name only where a published source gives one (the owner's address-book rule, 2026-10-30). Most of
  * the list is unlabelled, and stays so: nothing here traces who owns an address.
  *
- * The chain switch is three links to /holdings?chain=<chain>#richlist, which the hub honours. On the
+ * The chain switch links to /holdings?chain=<chain>#richlist, which the hub honours. On the
  * hub RICH_SWAP_SCRIPT swaps the tab in place instead, as the Rates page's Gamma book picker does, and
  * points the tab's data-lazy at the chosen chain so tabs.ts reloads that one. The tab's markup sits in
  * .rl-body rather than .lazy-body: the list changes once a day, so live.ts has no reason to poll it.
  */
 
-const COIN: Readonly<Record<RichChain, string>> = { bitcoin: "BTC", ethereum: "ETH", tron: "TRX" };
+const COIN: Readonly<Record<RichChain, string>> = {
+  bitcoin: "BTC",
+  ethereum: "ETH",
+  tron: "TRX",
+  base: "ETH",
+  arbitrum: "ETH",
+};
 const CHAIN_LABEL: Readonly<Record<RichChain, string>> = {
   bitcoin: "Bitcoin",
   ethereum: "Ethereum",
   tron: "Tron",
+  base: "Base",
+  arbitrum: "Arbitrum One",
 };
 
 /** The categories, in the order the chart stacks them from the bottom and the legend lists them. */
@@ -82,6 +90,8 @@ function richEvidenceLabel(row: RichListRow): string {
 export function richExplorerHref(chain: RichChain, address: string): string {
   const a = encodeURIComponent(address);
   return {
+    base: `https://basescan.org/address/${a}`,
+    arbitrum: `https://arbiscan.io/address/${a}`,
     bitcoin: `https://mempool.space/address/${a}`,
     ethereum: `https://eth.blockscout.com/address/${a}`,
     tron: `https://tronscan.org/#/address/${a}`,
@@ -236,11 +246,15 @@ const richNote = () =>
     "A name is shown only where a published source gives one: a known holder's address from our reviewed address book (each one published by the holder, named in an official record or reported by established news), an exchange's own proof-of-reserves list, a project's own page, or the explorer's name for a contract or an account. Every other address stays unlabelled; we never trace who owns one. A balance is one address's own, so an exchange or a fund that splits its coins over many addresses ranks each one apart.",
   )}</p>
 <p class="notes">${tr(
-    "Sources: Bitcoin's list from {blockchair}'s daily dump of every address, Ethereum's from {blockscout}, Tron's from {tronscan}; exchanges' wallets from their proof-of-reserves lists and {defillama}'s exchange adapters; prices from DefiLlama.",
+    "Sources: Bitcoin's list from {blockchair}'s daily dump of every address, Ethereum's from {blockscout}, Tron's from {tronscan}, Base's from {basescan}, and Arbitrum One's from {arbiscan}; exchanges' wallets from their proof-of-reserves lists and {defillama}'s exchange adapters; prices from DefiLlama.",
     {
       blockchair: '<a href="https://blockchair.com" rel="noopener" target="_blank">Blockchair</a>',
       blockscout:
         '<a href="https://eth.blockscout.com" rel="noopener" target="_blank">Blockscout</a>',
+      basescan:
+        '<a href="https://basescan.org/accounts" rel="noopener" target="_blank">BaseScan</a>',
+      arbiscan:
+        '<a href="https://arbiscan.io/accounts" rel="noopener" target="_blank">Arbiscan</a>',
       tronscan: '<a href="https://tronscan.org" rel="noopener" target="_blank">Tronscan</a>',
       defillama: '<a href="https://defillama.com" rel="noopener" target="_blank">DefiLlama</a>',
     },
@@ -350,6 +364,9 @@ function supplyNote(chain: RichChain, supply: string): string {
   switch (chain) {
     case "bitcoin":
       return tr("of {supply} BTC issued to date, lost coins included", { supply });
+    case "base":
+    case "arbitrum":
+      return ""; // These lists have no chain-specific supply figure.
     case "ethereum":
       return tr("of {supply} ETH, Blockscout's total supply", { supply });
     case "tron":

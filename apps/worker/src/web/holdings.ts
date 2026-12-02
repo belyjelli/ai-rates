@@ -29,7 +29,7 @@ import { tabBar } from "./tabs";
  *   Stocks     what the tracked investors hold most, and per stock who holds it
  *   Moves      each new filing with its biggest buy and sell
  *   On chain   the holders with traced wallets, their evidence and balances
- *   Rich list  the 500 largest addresses on Bitcoin, Ethereum and Tron (web/holdings-richlist.ts)
+ *   Rich list  the 500 largest addresses on each supported chain (web/holdings-richlist.ts)
  *
  * Each investor has a page of their own (web/holdings-investor.ts). The tables are the holdings
  * worker's (collector migration 058); before they exist every topic says so.
