@@ -39,11 +39,80 @@ export interface Release {
  */
 export const CHANGELOG: readonly Release[] = [
   {
+    date: "2026-12-02",
+    title: "Funding rates and liquidations by exchange",
+    changes: [
+      "On Funding Rates, the asset search, period buttons and exchange picker now sit together. Select the exchanges you want to compare and choose Apply.",
+      "Liquidation totals and rankings follow your exchange selection, even when a selected exchange reports no fills in the window. An exchange’s own page shows its 24-hour long and short totals and opens the map or largest liquidations with that exchange selected.",
+      "Bitfinex perpetuals join the screener. Open an asset’s price comparison to see the size available at Bitfinex’s best bid and ask. The Status page now lists its liquidation feed.",
+    ],
+  },
+  {
+    date: "2026-12-02",
+    title: "The Thai premium on baht charts",
+    changes: [
+      "Baht charts show Bitkub’s best USDT/THB bid, ask and spread. The Thai premium compares the midpoint with the baht price implied by Coinbase USDT/USD and the interbank USD/THB rate, before fees.",
+    ],
+  },
+  {
+    date: "2026-12-02",
+    title: "Predict.fun markets and reported trading accounts",
+    changes: [
+      "The front page shows the open Predict.fun contract with the most dollar volume over the past 24 hours. For crypto Up/Down markets, /v1/prediction-stats and the get_prediction_stats MCP tool put the odds and bid-ask spread alongside funding, open interest, taker flow and reported liquidations.",
+      "Holdings lists reported trading accounts by venue, with estimated profit or loss and public account links where available. Hyperliquid rows show the full wallet address.",
+    ],
+  },
+  {
+    date: "2026-12-02",
+    title: "Reserve disclosures on exchange pages",
+    changes: [
+      "Coinbase’s page links to its customer custody disclosure, and Kraken’s shows its reported reserve ratios by asset. When a centralized exchange lacks a comparable reserve total, its grade is marked provisional and uses the remaining grading criteria.",
+    ],
+  },
+  {
+    date: "2026-12-01",
+    title: "Cumulative volume delta by time window",
+    changes: [
+      "Each time window on the Chart page now updates independently. You can read the asset rankings and flow details for a ready window while another is still catching up.",
+    ],
+  },
+  {
+    date: "2026-11-30",
+    title: "Whale liquidations within 5% of the mark",
+    changes: [
+      "The liquidation summary and whale map now use the same distance for nearby liquidations. The summary shows how much of the tracked positions of $1M or more would liquidate within 5% of each position’s own market mark, split into longs and shorts.",
+      "The Chart page keeps its static chart visible while the interactive chart loads. If market data is temporarily unavailable, the page offers a retry.",
+    ],
+  },
+  {
+    date: "2026-11-27",
+    title: "Replay and share a liquidation cascade",
+    changes: [
+      "Open an event on an asset’s Cascades tab to follow the price alongside reported long and short liquidations. Scrub through the event, step to the previous or next cascade, or copy a link that opens the same replay. Replays are public.",
+      "The /alerts page explains how to connect Telegram and choose which cascade alerts to receive.",
+      "On Funding Rates, you can narrow the grid to one asset and choose the exchanges to compare.",
+    ],
+  },
+  {
+    date: "2026-11-26",
+    title: "How old is the market data?",
+    changes: [
+      "When live data is delayed and a page serves a saved copy at least ten minutes old, a notice shows how old it is. The footer on market pages also shows how many markets and venues airrates covers.",
+    ],
+  },
+  {
     date: "2026-11-19",
     title: "Every language has its own address",
     changes: [
       "Each translated page now has an address per language: /ru/liquidations/BTC is the BTC liquidation page in Russian, /ko/rates the rates grid in Korean, /zh the front page in Chinese. Links shared in a language open in that language, and search engines can list each version for readers searching in it. The language menu takes you to them.",
       "The main pages have clearer titles in every language: crypto funding rates on every exchange, funding rate arbitrage, the liquidation map and whale positions, the exchange rankings, and the fear and greed index.",
+    ],
+  },
+  {
+    date: "2026-11-19",
+    title: "Long and short positioning by exchange",
+    changes: [
+      "On an asset’s Longs vs shorts tab, compare the share of accounts positioned long, top traders’ positioning and the share of taker buys across exchanges. Each row shows the figures that exchange publishes.",
     ],
   },
   {
