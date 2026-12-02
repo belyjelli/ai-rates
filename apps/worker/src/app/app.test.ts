@@ -6029,6 +6029,7 @@ describe("cvd", () => {
     for (const [chain, label] of [
       ["base", "Base"],
       ["arbitrum", "Arbitrum One"],
+      ["bsc", "BNB Smart Chain"],
     ]) {
       const panel = await get(`/holdings?panel=richlist&chain=${chain}`, data);
       expect(await panel.text()).toContain(`aria-current="page">${label}</a>`);
@@ -6039,7 +6040,7 @@ describe("cvd", () => {
     expect(await (await get("/holdings?panel=richlist&chain=tron", data)).text()).toContain(
       "could not be read",
     );
-    expect(asked).toEqual(["ethereum", "base", "arbitrum", "bitcoin", "bitcoin", "tron"]);
+    expect(asked).toEqual(["ethereum", "base", "arbitrum", "bsc", "bitcoin", "bitcoin", "tron"]);
     const hub = await (await get("/holdings?chain=tron", data)).text();
     expect(hub).toContain('data-lazy="/holdings?panel=richlist&amp;chain=tron"');
     expect(hub).toContain('id="tab-holdings-richlist"');
