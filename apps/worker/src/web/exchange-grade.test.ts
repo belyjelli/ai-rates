@@ -88,16 +88,18 @@ describe("the grade", () => {
     expect(q.find((v) => v.id === "hyperliquid")?.of).toBe(2);
   });
 
-  test("a CEX with no wallets scores 0; a DEX with no collateral the measured DEXes' median", () => {
+  test("a CEX missing reserves is provisional and a DEX missing collateral uses the DEX median", () => {
     const q = venueQualities(data, summaries, [
       reserve("binance", "wallets", 100e9),
       reserve("hyperliquid", "collateral", 5e9),
     ]);
     const get = (id: string) => q.find((v) => v.id === id);
-    expect(get("okx")?.pillars.reserves).toBe(0);
+    expect(get("okx")?.pillars.reserves).toBeNull();
+    expect(get("okx")?.provisional).toBe(true);
+    expect(get("binance")?.provisional).toBe(false);
+    expect(get("lighter")?.provisional).toBe(false);
     expect(get("lighter")?.pillars.reserves).toBeCloseTo(get("hyperliquid")?.pillars.reserves ?? 0);
-    // And the CEX's liquidity is halved.
-    expect(get("okx")?.pillars.liquidity).toBeCloseTo((get("binance")?.pillars.liquidity ?? 0) / 2);
+    expect(get("okx")?.pillars.liquidity).toBeCloseTo(get("binance")?.pillars.liquidity ?? 0);
   });
 
   test("without the reserves read, nobody has the pillar and nobody is marked down for it", () => {

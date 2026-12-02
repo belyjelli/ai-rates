@@ -4823,16 +4823,17 @@ describe("pages", () => {
       expect(html.indexOf(">OKX<")).toBeLessThan(html.indexOf(">Gate<"));
     });
 
-    test("a CEX with no published wallets scores zero on reserves", async () => {
+    test("a CEX with no reserve total has a provisional grade", async () => {
       const { data } = fakeData({
         ...source().data,
         exchangeReserves: async () => [reserve("binance", 169e9, 143.6e9)],
       });
       const html = await (await get("/markets", data)).text();
       const okx = html.slice(html.indexOf('id="xg-okx"'));
-      expect(okx).toContain("no wallets published");
+      expect(okx).toContain("Reserve coverage missing");
+      expect(okx).toContain("Provisional grade based on execution, activity and liquidity.");
       expect(okx).toMatch(
-        /Reserves <i>30%<\/i><\/span><span class="xg-bar"><b style="width:0%"><\/b><\/span><span class="xg-pv">0</,
+        /Reserves <i>30%<\/i><\/span><span class="xg-bar"><b style="width:0%"><\/b><\/span><span class="xg-pv">n\/a</,
       );
     });
 
@@ -4850,6 +4851,25 @@ describe("pages", () => {
       expect(html).toMatch(/class="xg xg-[SABCD]"/);
       expect(html).toContain("not measured");
       expect((await get("/markets/exchange/binance", data)).status).toBe(200);
+    });
+
+    test("Coinbase and Kraken show dated disclosures through a book quality outage", async () => {
+      const { data } = fakeData({
+        ...source().data,
+        bookQuality: async () => {
+          throw new Error("order book data unavailable");
+        },
+      });
+      const coinbase = await (await get("/markets/exchange/coinbase", data)).text();
+      expect(coinbase).toContain("Coinbase custody disclosure");
+      expect(coinbase).toContain("$376.6B");
+      expect(coinbase).toContain("2026-09-30");
+      expect(coinbase).toContain("https://www.sec.gov/Archives/edgar/");
+      const kraken = await (await get("/markets/exchange/kraken", data)).text();
+      expect(kraken).toContain("Kraken proof of reserves");
+      expect(kraken).toContain("103.2%");
+      expect(kraken).toContain("105%+");
+      expect(kraken).toContain("https://www.kraken.com/proof-of-reserves");
     });
 
     test("a failed read leaves every exchange ungraded and the page up", async () => {
