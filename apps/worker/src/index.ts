@@ -29,7 +29,6 @@ import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { withSecurityHeaders } from "./app/security-headers";
-import { settledExport } from "./app/settled-export";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
@@ -66,9 +65,6 @@ export default {
   // only adds what is missing; the probe, admin and language-switch responses, the unavailable page,
   // and copies cached before the headers existed get theirs here.
   async fetch(request, env, ctx): Promise<Response> {
-    if (new URL(request.url).pathname === "/internal/settled-export") {
-      return settledExport(request, env, () => pressure.underPressure(caches.default));
-    }
     // A call to the API, counted in Google Analytics once it is answered (app/api-analytics.ts). The
     // JSON-RPC body is read from a copy before the handler takes the original.
     const endpoint = env.GA_API_SECRET ? apiEndpoint(new URL(request.url)) : null;
