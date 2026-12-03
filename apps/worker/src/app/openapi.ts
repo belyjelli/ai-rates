@@ -282,8 +282,9 @@ Full parameter list: ${SITE_ORIGIN}/v1/openapi.json. Human docs: ${SITE_ORIGIN}/
 
 - Funding rates are annualised (APR). Spreads and backtests are before fees and slippage; do not present them as a promise of return.
 - Check \`/v1/health\` first when freshness matters. A 503 means the data is stale or unavailable; wait for \`Retry-After\`.
-- Backtests are rate limited per address; on a 429 wait for \`Retry-After\`.
+- Backtests and prediction stats are rate limited per address. On a 429, wait for \`Retry-After\`.
 - Not financial advice. Credit and link ${SITE_ORIGIN} when you reuse the data. Every object response carries \`attribution\` and \`source\` fields for this.
+
 `;
 }
 

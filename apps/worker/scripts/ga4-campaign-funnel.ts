@@ -15,7 +15,7 @@
  * campaign/source performance, landing pages, site sections, and named interaction events.
  */
 /// <reference types="bun" />
-export {};
+import { oauthToken, signupFunnel } from "./ga4-shared";
 
 const args = Bun.argv.slice(2);
 const replayOnly = args.includes("--replay");
@@ -24,27 +24,6 @@ const measurementId = Bun.env.GA4_MEASUREMENT_ID ?? "G-PJNK8JFLTQ";
 if (!/^G-[A-Z0-9]+$/.test(measurementId)) {
   console.error("GA4_MEASUREMENT_ID must be a web stream measurement ID such as G-PJNK8JFLTQ.");
   process.exit(1);
-}
-
-async function oauthToken(): Promise<string> {
-  const supplied = Bun.env.GA4_ACCESS_TOKEN?.trim();
-  if (supplied) return supplied;
-
-  const proc = Bun.spawn(
-    ["gcloud", "auth", "application-default", "print-access-token"],
-    { stdout: "pipe", stderr: "pipe" },
-  );
-  const [status, stdout, stderr] = await Promise.all([
-    proc.exited,
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-  ]);
-  if (status !== 0 || !stdout.trim()) {
-    throw new Error(
-      `No Google Analytics read token. Set GA4_ACCESS_TOKEN or configure gcloud ADC. ${stderr.trim()}`,
-    );
-  }
-  return stdout.trim();
 }
 
 const token = await oauthToken();
@@ -152,17 +131,6 @@ if (replayOnly) {
 }
 
 async function runFunnel(): Promise<unknown> {
-  const signupClick = {
-    funnelEventFilter: {
-      eventName: "member_link",
-      funnelParameterFilterExpression: {
-        funnelParameterFilter: {
-          eventParameterName: "member_target",
-          stringFilter: { matchType: "EXACT", value: "signup" },
-        },
-      },
-    },
-  };
   const response = await fetch(
     `https://analyticsdata.googleapis.com/v1alpha/properties/${propertyId}:runFunnelReport`,
     {
@@ -170,15 +138,7 @@ async function runFunnel(): Promise<unknown> {
       headers: authHeaders,
       body: JSON.stringify({
         dateRanges: ranges,
-        funnel: {
-          isOpenFunnel: false,
-          steps: [
-            { name: "Campaign session", filterExpression: { funnelEventFilter: { eventName: "session_start" } } },
-            { name: "Clicked signup", filterExpression: signupClick },
-            { name: "Completed signup", filterExpression: { funnelEventFilter: { eventName: "sign_up" } } },
-            { name: "Logged in", filterExpression: { funnelEventFilter: { eventName: "login" } } },
-          ],
-        },
+        funnel: signupFunnel(),
         funnelBreakdown: { breakdownDimension: { name: "sessionCampaignName" }, limit: 15 },
       }),
     },

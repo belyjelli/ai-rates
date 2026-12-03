@@ -552,6 +552,9 @@ export const macro: Catalog = {
   "Volatility indexes (VIX, India VIX) are left out of the charts: their moves are not returns.":
     "변동성 지수(VIX, 인도 VIX)는 차트에서 제외했습니다. 그 등락은 수익률이 아니기 때문입니다.",
   // The homepage's prediction-market section (web/bets.ts).
+  "Lifetime volume": "누적 거래량",
+  "The Predict.fun card shows the open contract with the highest dollar volume reported by Predict.fun over the last 24 hours.":
+    "Predict.fun 카드에는 해당 거래소가 집계한 최근 24시간 달러 거래량이 가장 많은 거래 중인 계약이 표시됩니다.",
   "What the crowd is betting on": "참여자들은 무엇에 베팅하나",
   "Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).":
     "Polymarket과 Kalshi의 예측시장: 고정한 질문, 지난 24시간 두 거래소에서 거래 금액이 가장 많은 질문, 그리고 그다음 질문들(거래소별 최소 3개). 스포츠는 제외하며, 매일·매주 반복되는 단기 질문(오늘의 비트코인 범위, 내일 날씨, 일주일 트윗 수)도 제외합니다.",

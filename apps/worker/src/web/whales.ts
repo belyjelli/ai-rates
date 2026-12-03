@@ -65,7 +65,11 @@ import {
 const MINUS = "−";
 
 /** Each venue's name as the page shows it. */
-const VENUE_NAMES: Record<WhaleVenue, string> = { binance: "Binance", hyperliquid: "Hyperliquid" };
+const VENUE_NAMES: Record<WhaleVenue, string> = {
+  binance: "Binance",
+  hyperliquid: "Hyperliquid",
+  bybit: "Bybit",
+};
 
 export function whaleVenueName(venue: WhaleVenue): string {
   return VENUE_NAMES[venue];
@@ -85,7 +89,7 @@ const edge = (value: number) => Number(value.toPrecision(12));
  * A wall's price as the page writes it: the level on an exact book, the bucket's range on a rounded
  * one (bids round down, so a bid at P covers P to P + step; asks round up, P - step to P).
  */
-function wallPrice(wall: WhaleWall, step: number | null): string {
+function wallPrice(wall: Pick<WhaleWall, "side" | "price">, step: number | null): string {
   if (!step) return formatPrice(wall.price);
   return wall.side === "bid"
     ? `${formatPrice(wall.price)}–${formatPrice(edge(wall.price + step))}`
@@ -99,7 +103,7 @@ const stepText = (step: number | null) =>
     : `$${step.toLocaleString("en-US", { maximumSignificantDigits: 6, maximumFractionDigits: 12 })}`;
 
 /** Where a wall is drawn: its level, or the middle of its bucket. */
-function wallY(wall: WhaleWall, step: number | null): number {
+function wallY(wall: Pick<WhaleWall, "side" | "price">, step: number | null): number {
   if (!step) return wall.price;
   return wall.side === "bid" ? wall.price + step / 2 : wall.price - step / 2;
 }
@@ -369,6 +373,7 @@ function whaleChart(data: {
   label: string;
   /** "Binance", or "Hyperliquid xyz:GOLD" for a HIP-3 market. */
   venueLabel: string;
+  replayLink: (w: WhaleWall) => string;
   step: number | null;
   candles: readonly WhaleCandle[];
   walls: readonly WhaleWall[];
@@ -449,7 +454,7 @@ function whaleChart(data: {
         lived: durationText(end - start),
       });
       const py = y(wallY(w, step)).toFixed(2);
-      return `<line class="wh-wall wh-${w.side} wh-${w.status}" x1="${x(start).toFixed(2)}" x2="${x(end).toFixed(2)}" y1="${py}" y2="${py}" style="stroke-width:${width.toFixed(2)}px"><title>${esc(tip)}</title></line>`;
+      return `<a href="${data.replayLink(w)}" aria-label="${esc(tip)}"><line class="wh-wall wh-${w.side} wh-${w.status}" x1="${x(start).toFixed(2)}" x2="${x(end).toFixed(2)}" y1="${py}" y2="${py}" style="stroke-width:${width.toFixed(2)}px"><title>${esc(tip)}</title></line></a>`;
     })
     .join("");
 
@@ -830,11 +835,52 @@ export function whales(data: {
   const step = book.market?.price_step ?? null;
   const rounded = step !== null;
 
+  function replayLink(w: Pick<WhaleWall, "price" | "first_seen" | "side">, v = params.venue) {
+    const query = new URLSearchParams(whaleToQuery({ ...params, venue: v }));
+    query.set("wall", `${w.side}:${w.price}:${w.first_seen.getTime()}`);
+    return esc(`${selfPath}?${query}#wall-replay`);
+  }
+  const rows = WHALE_VENUES.flatMap((v) => {
+    const sides = book.comparison?.filter((row) => row.venue_id === v);
+    const row = sides?.[0];
+    if (!row || !sides) return [];
+    const cells = (["bid", "ask"] as const)
+      .map((side) => {
+        const r = sides.find((item) => item.side === side);
+        if (!row.healthy) return '<td class="num dim">–</td>';
+        if (!r || r.price === null || r.current_usd === null || !r.first_seen)
+          return `<td class="num dim">${tr("no walls")}</td>`;
+        const w = { side, price: r.price, first_seen: r.first_seen };
+        const distance = r.mid ? signedPct((wallY(w, r.price_step) / r.mid - 1) * 100) : "–";
+        return `<td class="num"><a class="${side === "bid" ? "cvd-up" : "cvd-down"}" href="${replayLink(w, v)}">${formatUsd(r.current_usd)} · ${wallPrice(w, r.price_step)}</a><br><small class="dim">${distance} · ${since(r.first_seen, now)}</small></td>`;
+      })
+      .join("");
+    return [
+      `<tr><th scope="row"><a href="${esc(selfPath + whaleToQuery({ ...params, venue: v }))}#wh-chart">${whaleVenueName(v)}</a></th>${cells}<td class="num">${formatUsd(row.floor_usd)}</td><td class="num cvd-up">${formatUsd(row.buy_usd)}</td><td class="num cvd-down">${formatUsd(row.sell_usd)}</td><td>${row.healthy ? "" : `${tr("Coverage unconfirmed")} · `}${since(row.checked_at, now)}</td></tr>`,
+    ];
+  });
+  const comparison = rows.length
+    ? `<section data-live="wh-comparison"><h2 class="cvd-h2">${tr("Compare venues")} · ${esc(label)}</h2><div class="sheet-wrap"><table class="sheet wh-table"><thead><tr><th>${tr("Venue")}</th><th class="num">${tr("Nearest bid wall")}</th><th class="num">${tr("Nearest ask wall")}</th><th class="num">${tr("Wall floor")}</th><th class="num">${tr("Large buys in {window}", { window })}</th><th class="num">${tr("Large sells in {window}", { window })}</th><th>${tr("Book checked")}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></section>`
+    : "";
+  const w = book.replay;
+  const replay = w
+    ? `<section id="wall-replay" data-live="wh-replay"><h2 class="cvd-h2">${tr("Wall replay")} · ${venue} · ${sideLabel(w.side)} ${wallPrice(w, step)}</h2>
+  <p>${tr("Start")} ${utcMinute(w.first_seen)} · ${formatUsd(w.start_usd)} &nbsp; ${tr("Peak")} ${formatUsd(w.peak_usd)}</p>
+  <ol><li>${utcMinute(w.first_seen)} · ${tr("resting")}</li>
+  ${w.liquidations.map((l) => `<li>${utcMinute(l.at)} · ${tr("Liquidated")} · ${l.side === "long" ? tr("Long") : tr("Short")} · ${formatUsd(l.usd)}</li>`).join("")}
+  <li>${utcMinute(w.ended_at ?? w.last_seen)} · ${w.status === "filled" ? tr("Likely filled at the touch") : statusLabel(w.status)}</li></ol>
+  <p class="dim">${tr("Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.", { window, usd: formatUsd(w.near_usd) })}</p></section>`
+    : book.replay === null
+      ? `<p id="wall-replay" class="empty">${tr("Wall unavailable in this window.")}</p>`
+      : "";
+
   // --- venue switch, market picker, window strip -------------------------------------------------
   // The switch keeps the asset where the other venue tracks it, and falls back to that venue's BTC
   // where it does not.
-  const venueStrip = `<nav class="tf wh-venues" aria-label="${tr("Venue")}">${WHALE_VENUES.map(
-    (v) => {
+  const venueStrip = `<nav class="tf wh-venues" aria-label="${tr("Venue")}">${WHALE_VENUES.filter(
+    (v) => v !== "bybit" || params.venue === v || book.venues.includes(v),
+  )
+    .map((v) => {
       const keep = book.venues.includes(v);
       const href = esc(
         (keep ? selfPath : whalesPath("BTC", "crypto")) +
@@ -843,8 +889,8 @@ export function whales(data: {
       return v === params.venue
         ? `<a class="on" href="${href}" aria-current="page">${whaleVenueName(v)}</a>`
         : `<a href="${href}">${whaleVenueName(v)}</a>`;
-    },
-  ).join("")}</nav>`;
+    })
+    .join("")}</nav>`;
   // The option book drawn over the chart, when the asset has one fit to draw; its switch sits under
   // the picker, with the market it belongs to.
   const gammaFit =
@@ -900,6 +946,7 @@ export function whales(data: {
       ? `<p class="empty">${tr("No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.", { asset: label })}</p>`
       : whaleChart({
           label,
+          replayLink,
           venueLabel: book.market?.venue_symbol.includes(":")
             ? `${venue} ${esc(book.market.venue_symbol)}`
             : venue,
@@ -929,7 +976,7 @@ export function whales(data: {
     .map(
       (w) => `<tr data-k="${esc(`${w.side}:${w.price}:${w.first_seen.getTime()}`)}">
 <td class="${w.side === "bid" ? "cvd-up" : "cvd-down"}">${sideLabel(w.side)}</td>
-<td class="num">${wallPrice(w, step)}</td>
+<td class="num"><a href="${replayLink(w)}">${wallPrice(w, step)}</a></td>
 <td class="num dim">${dist(wallY(w, step))}</td>
 <td class="num"><span data-u="size">${formatUsd(w.current_usd)}</span></td>
 ${orderCells(w)}
@@ -954,7 +1001,7 @@ ${orderCells(w)}
       const endMs = w.ended_at?.getTime() ?? w.last_seen.getTime();
       return `<tr data-k="${esc(`${w.side}:${w.price}:${w.first_seen.getTime()}`)}">
 <td class="${w.side === "bid" ? "cvd-up" : "cvd-down"}">${sideLabel(w.side)}</td>
-<td class="num">${wallPrice(w, step)}</td>
+<td class="num"><a href="${replayLink(w)}">${wallPrice(w, step)}</a></td>
 <td class="num">${formatUsd(w.peak_usd)}</td>
 <td class="num dim">${durationText(endMs - w.first_seen.getTime())}</td>
 <td class="num dim">${since(w.ended_at ?? w.last_seen, now)}</td>
@@ -998,9 +1045,12 @@ ${takerCell(t)}
 </table></div>`
     : `<p class="empty">${tr("No taker burst of {floor} or more in the last {window}.", { floor, window })}</p>`;
 
-  const help = rounded
-    ? `<p>${tr("Proven whale orders in {venue}'s book for {asset}. {venue} publishes only its 20 nearest price buckets a side, here {step} wide, each with how many orders it holds. A wall is a bucket whose average order is at least {floor}, so at least one order in it is that big; a {bid} sits below the price, an {ask} above it. It stays a wall while the bucket still holds what that order was proven to. A whale order sharing a bucket with many small ones cannot be proven, and is not drawn.", { venue, asset: label, step: stepText(step), floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is one account's market order in one block, of at least the same {floor}; the table names the account. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the order. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The markets are the top forty by open interest summed across every exchange we collect, among those {venue} lists, its HIP-3 markets included (gold is xyz:GOLD). The floor scales with that open interest.", { venue })}</p>`
-    : `<p>${tr("Large resting limit orders in Binance's USD-M book for {asset}: one price level holding at least {floor} for at least a minute. A {bid} is buy orders below the price, an {ask} sell orders above it. Each line runs from when the collector first saw the wall to when it went, and is thicker the bigger it is.", { asset: label, floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is a large market order: every fill on one side in the same millisecond, counted as one burst, of at least the same {floor}. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the burst. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The forty markets are the top forty by open interest summed across every exchange we collect, read on Binance. The floor scales with that open interest. After every collector restart the book relearns levels far from the price as they change, so the oldest far walls can take an hour or two to reappear.")}</p>`;
+  const help =
+    params.venue === "bybit"
+      ? `<p>${tr("Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.")}</p>`
+      : rounded
+        ? `<p>${tr("Proven whale orders in {venue}'s book for {asset}. {venue} publishes only its 20 nearest price buckets a side, here {step} wide, each with how many orders it holds. A wall is a bucket whose average order is at least {floor}, so at least one order in it is that big; a {bid} sits below the price, an {ask} above it. It stays a wall while the bucket still holds what that order was proven to. A whale order sharing a bucket with many small ones cannot be proven, and is not drawn.", { venue, asset: label, step: stepText(step), floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is one account's market order in one block, of at least the same {floor}; the table names the account. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the order. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The markets are the top forty by open interest summed across every exchange we collect, among those {venue} lists, its HIP-3 markets included (gold is xyz:GOLD). The floor scales with that open interest.", { venue })}</p>`
+        : `<p>${tr("Large resting limit orders in Binance's USD-M book for {asset}: one price level holding at least {floor} for at least a minute. A {bid} is buy orders below the price, an {ask} sell orders above it. Each line runs from when the collector first saw the wall to when it went, and is thicker the bigger it is.", { asset: label, floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is a large market order: every fill on one side in the same millisecond, counted as one burst, of at least the same {floor}. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the burst. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The forty markets are the top forty by open interest summed across every exchange we collect, read on Binance. The floor scales with that open interest. After every collector restart the book relearns levels far from the price as they change, so the oldest far walls can take an hour or two to reappear.")}</p>`;
 
   return layout({
     title:
@@ -1008,7 +1058,7 @@ ${takerCell(t)}
         ? tr("Whale orders: BTC order book walls and large trades")
         : `${asset} ${tr("whale orders")}`,
     description: tr(
-      "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.",
+      "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.",
     ),
     // The asset's own address, so a search engine keeps each market's page (until 2026-11-14 they all
     // named /whales as canonical). BTC is the bare /whales.
@@ -1021,7 +1071,7 @@ ${whalesAgentBrief(book, venue, window)}
 ${
   book.market === null
     ? `<p class="empty">${book.markets.length ? tr("{asset} is not one of the markets tracked on {venue}.", { asset: label, venue }) : tr("The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.")}</p>`
-    : `${tiles}
+    : `${comparison}${replay}${tiles}
 <div id="wh-chart" class="cvd-anchor">${chart}</div>
 <section class="wh-book${rounded ? " wh-book-wide" : ""}" id="wh-book" popover aria-label="${esc(tr("Orders and trades"))}">
 <div class="wh-book-col">

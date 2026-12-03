@@ -160,8 +160,8 @@ export interface AppDeps {
    */
   hyperliquid?: HyperliquidSource;
   /**
-   * Polymarket's and Kalshi's public reads (app/bets.ts), for the homepage's prediction-market
-   * section. Absent means that section says the markets could not be read.
+   * Market reads for the homepage's prediction section (app/bets.ts). Absent means that section
+   * says the markets could not be read.
    */
   bets?: BetsSource;
 }
@@ -804,6 +804,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           windowHours: hours,
           barMinutes,
           pulled: params.pulled,
+          ...(url.searchParams.has("wall") ? { wallKey: url.searchParams.get("wall") ?? "" } : {}),
         }),
         gexBook ? deps.data.gamma({ currency: gexBook, scope: "all" }).catch(() => null) : null,
       ]);

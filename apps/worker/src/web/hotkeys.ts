@@ -152,7 +152,8 @@ export function navKeyCap(href: string): { cap: string; attr: string } {
  * The fields a page's filter key focuses, first match wins: the screener-style filter form, else a
  * picker's search box (CVD's assets, the whales markets), whose picker it opens first.
  */
-const FILTER_TARGET = "form.filters select,form.filters input,.wh-pick-q";
+const FILTER_TARGET =
+  "form.filters select,form.filters input,.tabpanel:not([hidden]) .sx-search input,.wh-pick-q";
 
 /**
  * The script every page runs: read the reader's active profile, redraw the nav's key caps if it is

@@ -4,6 +4,7 @@
  */
 
 import type { PinReasons } from "./pin-finder";
+import type { PredictMarketLeader } from "./predict-fun";
 
 export type BetVenue = "polymarket" | "kalshi";
 
@@ -72,6 +73,8 @@ export interface BetsRead {
   busiest: FeaturedBet | null;
   /** The next most traded, both venues together. */
   events: BetEvent[];
+  /** Predict.fun's most traded open contract, shown alongside the event ranking. */
+  predictFun?: PredictMarketLeader | null;
 }
 
 /** A featured chart's lines at most: an event with more answers shows its first few. */

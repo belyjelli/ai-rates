@@ -1,0 +1,8 @@
+[
+  {"asset":"BTC","venue":"binance","symbol":"BTCUSDT"},
+  {"asset":"BTC","venue":"bybit","symbol":"BTCUSDT"},
+  {"asset":"BTC","venue":"okx","symbol":"BTC-USDT-SWAP"},
+  {"asset":"ETH","venue":"binance","symbol":"ETHUSDT"},
+  {"asset":"ETH","venue":"bybit","symbol":"ETHUSDT"},
+  {"asset":"ETH","venue":"okx","symbol":"ETH-USDT-SWAP"}
+]

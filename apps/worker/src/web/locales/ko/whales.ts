@@ -8,6 +8,19 @@ import type { Catalog } from "../../i18n";
  * (the circles) is the glossary's taker: taker buy 테이커 매수, taker sell 테이커 매도.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Bybit에서는 BTC, ETH, SOL의 매수·매도 호가를 각각 가까운 1,000단계까지 추적합니다. 벽은 1분 동안 유지되어야 합니다. 테이커 거래는 방향과 밀리초를 기준으로 묶습니다.",
+  "Wall unavailable in this window.": "이 기간에 해당 벽의 기록이 없습니다.",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "{window} 동안 해당 가격대에서 0.1% 이내의 반대 방향 대형 테이커 거래는 {usd}입니다. 인근 청산을 최대 5건 표시합니다.",
+  "Likely filled at the touch": "가격 도달 시 체결 추정",
+  "Wall replay": "호가벽 기록",
+  "Coverage unconfirmed": "수집 상태 미확인",
+  "Book checked": "호가 확인 시각",
+  "Wall floor": "벽 최소 금액",
+  "Nearest ask wall": "가장 가까운 매도벽",
+  "Nearest bid wall": "가장 가까운 매수벽",
+  "Compare venues": "거래소 비교",
   "{asset} is not one of the markets tracked on {venue}.":
     "{asset}은(는) {venue}에서 추적하는 종목이 아닙니다.",
   whales: "고래 주문",
@@ -67,8 +80,8 @@ export const whales: Catalog = {
     "40개 종목은 수집하는 모든 거래소의 미결제약정 합계 기준 상위 40개이며, Binance에서 읽습니다. 기준 금액은 그 미결제약정에 비례합니다. 수집기가 재시작할 때마다 호가창은 가격에서 먼 수준을 그 수준이 바뀔 때 다시 익히므로, 가장 오래된 먼 벽이 다시 나타나기까지 한두 시간이 걸릴 수 있습니다.",
   "Whale orders": "고래 주문",
   "whale orders": "고래 주문",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Binance와 Hyperliquid 선물의 대량 지정가 주문과 대량 시장가 주문을 가격 위에 그립니다: 벽의 위치와 규모, 체결 또는 취소 여부, 그리고 누가 벽을 쳤는지.",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Binance와 Hyperliquid / Bybit 선물의 대량 지정가 주문과 대량 시장가 주문을 가격 위에 그립니다: 벽의 위치와 규모, 체결 또는 취소 여부, 그리고 누가 벽을 쳤는지.",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "고래 주문 피드가 아직 종목 순위를 정하지 않았습니다. 시작 후 몇 분 안에 정해집니다.",
   "Resting now": "현재 대기 중",

@@ -16,6 +16,7 @@
     "format": "biome check --write .",
     "test": "bun test",
     "probe:local": "bun apps/worker/scripts/live-probe.ts",
+    "ga:growth": "bun apps/worker/scripts/growth/report.ts",
     "ga:funnel": "bun apps/worker/scripts/ga4-campaign-funnel.ts",
     "ga:evaluate": "bun apps/worker/scripts/ga4-campaign-funnel.ts"
   },
