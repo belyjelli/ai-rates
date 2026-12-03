@@ -128,6 +128,48 @@ ${q.provisional ? `<p class="xg-note"><b>${tr("Reserve coverage missing")}</b> $
   }</p>`;
 }
 
+/** The detail banner plots the same four scores as the accessible breakdown beside it. */
+function gradeRadar(q: VenueQuality): string {
+  const axes = [
+    { pillar: "reserves", dx: 0, dy: -1 },
+    { pillar: "execution", dx: 1, dy: 0 },
+    { pillar: "activity", dx: 0, dy: 1 },
+    { pillar: "liquidity", dx: -1, dy: 0 },
+  ] as const;
+  const radius = 74;
+  const point = (dx: number, dy: number, score: number) =>
+    `${((dx * radius * score) / 100).toFixed(2)},${((dy * radius * score) / 100).toFixed(2)}`;
+  const rings = [25, 50, 75, 100]
+    .map(
+      (level) => `<polygon points="${axes.map(({ dx, dy }) => point(dx, dy, level)).join(" ")}"/>`,
+    )
+    .join("");
+  const vertices = axes.map(({ pillar, dx, dy }) => {
+    const value = q.pillars[pillar];
+    return value === null ? null : point(dx, dy, value);
+  });
+  // Leave a gap at an unmeasured axis. A measured zero has a vertex at the centre.
+  const shape = vertices.includes(null)
+    ? vertices
+        .map((vertex, i) => {
+          const next = vertices[(i + 1) % vertices.length];
+          return vertex && next ? `<path d="M${vertex} L${next}"/>` : "";
+        })
+        .join("")
+    : `<polygon points="${vertices.join(" ")}"/>`;
+  const labels = axes
+    .map(({ pillar, dx, dy }, i) => {
+      const value = q.pillars[pillar];
+      const x = dx * (radius + 9);
+      const y = dy < 0 ? -radius - 24 : dy > 0 ? radius + 15 : -3;
+      const anchor = dx < 0 ? "end" : dx > 0 ? "start" : "middle";
+      const marker = vertices[i] ? `<circle transform="translate(${vertices[i]})" r="3"/>` : "";
+      return `${marker}<text x="${x}" y="${y}" text-anchor="${anchor}">${pillarName(pillar)}<tspan x="${x}" dy="15">${value === null ? tr("n/a") : Math.round(value)}</tspan></text>`;
+    })
+    .join("");
+  return `<svg class="xg-radar" viewBox="-180 -115 360 230" aria-hidden="true" focusable="false"><g class="xg-grid">${rings}<path d="M0,-74V74 M-74,0H74"/></g><g class="xg-profile">${shape}</g>${labels}</svg>`;
+}
+
 /** The grade in the table: a badge that opens its breakdown (the panel is outside the live rows). */
 function gradeButton(q: VenueQuality): string {
   const target = `xg-${q.id}`;
@@ -425,7 +467,7 @@ export function exchangeCosts(
     return `<tr><td>${esc(base)}</td><td class="num">${bp(r.spread_bps)}</td><td class="num">${r.slip_10k_bps === null ? dash : usd2(r.slip_10k_bps)}</td><td class="num">${big}</td><td class="num">${formatUsd(r.depth_near_usd)}</td><td class="num">${formatUsd(r.depth_usd)}</td><td class="num dim">${tr("{pct}%", { pct: r.reach_pct.toFixed(2) })}</td><td class="num dim">${r.samples}</td></tr>`;
   }).join("");
   return `<h2 class="cvd-h2 wm-h2">${tr("Grade")}</h2>
-<div class="xg-card">${card(q, true)}</div>
+<div class="xg-card"><div>${card(q, true)}</div>${gradeRadar(q)}</div>
 ${disclosure}
 <h2 class="cvd-h2 wm-h2">${tr("Trading cost")}</h2>
 <div class="facts"><span>${tr("{value} to trade $10k", { value: `<b>${usd2(q.cost10kUsd)}</b>` })}</span><span>${tr("taker fee {fee}{mark}", { fee: usd2(q.feeBps), mark: q.feeVerified ? "" : "*" })}</span><span>${tr("{value} slippage at $100k", { value: `<b>${usd2(q.slip100kUsd)}</b>` })}</span><span>${tr("{value} within 0.1%", { value: `<b>${formatUsd(q.depthNearUsd)}</b>` })}</span></div>

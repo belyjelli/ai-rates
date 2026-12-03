@@ -993,6 +993,15 @@ button.xg:hover,button.xg:focus-visible,button.xg[aria-expanded=true]{outline:1p
 .xg-why{grid-column:1/-1;margin:1px 0 7px;font-size:11px;color:var(--muted)}
 .xg-note{margin:6px 0 0;font-size:11px;color:var(--muted)}
 .xg-card{max-width:560px;margin:0 0 18px;padding:10px 14px 12px;border:1px solid var(--rule);border-top:2px solid var(--accent);font:12px/1.55 var(--mono)}
+.xg-radar{display:none}
+@media (min-width:861px){
+  .xg-card{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:24px;max-width:960px}
+  .xg-radar{display:block;width:100%;max-height:235px;border-left:1px solid var(--rule);fill:var(--accent)}
+  .xg-grid{fill:none;stroke:var(--rule)}
+  .xg-profile{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .xg-radar text{fill:var(--muted);font:12px var(--body)}
+  .xg-radar tspan{fill:var(--ink);font:700 12px var(--mono)}
+}
 .xg-method{margin-top:22px}
 .xg-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
 .xg-pillar{padding:10px 12px;border:1px solid var(--rule)}
