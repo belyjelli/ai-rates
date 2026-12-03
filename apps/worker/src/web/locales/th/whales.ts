@@ -9,6 +9,19 @@ import type { Catalog } from "../../i18n";
  * กำแพงซื้อ. A taker burst (the circles) is Taker ซื้อ / Taker ขาย, as Thai traders say it.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Bybit ติดตามระดับราคาใกล้ที่สุดฝั่งละ 1,000 ระดับสำหรับ BTC, ETH และ SOL กำแพงต้องคงอยู่อย่างน้อยหนึ่งนาที โดยจัดกลุ่มการเทรด Taker ตามฝั่งและมิลลิวินาที",
+  "Wall unavailable in this window.": "ไม่พบกำแพงนี้ในช่วงเวลาที่เลือก",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "ยอดเทรด Taker ขนาดใหญ่ฝั่งตรงข้ามภายใน 0.1% ของระดับราคาในช่วง {window} รวม {usd} แสดงการล้างสถานะใกล้ระดับราคาสูงสุดห้ารายการ",
+  "Likely filled at the touch": "คาดว่าจับคู่เมื่อราคาแตะระดับนี้",
+  "Wall replay": "ประวัติกำแพงคำสั่ง",
+  "Coverage unconfirmed": "ยังไม่ยืนยันความครอบคลุม",
+  "Book checked": "เวลาตรวจสมุดคำสั่ง",
+  "Wall floor": "มูลค่าขั้นต่ำของกำแพง",
+  "Nearest ask wall": "กำแพงขายที่ใกล้ที่สุด",
+  "Nearest bid wall": "กำแพงซื้อที่ใกล้ที่สุด",
+  "Compare venues": "เปรียบเทียบตลาด",
   "{asset} is not one of the markets tracked on {venue}.": "{asset} ไม่ได้อยู่ในตลาดที่ติดตามบน {venue}",
   whales: "ออเดอร์วาฬ",
   bid: "ซื้อ",
@@ -66,8 +79,8 @@ export const whales: Catalog = {
     "สี่สิบตลาดนี้คือสี่สิบอันดับแรกตาม Open Interest รวมทุกกระดานเทรดที่เราเก็บข้อมูล อ่านจาก Binance เกณฑ์ขั้นต่ำปรับตาม Open Interest นั้น ทุกครั้งที่ระบบเก็บข้อมูลรีสตาร์ต Order Book จะเรียนรู้ระดับราคาที่ห่างจากราคาใหม่เมื่อมีการเปลี่ยนแปลง กำแพงไกล ๆ ที่เก่าที่สุดจึงอาจใช้เวลาหนึ่งถึงสองชั่วโมงกว่าจะกลับมา",
   "Whale orders": "ออเดอร์วาฬ",
   "whale orders": "ออเดอร์วาฬ",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Limit Order ก้อนใหญ่ที่ตั้งรอและ Market Order ก้อนใหญ่บน Binance Futures และ Hyperliquid วาดทับบนราคา: กำแพงอยู่ตรงไหน ใหญ่แค่ไหน จับคู่แล้วหรือถูกถอน และใครเป็นคนชน",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Limit Order ก้อนใหญ่ที่ตั้งรอและ Market Order ก้อนใหญ่บน Binance Futures และ Hyperliquid / Bybit วาดทับบนราคา: กำแพงอยู่ตรงไหน ใหญ่แค่ไหน จับคู่แล้วหรือถูกถอน และใครเป็นคนชน",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "ฟีดออเดอร์วาฬยังไม่ได้จัดอันดับตลาด จะจัดเสร็จภายในไม่กี่นาทีหลังเริ่มทำงาน",
   "Resting now": "ตั้งรออยู่ตอนนี้",

@@ -1,0 +1,99 @@
+{
+  "cpuMedianMs" : 0.0060777664184570312,
+  "maxAbsoluteError" : 1.4529383579042765e-06,
+  "gpu" : "AMD Radeon Pro 5300M",
+  "cells" : [
+    {
+      "b" : "BTC long Binance \/ short OKX",
+      "pearson" : 0.49177214503288269,
+      "a" : "BTC long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "BTC long Bybit \/ short OKX",
+      "pearson" : -0.52498871088027954,
+      "a" : "BTC long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short Bybit",
+      "pearson" : 0.6008840799331665,
+      "a" : "BTC long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short OKX",
+      "pearson" : 0.20676898956298828,
+      "a" : "BTC long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Bybit \/ short OKX",
+      "pearson" : -0.39962884783744812,
+      "a" : "BTC long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "BTC long Bybit \/ short OKX",
+      "pearson" : 0.48290607333183289,
+      "a" : "BTC long Binance \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short Bybit",
+      "pearson" : 0.41702002286911011,
+      "a" : "BTC long Binance \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short OKX",
+      "pearson" : 0.5840228796005249,
+      "a" : "BTC long Binance \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Bybit \/ short OKX",
+      "pearson" : 0.15101602673530579,
+      "a" : "BTC long Binance \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short Bybit",
+      "pearson" : -0.19667281210422516,
+      "a" : "BTC long Bybit \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short OKX",
+      "pearson" : 0.36292243003845215,
+      "a" : "BTC long Bybit \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Bybit \/ short OKX",
+      "pearson" : 0.54951381683349609,
+      "a" : "BTC long Bybit \/ short OKX",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Binance \/ short OKX",
+      "pearson" : 0.48602327704429626,
+      "a" : "ETH long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Bybit \/ short OKX",
+      "pearson" : -0.52707087993621826,
+      "a" : "ETH long Binance \/ short Bybit",
+      "sharedDays" : 30
+    },
+    {
+      "b" : "ETH long Bybit \/ short OKX",
+      "pearson" : 0.48652929067611694,
+      "a" : "ETH long Binance \/ short OKX",
+      "sharedDays" : 30
+    }
+  ],
+  "gpuMedianMs" : 0.216949462890625,
+  "minimumSharedDays" : 20
+}

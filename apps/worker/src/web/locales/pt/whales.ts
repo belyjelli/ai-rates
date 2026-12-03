@@ -9,6 +9,19 @@ import type { Catalog } from "../../i18n";
  * compra / venda taker, as Brazilian traders say it.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Na Bybit, são monitorados os 1.000 níveis de preço mais próximos de cada lado para BTC, ETH e SOL. Uma muralha precisa permanecer por um minuto. Os negócios de takers são agrupados por lado e milissegundo.",
+  "Wall unavailable in this window.": "Muralha indisponível neste período.",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "Grandes fluxos de takers no sentido oposto a até 0,1% do nível em {window}: {usd}. São exibidas até cinco liquidações próximas.",
+  "Likely filled at the touch": "Provável execução ao atingir o preço",
+  "Wall replay": "Histórico da muralha",
+  "Coverage unconfirmed": "Cobertura não confirmada",
+  "Book checked": "Verificação do livro",
+  "Wall floor": "Valor mínimo da muralha",
+  "Nearest ask wall": "Muralha de venda mais próxima",
+  "Nearest bid wall": "Muralha de compra mais próxima",
+  "Compare venues": "Comparar corretoras",
   "{asset} is not one of the markets tracked on {venue}.":
     "{asset} não é um dos mercados acompanhados na {venue}.",
   whales: "baleias",
@@ -69,8 +82,8 @@ export const whales: Catalog = {
     "Os quarenta mercados são os quarenta maiores em open interest somado em todas as corretoras que coletamos, lidos na Binance. O piso acompanha esse open interest. A cada reinício do coletor, o livro reaprende os níveis longe do preço conforme eles mudam, então as muralhas distantes mais antigas podem levar uma ou duas horas para reaparecer.",
   "Whale orders": "Ordens de baleia",
   "whale orders": "ordens de baleia",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Grandes ordens limitadas no livro e grandes ordens a mercado nos futuros da Binance e da Hyperliquid, desenhadas sobre o preço: onde estão as muralhas, de que tamanho, se foram executadas ou canceladas, e quem as atingiu.",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Grandes ordens limitadas no livro e grandes ordens a mercado nos futuros da Binance e da Hyperliquid / Bybit, desenhadas sobre o preço: onde estão as muralhas, de que tamanho, se foram executadas ou canceladas, e quem as atingiu.",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "O feed de ordens de baleia ainda não classificou seus mercados. Ele faz isso poucos minutos depois de iniciar.",
   "Resting now": "No livro agora",

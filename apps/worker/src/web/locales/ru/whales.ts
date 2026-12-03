@@ -10,6 +10,19 @@ import type { Catalog } from "../../i18n";
  * side. Statuses are feminine, agreeing with плотность.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "На Bybit отслеживаются ближайшие 1 000 уровней с каждой стороны для BTC, ETH и SOL. Плотность должна продержаться минуту. Сделки тейкеров группируются по стороне и миллисекунде.",
+  "Wall unavailable in this window.": "В этом интервале данных о плотности нет.",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "За {window} встречные крупные сделки тейкеров в пределах 0,1% от уровня составили {usd}. Показано до пяти ликвидаций вблизи уровня.",
+  "Likely filled at the touch": "Вероятное исполнение при касании",
+  "Wall replay": "История плотности",
+  "Coverage unconfirmed": "Полнота данных не подтверждена",
+  "Book checked": "Проверка стакана",
+  "Wall floor": "Порог плотности",
+  "Nearest ask wall": "Ближайшая плотность на продажу",
+  "Nearest bid wall": "Ближайшая плотность на покупку",
+  "Compare venues": "Сравнить площадки",
   "{asset} is not one of the markets tracked on {venue}.":
     "{asset} нет среди отслеживаемых рынков на {venue}.",
   whales: "киты",
@@ -68,8 +81,8 @@ export const whales: Catalog = {
     "Сорок рынков — это сорок крупнейших по открытому интересу, суммированному по всем биржам, которые мы собираем; стакан читается на Binance. Порог масштабируется по этому открытому интересу. После каждого перезапуска сборщика стакан заново узнаёт дальние от цены уровни по мере их изменения, поэтому самые старые дальние плотности могут появиться снова лишь через час-два.",
   "Whale orders": "Заявки китов",
   "whale orders": "заявки китов",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Крупные лимитные и крупные рыночные заявки на фьючерсах Binance и Hyperliquid поверх графика цены: где стоят плотности, какого они размера, исполнены они или сняты и кто в них ударил.",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Крупные лимитные и крупные рыночные заявки на фьючерсах Binance и Hyperliquid / Bybit поверх графика цены: где стоят плотности, какого они размера, исполнены они или сняты и кто в них ударил.",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "Поток заявок китов ещё не отранжировал рынки. Это происходит в первые минуты после запуска.",
   "Resting now": "Стоят сейчас",

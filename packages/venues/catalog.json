@@ -165,6 +165,17 @@
     "type": "dex"
   },
   {
+    "id": "velio",
+    "name": "Velio",
+    "type": "dex"
+  },
+  {
+    "id": "gmgn",
+    "name": "GMGN",
+    "type": "dex",
+    "aliasOf": "velio"
+  },
+  {
     "id": "apex",
     "name": "ApeX",
     "type": "dex"

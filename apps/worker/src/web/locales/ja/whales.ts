@@ -9,6 +9,19 @@ import type { Catalog } from "../../i18n";
  * bucket is 価格帯.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Bybit では BTC、ETH、SOL の売買各側で最も近い1,000本の価格水準を追跡します。壁の判定には1分間の継続が必要です。テイカー取引は方向とミリ秒でまとめます。",
+  "Wall unavailable in this window.": "この期間には壁の記録がありません。",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "{window} の間、この価格帯の上下 0.1% 以内に入った反対方向の大口テイカー取引は {usd}。付近の清算を最大5件表示します。",
+  "Likely filled at the touch": "価格到達時に約定した可能性あり",
+  "Wall replay": "板の壁の履歴",
+  "Coverage unconfirmed": "取得状況は未確認",
+  "Book checked": "板の確認時刻",
+  "Wall floor": "壁の最低金額",
+  "Nearest ask wall": "最も近い売り板の壁",
+  "Nearest bid wall": "最も近い買い板の壁",
+  "Compare venues": "取引所を比較",
   "{asset} is not one of the markets tracked on {venue}.":
     "{asset} は {venue} で追跡している銘柄ではありません。",
   whales: "クジラ注文",
@@ -67,8 +80,8 @@ export const whales: Catalog = {
     "この 40 銘柄は、当サイトが収集する全取引所の建玉合計で上位 40 の銘柄で、Binance の板を読んでいます。下限額はその建玉に応じて変わります。コレクターが再起動するたびに、価格から離れた価格帯は変化した時点で読み直すため、最も古い遠くの壁は再表示まで 1〜2 時間かかることがあります。",
   "Whale orders": "クジラ注文",
   "whale orders": "クジラ注文",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Binance と Hyperliquid の先物の大口指値注文と大口成行注文を価格チャートに重ねて表示します。壁の位置と大きさ、約定か取消か、そして誰がそれを食ったかがわかります。",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Binance と Hyperliquid / Bybit の先物の大口指値注文と大口成行注文を価格チャートに重ねて表示します。壁の位置と大きさ、約定か取消か、そして誰がそれを食ったかがわかります。",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "クジラ注文のフィードはまだ銘柄の順位付けを終えていません。起動から数分以内に完了します。",
   "Resting now": "現在の板",

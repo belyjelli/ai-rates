@@ -993,6 +993,15 @@ button.xg:hover,button.xg:focus-visible,button.xg[aria-expanded=true]{outline:1p
 .xg-why{grid-column:1/-1;margin:1px 0 7px;font-size:11px;color:var(--muted)}
 .xg-note{margin:6px 0 0;font-size:11px;color:var(--muted)}
 .xg-card{max-width:560px;margin:0 0 18px;padding:10px 14px 12px;border:1px solid var(--rule);border-top:2px solid var(--accent);font:12px/1.55 var(--mono)}
+.xg-radar{display:none}
+@media (min-width:861px){
+  .xg-card{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:center;gap:24px;max-width:960px}
+  .xg-radar{display:block;width:100%;max-height:235px;border-left:1px solid var(--rule);fill:var(--accent)}
+  .xg-grid{fill:none;stroke:var(--rule)}
+  .xg-profile{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+  .xg-radar text{fill:var(--muted);font:12px var(--body)}
+  .xg-radar tspan{fill:var(--ink);font:700 12px var(--mono)}
+}
 .xg-method{margin-top:22px}
 .xg-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
 .xg-pillar{padding:10px 12px;border:1px solid var(--rule)}
@@ -1303,6 +1312,10 @@ a.pc-trade.pc-long:hover{background:var(--long)}a.pc-trade.pc-short:hover{backgr
 .pc-row b{font-weight:400;text-align:right}
 .pc-leg .pc-trade{margin-top:10px}
 @media (max-width:640px){.pc-trades,.pc-legs{grid-template-columns:1fr}.pc-window{margin-left:0}.pc-big{font-size:24px}}
+/* Anchor the rates picker to the toolbar when its controls wrap on a tablet. */
+@media (min-width:641px) and (max-width:900px){
+#panel-rates-rates .sx-pop{position:static}
+}
 /* On a phone a panel may open from a button at the right edge: it spans the screen instead. */
 @media (max-width:640px){
 .sx-search{flex-basis:100%}
@@ -1348,7 +1361,7 @@ form.filters{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;margi
 .field{display:grid;gap:3px;color:var(--muted);text-transform:lowercase}
 .field select{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;min-width:110px}
 /* Fees are typed, not picked: same box as a select so the row still reads as one control strip. */
-.field input[type=number],.field .rates-symbol{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
+.field input[type=number]{font:12px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--rule);padding:2px 4px;width:110px}
 .field input[type=number]::placeholder{color:var(--dim)}
 fieldset.field{border:0;margin:0;padding:0;display:grid}
 fieldset.field legend{padding:0;margin-bottom:3px}

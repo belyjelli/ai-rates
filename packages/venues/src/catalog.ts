@@ -467,6 +467,24 @@ const dex: Venue[] = [
     notes: "Bulk: data[] funding, next_funding, mark, oracle, open_interest, volume_24h.",
   },
   {
+    id: "velio",
+    name: "Velio",
+    type: "dex",
+    verified: false,
+    probes: [],
+    notes:
+      "Perpetual DEX; terms describe off-chain trading/account infrastructure with blockchain-based or cryptographic settlement. No public market-data endpoint documented yet.",
+  },
+  {
+    id: "gmgn",
+    name: "GMGN",
+    type: "dex",
+    aliasOf: "velio",
+    verified: false,
+    probes: [],
+    notes: "GMGN's perpetuals are powered by Velio; frontend/partner, not a separate execution venue.",
+  },
+  {
     id: "apex",
     name: "ApeX",
     type: "dex",

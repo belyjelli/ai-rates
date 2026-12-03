@@ -273,7 +273,7 @@ export interface OnchainHolder {
 }
 
 /** The chains the rich list reads (collector migration 059), Bitcoin first. */
-export const RICH_CHAINS = ["bitcoin", "ethereum", "tron"] as const;
+export const RICH_CHAINS = ["bitcoin", "ethereum", "tron", "base", "arbitrum"] as const;
 export type RichChain = (typeof RICH_CHAINS)[number];
 /** A `?chain=` value as a chain the list has; anything else is Bitcoin. */
 export const richChain = (value: string | null): RichChain =>

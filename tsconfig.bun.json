@@ -4,8 +4,6 @@
     "lib": ["ES2024", "DOM"],
     "types": ["bun"]
   },
-  // scripts/test-wallet only: the other top-level scripts have never been typechecked, and bringing
-  // them in is a separate change from adding this one.
-  "include": ["packages/db/src/**/*.ts", "scripts/test-wallet/**/*.ts"],
+  "include": ["packages/db/src/**/*.ts", "scripts/test-wallet/**/*.ts", "apps/worker/scripts/growth/**/*.ts", "apps/worker/scripts/ga4-shared.ts"],
   "exclude": ["**/*.test.ts"]
 }

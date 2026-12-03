@@ -545,6 +545,9 @@ export const macro: Catalog = {
   "Volatility indexes (VIX, India VIX) are left out of the charts: their moves are not returns.":
     "波动率指数（VIX、印度 VIX）不列入图表：其涨跌并非回报。",
   // The homepage's prediction-market section (web/bets.ts).
+  "Lifetime volume": "累计成交额",
+  "The Predict.fun card shows the open contract with the highest dollar volume reported by Predict.fun over the last 24 hours.":
+    "Predict.fun 卡片显示该平台公布的过去 24 小时美元成交额最高的未结合约。",
   "What the crowd is betting on": "大家在押注什么",
   "Prediction markets on Polymarket and Kalshi: the question we pinned, the one with the most money traded over the last 24 hours on either venue, and the next ones, at least three from each venue. Sports are left out, and so are the short questions that repeat every day or week (today's Bitcoin range, tomorrow's weather, a week of tweets).":
     "Polymarket 和 Kalshi 上的预测市场：我们置顶的问题、过去 24 小时两个平台中成交额最大的问题，以及其后的问题，每个平台至少三个。体育类不在其中，每天或每周重复的短期问题（今天的比特币区间、明天的天气、一周的推文数）也不在其中。",

@@ -9,6 +9,19 @@ import type { Catalog } from "../../i18n";
  * label the aggressor side.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Bybit 跟踪 BTC、ETH 和 SOL 买卖两侧各最近的 1,000 档。挂单墙须持续一分钟。主动成交按方向和毫秒归组。",
+  "Wall unavailable in this window.": "此时间范围内无该挂单墙记录。",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "在 {window} 内，该价位上下 0.1% 范围内的反向大额主动成交共 {usd}。最多显示五笔附近的强平记录。",
+  "Likely filled at the touch": "触及价位时可能已成交",
+  "Wall replay": "挂单墙回放",
+  "Coverage unconfirmed": "覆盖情况待确认",
+  "Book checked": "盘口检查时间",
+  "Wall floor": "挂单墙门槛",
+  "Nearest ask wall": "最近的卖单墙",
+  "Nearest bid wall": "最近的买单墙",
+  "Compare venues": "交易所对比",
   "{asset} is not one of the markets tracked on {venue}.": "{asset} 不在 {venue} 的追踪市场之内。",
   whales: "巨鲸挂单",
   bid: "买单",
@@ -66,8 +79,8 @@ export const whales: Catalog = {
     "这四十个市场是按我们采集的所有交易所合计持仓量排名前四十的资产，在 Binance 上读取。门槛随持仓量缩放。采集器每次重启后，订单簿会在远离价格的价位发生变化时重新学习它们，因此最早的远端挂单墙可能需要一两个小时才会重新出现。",
   "Whale orders": "巨鲸挂单",
   "whale orders": "巨鲸挂单",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Binance 与 Hyperliquid 合约中的大额挂单与大额市价单，叠加在价格之上：挂单墙的位置、规模、是否已成交或已撤单，以及是谁吃掉了它们。",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Binance 与 Hyperliquid / Bybit 合约中的大额挂单与大额市价单，叠加在价格之上：挂单墙的位置、规模、是否已成交或已撤单，以及是谁吃掉了它们。",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "巨鲸挂单数据源尚未完成市场排名，通常在启动后几分钟内完成。",
   "Resting now": "当前挂单",

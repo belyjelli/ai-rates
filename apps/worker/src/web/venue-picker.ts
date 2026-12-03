@@ -23,6 +23,8 @@ export interface VenuePickerOptions {
   label: string;
   /** The icon before it, if any. */
   lead?: string;
+  /** Summary when no checkboxes are selected and the form treats that as unrestricted. */
+  emptyLabel?: string;
   venues: readonly Venue[];
   type: "checkbox" | "radio";
   /** The form field the inputs send, or none for a picker the page reads itself. */
@@ -87,7 +89,7 @@ export function venuePicker(o: VenuePickerOptions): string {
     .join("");
   const chosen = o.venues.find(o.checked);
   const summary = multiple
-    ? `<b data-vp-count>${ticked}/${total}</b>`
+    ? `<b data-vp-count${o.emptyLabel ? ` data-vp-empty="${esc(o.emptyLabel)}"` : ""}>${ticked === 0 && o.emptyLabel ? esc(o.emptyLabel) : `${ticked}/${total}`}</b>`
     : `<b data-vp-current>${chosen ? esc(chosen.name) : tr("pick one")}</b>`;
   const head = multiple
     ? `<div class="sx-sect" data-js-only hidden><p class="sx-h">${tr("Presets")}</p><div class="sx-presets" data-vp-presets data-drop-label="${esc(tr("Delete preset"))}"><span class="sx-note">${tr("No presets yet.")}</span></div>
@@ -133,8 +135,9 @@ export const PICKER_SCRIPT = `(() => {
   const boxes = (picker, type) => [...picker.querySelectorAll(type ? "[data-vp-group='" + type + "'] .sx-tile input" : ".sx-tile input")];
   const count = (picker) => {
     const all = boxes(picker, "");
-    const text = all.filter((b) => b.checked).length + "/" + all.length;
-    for (const el of picker.querySelectorAll("[data-vp-count]")) el.textContent = text;
+    const selected = all.filter((b) => b.checked).length;
+    const text = selected + "/" + all.length;
+    for (const el of picker.querySelectorAll("[data-vp-count]")) el.textContent = selected === 0 && el.dataset.vpEmpty ? el.dataset.vpEmpty : text;
     for (const g of picker.querySelectorAll("[data-vp-group]")) {
       const n = g.querySelector("[data-vp-n]");
       if (n) n.textContent = boxes(picker, g.dataset.vpGroup).filter((b) => b.checked).length;

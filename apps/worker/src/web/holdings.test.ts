@@ -626,6 +626,21 @@ const richList = (over: Partial<RichList> = {}): RichList => ({
 });
 
 describe("the Rich list topic", () => {
+  test("Base and Arbitrum One show native ETH balances and link to their own explorer", () => {
+    const address = "0x4200000000000000000000000000000000000006";
+    for (const [chain, explorer] of [
+      ["base", "basescan.org"],
+      ["arbitrum", "arbiscan.io"],
+    ] as const) {
+      const list = richList({ chain, rows: [richRow({ address })] });
+      if (list.day) list.day.supply = null;
+      const html = richListPanel(list);
+      expect(html).toContain(`href="https://${explorer}/address/${address}"`);
+      expect(html).toContain('<th class="num">ETH</th>');
+      expect(html).not.toContain("Share of supply");
+    }
+  });
+
   test("a first day: the tiles, one split bar, and no change columns until there is history", () => {
     const html = richListPanel(richList());
     expect(html).toContain('<div class="rl-body">');
