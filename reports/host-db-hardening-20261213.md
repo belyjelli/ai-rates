@@ -172,11 +172,16 @@ Two limits of this step:
 
 - **The rule is not kept across a reboot or a Docker restart by itself.** Add it to the host's saved
   rules (for example `iptables-persistent`'s `rules.v4`) in the same window, or it silently lapses.
-- **It protects port `5437`.** The Hyperdrive configuration `member-dashboard` also names
-  `hub.msbit.cn:29092` as its origin, and nothing on this host listens on or dials `29092`, so that
-  port is mapped by the hosting provider, outside this host's rules. Whether `29092` is forwarded to
-  this database is not established here. Moving that configuration onto the same private origin the
-  public site uses is the durable fix; it is listed in §10.
+- **It protects port `5437`.** The provider also maps a public port to this database: the Hyperdrive
+  configuration `member-dashboard` names `hub.msbit.cn:29092` as its origin. **Confirmed 2026-12-13,
+  07:58 UTC:** a login from a computer outside the host, as a role that exists only on the market
+  database, succeeded through that address, and the server reported itself as the market database's
+  container (`172.27.0.4:5432`). So `29092` is an internet-reachable route to the market database
+  that the rule above does not touch, and a password is the only thing it asks for. Neither
+  `5432` nor `5437` answered an outside probe on the same day, so this is the one open route. The
+  mapping belongs to the hosting provider, so closing it is done in the provider's firewall: allow
+  only Cloudflare's published Hyperdrive address ranges on `29092`, or close it once that
+  configuration is moved onto the private origin. It is listed in §10.
 
 ## 5. Phase 1 — close Portainer (root)
 
@@ -308,12 +313,12 @@ not on the host, so it needs the account owner. Record the rule set in this sect
    separate change — the collector, backup scripts and tenants all authenticate as it today).
 4. **pg_hba subnet breadth.** `172.27.0.0/16` is the observed bridge; tighten to the exact per-network
    `172.27.0.0/24` if nothing else ever uses the wider space (verify with `docker network inspect`).
-5. **The provider's `29092` mapping.** Hyperdrive `member-dashboard` names `hub.msbit.cn:29092` as its
-   origin, and nothing on this host listens on or dials `29092`, so the mapping belongs to the hosting
-   provider. Ask the provider what `29092` forwards to and whether it can be closed; the durable fix
-   is to move that configuration onto the same private origin the public site uses
-   (`airrates-deck` reaches the database through a Workers VPC service). Both steps belong with the
-   member-binding change in `connection-headroom-20261213.md`, which repoints that same configuration.
+5. **The provider's `29092` mapping.** Confirmed 2026-12-13: `hub.msbit.cn:29092` is forwarded to
+   the market database and was reachable from a computer outside the host (§4b). Two things close
+   it, in this order: first point the Hyperdrive configuration `member-dashboard` at the same private
+   origin the public site uses (`airrates-deck` reaches the database through a Workers VPC service),
+   then allow only Cloudflare's Hyperdrive address ranges on `29092` in the provider's firewall, or
+   close the mapping. Until then the database's password logins are its protection on that route.
 6. **The Cloudflare Tunnel token.** `docker inspect airates-db-tunnel` shows the tunnel's token in the
    container's run command, readable by anyone who can run `docker inspect` on the host. Rotate it,
    and start the container from an environment variable or file instead of an argument.
