@@ -2,17 +2,23 @@ import type { Overview } from "../app/data";
 import { esc } from "./format";
 import { helpHeading } from "./help";
 import { keyboardIcon } from "./hotkeys";
-import { currentLocale, LOCALE_INFO, LOCALES, switchHref, tr, trMsg, trLabel } from "./i18n";
+import { currentLocale, LOCALE_INFO, LOCALES, switchHref, tr, trLabel, trMsg } from "./i18n";
 import { layout } from "./layout";
 import { SYSTEM_THEME, THEMES } from "./themes";
 
 /**
  * /settings, from the footer menu (owner, 2026-10-28): every choice a reader makes on the site, in one
- * list. The choices live in this browser's localStorage, not on an account, so they need no login and
- * apply from the next page's first paint (the theme through THEME_HEAD_SCRIPT, the others where each
- * page reads them). The page lists what the site already remembers -- the clock's zone, the chart
- * cursor -- beside the new theme, so none of it is a hidden toggle any more.
+ * list. The choices live in this browser's localStorage, so they need no login and apply from the next
+ * page's first paint (the theme through THEME_HEAD_SCRIPT, the others where each page reads them).
+ *
+ * The theme is also a member's when they are signed in: this page reads the account's saved theme
+ * (GET /api/theme on the member area) and saves each new choice there (PUT), with the browser's copy
+ * kept as the fallback and the first paint. A click made before the account answers is not overwritten.
+ * The page lists what the site already remembers -- the clock's zone, the chart cursor -- beside the
+ * theme, so none of it is a hidden toggle any more.
  */
+const THEME_API = "https://member.airrates.net/api/theme";
+
 const CSS = `
 .set-list{display:grid;gap:22px;max-width:880px;margin:6px 0 20px}
 .set-row{border:1px solid var(--rule);background:var(--panel);padding:12px 14px}
@@ -42,8 +48,37 @@ function swatch(vars: Record<string, string>): string {
 }
 
 // Applies a choice as the head script would and keeps it, and the other rows' buttons likewise. A
-// storage error (private mode) still applies the choice to this page.
-const SCRIPT = `(()=>{const st=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};const get=k=>{try{return localStorage.getItem(k)}catch{return null}};const msg=document.getElementById("set-msg");const say=t=>{msg.textContent=t};const press=(sel,on)=>{for(const b of document.querySelectorAll(sel))b.setAttribute("aria-pressed",String(on(b)))};const theme=get("theme")||"night";press(".set-theme",b=>b.dataset.theme===theme);for(const b of document.querySelectorAll(".set-theme"))b.addEventListener("click",()=>{const t=b.dataset.theme;st("theme",t==="night"?null:t);window.airratesTheme&&window.airratesTheme(t);press(".set-theme",x=>x===b);say(msg.dataset.saved)});const clock=get("clock")==="utc"?"utc":"local";press("[data-clock]",b=>b.dataset.clock===clock);for(const b of document.querySelectorAll("[data-clock]"))b.addEventListener("click",()=>{st("clock",b.dataset.clock);press("[data-clock]",x=>x===b);dispatchEvent(new Event("airrates:clock"));say(msg.dataset.saved)});const cur=get("chart-cursor")==="bar"?"bar":"cross";press("[data-cursor-mode]",b=>b.dataset.cursorMode===cur);for(const b of document.querySelectorAll("[data-cursor-mode]"))b.addEventListener("click",()=>{st("chart-cursor",b.dataset.cursorMode);press("[data-cursor-mode]",x=>x===b);say(msg.dataset.saved)});const narr=()=>{const v=get("narrator");return v==="collapsed"||v==="off"?v:"expanded"};const tellNarr=()=>{document.documentElement.dataset.narr=narr();dispatchEvent(new Event("airrates:narrator"))};press("[data-narr-set]",b=>b.dataset.narrSet===narr());for(const b of document.querySelectorAll("[data-narr-set]"))b.addEventListener("click",()=>{const v=b.dataset.narrSet;st("narrator",v==="expanded"?null:v);tellNarr();press("[data-narr-set]",x=>x===b);say(msg.dataset.saved)});const typing=get("narrator-typing")==="off"?"off":"on";press("[data-narr-typing]",b=>b.dataset.narrTyping===typing);for(const b of document.querySelectorAll("[data-narr-typing]"))b.addEventListener("click",()=>{st("narrator-typing",b.dataset.narrTyping==="off"?"off":null);press("[data-narr-typing]",x=>x===b);say(msg.dataset.saved)});document.getElementById("set-reset").addEventListener("click",()=>{for(const k of ["theme","clock","chart-cursor","gamma-view","gamma-expiry-view","whale-gex","narrator","narrator-typing","narrator-book"])st(k,null);window.airratesTheme&&window.airratesTheme("night");press(".set-theme",b=>b.dataset.theme==="night");press("[data-clock]",b=>b.dataset.clock==="local");press("[data-cursor-mode]",b=>b.dataset.cursorMode==="cross");press("[data-narr-set]",b=>b.dataset.narrSet==="expanded");press("[data-narr-typing]",b=>b.dataset.narrTyping==="on");tellNarr();dispatchEvent(new Event("airrates:clock"));say(msg.dataset.reset)})})();`;
+// storage error (private mode) still applies the choice to this page. A signed-in member's choice is
+// saved to their account too; the browser's copy remains the fallback and the first paint.
+const SCRIPT = `(()=>{
+const st=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const msg=document.getElementById("set-msg");
+const say=t=>{if(t)msg.textContent=t};
+const press=(sel,on)=>{for(const b of document.querySelectorAll(sel))b.setAttribute("aria-pressed",String(on(b)))};
+const API=${JSON.stringify(THEME_API)};
+const themeNow=()=>get("theme")||"night";
+const showTheme=t=>{window.airratesTheme&&window.airratesTheme(t);press(".set-theme",x=>x.dataset.theme===t)};
+let touched=false;
+// A save the account did not answer (signed out, offline) leaves the browser's copy in place.
+const pushTheme=async t=>{try{await fetch(API,{method:"PUT",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({theme:t})})}catch(e){}};
+// The account's theme wins over this browser's. A click made while the answer is in flight is kept.
+const pullTheme=async()=>{try{const r=await fetch(API,{credentials:"include",headers:{Accept:"application/json"}});if(!r.ok)return;const j=await r.json();if(touched||!j||typeof j.theme!=="string")return;const t=j.theme;st("theme",t==="night"?null:t);showTheme(t)}catch(e){}};
+showTheme(themeNow());
+for(const b of document.querySelectorAll(".set-theme"))b.addEventListener("click",()=>{const t=b.dataset.theme;touched=true;st("theme",t==="night"?null:t);showTheme(t);say(msg.dataset.saved);pushTheme(t)});
+const clock=get("clock")==="utc"?"utc":"local";press("[data-clock]",b=>b.dataset.clock===clock);
+for(const b of document.querySelectorAll("[data-clock]"))b.addEventListener("click",()=>{st("clock",b.dataset.clock);press("[data-clock]",x=>x===b);dispatchEvent(new Event("airrates:clock"));say(msg.dataset.saved)});
+const cur=get("chart-cursor")==="bar"?"bar":"cross";press("[data-cursor-mode]",b=>b.dataset.cursorMode===cur);
+for(const b of document.querySelectorAll("[data-cursor-mode]"))b.addEventListener("click",()=>{st("chart-cursor",b.dataset.cursorMode);press("[data-cursor-mode]",x=>x===b);say(msg.dataset.saved)});
+const narr=()=>{const v=get("narrator");return v==="collapsed"||v==="off"?v:"expanded"};
+const tellNarr=()=>{document.documentElement.dataset.narr=narr();dispatchEvent(new Event("airrates:narrator"))};
+press("[data-narr-set]",b=>b.dataset.narrSet===narr());
+for(const b of document.querySelectorAll("[data-narr-set]"))b.addEventListener("click",()=>{const v=b.dataset.narrSet;st("narrator",v==="expanded"?null:v);tellNarr();press("[data-narr-set]",x=>x===b);say(msg.dataset.saved)});
+const typing=get("narrator-typing")==="off"?"off":"on";press("[data-narr-typing]",b=>b.dataset.narrTyping===typing);
+for(const b of document.querySelectorAll("[data-narr-typing]"))b.addEventListener("click",()=>{st("narrator-typing",b.dataset.narrTyping==="off"?"off":null);press("[data-narr-typing]",x=>x===b);say(msg.dataset.saved)});
+document.getElementById("set-reset").addEventListener("click",()=>{touched=true;for(const k of ["theme","clock","chart-cursor","gamma-view","gamma-expiry-view","whale-gex","narrator","narrator-typing","narrator-book"])st(k,null);showTheme("night");press("[data-clock]",b=>b.dataset.clock==="local");press("[data-cursor-mode]",b=>b.dataset.cursorMode==="cross");press("[data-narr-set]",b=>b.dataset.narrSet==="expanded");press("[data-narr-typing]",b=>b.dataset.narrTyping==="on");tellNarr();dispatchEvent(new Event("airrates:clock"));say(msg.dataset.reset);pushTheme(null)});
+pullTheme();
+})();`;
 
 export function settings(data: { overview: Overview; now: number }): string {
   const themes = [
@@ -66,9 +101,9 @@ export function settings(data: { overview: Overview; now: number }): string {
     overview: data.overview,
     now: data.now,
     body: `<style>${CSS}</style>
-${helpHeading("h1", tr("Settings"), "settings", `<p>${tr("Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.")}</p>`)}
+${helpHeading("h1", tr("Settings"), "settings", `<p>${tr("Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.")}</p>`)}
 <div class="set-list">
-<section class="set-row"><h2>${tr("Theme")}</h2><p>${tr("The colours of every page. Charts take the new colours from the next page you open.")}</p><div class="set-themes">${themes}</div></section>
+<section class="set-row"><h2>${tr("Theme")}</h2><p>${tr("The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.")}</p><div class="set-themes">${themes}</div></section>
 <section class="set-row"><h2>${tr("Clock")}</h2><p>${tr("The clock in the header, and the times on charts and tables.")}</p><div class="set-choice"><button type="button" data-clock="local" aria-pressed="false">${tr("Local time")}</button><button type="button" data-clock="utc" aria-pressed="false">UTC</button></div></section>
 <section class="set-row"><h2>${tr("Chart cursor")}</h2><p>${tr("What follows the pointer on a chart: a crosshair with the value on each axis, or the whole bar lit.")}</p><div class="set-choice"><button type="button" data-cursor-mode="cross" aria-pressed="false">${trLabel("cross")}</button><button type="button" data-cursor-mode="bar" aria-pressed="false">${trLabel("bar")}</button></div></section>
 <section class="set-row"><h2>${tr("Market narrator")}</h2><p>${tr("The running commentary between the header and the menu: where price sits against the gamma flip and the walls of the BTC and ETH option books, written as they move. Open, folded to one line, or off.")}</p><div class="set-choice"><button type="button" data-narr-set="expanded" aria-pressed="false">${trLabel("expanded")}</button><button type="button" data-narr-set="collapsed" aria-pressed="false">${trLabel("collapsed")}</button><button type="button" data-narr-set="off" aria-pressed="false">${trLabel("off")}</button></div></section>

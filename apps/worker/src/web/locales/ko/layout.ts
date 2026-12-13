@@ -119,11 +119,11 @@ export const layout: Catalog = {
   Settings: "설정",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "airrates 설정: 테마, 시계, 차트 커서, 언어, 키보드.",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "각 선택은 계정이 아니라 이 브라우저에 저장됩니다. 로그인이 필요 없고, 다른 브라우저나 기기에서는 기본값으로 시작합니다. 사이트 데이터를 지우면 초기화됩니다.",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "각 선택은 이 브라우저에 저장됩니다. 로그인한 회원의 테마는 회원 계정에도 저장되어 회원 영역과 다른 기기에서도 쓰입니다. 로그인하지 않으면 이 브라우저에만 남습니다. 사이트 데이터를 지우면 브라우저의 복사본이 초기화됩니다.",
   Theme: "테마",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "모든 페이지의 색상. 차트는 다음에 여는 페이지부터 새 색상을 씁니다.",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "모든 페이지의 색상. 로그인하면 회원 계정에도 저장되고, 어느 경우든 이 브라우저에도 저장됩니다. 차트는 다음에 여는 페이지부터 새 색상을 씁니다.",
   Clock: "시계",
   "The clock in the header, and the times on charts and tables.": "헤더의 시계와 차트·표의 시간.",
   "Local time": "현지 시간",

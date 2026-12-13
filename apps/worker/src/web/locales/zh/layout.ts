@@ -114,11 +114,11 @@ export const layout: Catalog = {
   Settings: "设置",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "你在 airrates 上的设置：主题、时钟、图表光标、语言和键盘。",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "每项选择都保存在此浏览器中，而不是账户里：无需登录，换一个浏览器或设备则从默认值开始。清除本站数据会将其重置。",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "每项选择都保存在此浏览器中。登录会员的主题还会保存到会员账户，会员区和会员的其他设备也会使用它；未登录时则只保存在此浏览器中。清除本站数据会重置浏览器中的副本。",
   Theme: "主题",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "所有页面的配色。图表会在你打开下一个页面时采用新配色。",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "所有页面的配色。登录后会保存到你的会员账户，同时也会保存在此浏览器中。图表会在你打开下一个页面时采用新配色。",
   Clock: "时钟",
   "The clock in the header, and the times on charts and tables.":
     "页眉中的时钟，以及图表和表格中的时间。",

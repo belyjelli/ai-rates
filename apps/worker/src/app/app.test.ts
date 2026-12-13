@@ -5231,6 +5231,8 @@ describe("pages", () => {
     expect(html).toContain('data-clock="utc"');
     expect(html).toContain('data-cursor-mode="bar"');
     expect(html).toContain('id="set-reset"');
+    // A signed-in member's theme is read and saved on the member account, beside the browser's copy.
+    expect(html).toContain("https://member.airrates.net/api/theme");
     const home = await (await get("/", data)).text();
     expect(home).toContain('href="/settings"');
     // The stored theme is applied in the head, before the stylesheet and the body paint, and every

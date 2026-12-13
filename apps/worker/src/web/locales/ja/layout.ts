@@ -119,11 +119,11 @@ export const layout: Catalog = {
   Settings: "設定",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "airrates での設定：テーマ、時計、チャートのカーソル、言語、キーボード。",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "選択はアカウントではなくこのブラウザに保存されます。ログインは不要で、別のブラウザや端末では初期設定から始まります。サイトのデータを消去するとリセットされます。",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "各選択はこのブラウザに保存されます。会員としてログインしている場合、テーマは会員アカウントにも保存され、会員エリアや他の端末でも使われます。ログインしていない場合はこのブラウザに残ります。サイトのデータを消去すると、ブラウザのコピーはリセットされます。",
   Theme: "テーマ",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "すべてのページの配色。チャートは次に開くページから新しい配色になります。",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "すべてのページの配色。ログイン中は会員アカウントにも保存され、いずれの場合もこのブラウザに保存されます。チャートは次に開くページから新しい配色になります。",
   Clock: "時計",
   "The clock in the header, and the times on charts and tables.":
     "ヘッダーの時計と、チャートや表の時刻。",

@@ -117,11 +117,11 @@ export const layout: Catalog = {
   Settings: "การตั้งค่า",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "การตั้งค่าของคุณบน airrates: ธีม นาฬิกา เคอร์เซอร์กราฟ ภาษา และคีย์บอร์ด",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "ทุกตัวเลือกเก็บไว้ในเบราว์เซอร์นี้ ไม่ได้เก็บในบัญชี: ไม่ต้องเข้าสู่ระบบ และเบราว์เซอร์หรืออุปกรณ์อื่นจะเริ่มจากค่าเริ่มต้น การล้างข้อมูลของเว็บไซต์จะรีเซ็ตทุกค่า",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "ทุกตัวเลือกเก็บไว้ในเบราว์เซอร์นี้ ธีมของสมาชิกที่เข้าสู่ระบบจะถูกเก็บไว้ในบัญชีสมาชิกด้วย เพื่อให้พื้นที่สมาชิกและอุปกรณ์อื่นใช้ธีมเดียวกัน หากไม่ได้เข้าสู่ระบบ ธีมจะอยู่ในเบราว์เซอร์นี้ การล้างข้อมูลของเว็บไซต์จะรีเซ็ตสำเนาในเบราว์เซอร์",
   Theme: "ธีม",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "สีของทุกหน้า กราฟจะใช้สีใหม่ตั้งแต่หน้าถัดไปที่คุณเปิด",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "สีของทุกหน้า บันทึกในบัญชีสมาชิกเมื่อคุณเข้าสู่ระบบ และเก็บในเบราว์เซอร์นี้ด้วยไม่ว่ากรณีใด กราฟจะใช้สีใหม่ตั้งแต่หน้าถัดไปที่คุณเปิด",
   Clock: "นาฬิกา",
   "The clock in the header, and the times on charts and tables.":
     "นาฬิกาที่หัวเว็บ และเวลาบนกราฟและตาราง",

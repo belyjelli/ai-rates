@@ -42,8 +42,9 @@ const GA_IMG = "https://*.google-analytics.com https://*.googletagmanager.com";
 // page refused it. Cloudflare documents exactly these two origins for it.
 const CF_BEACON_SCRIPT = "https://static.cloudflareinsights.com";
 const CF_BEACON_CONNECT = "https://cloudflareinsights.com";
-// The member area, for the one call a page makes to it: /keys reads and saves a signed-in member's
-// keyboard profiles there (web/keyboard.ts). Its session cookie is its own; this only lets the call go.
+// The member area, for the calls a page makes to it: /keys reads and saves a signed-in member's
+// keyboard profiles there (web/keyboard.ts), and the head reads the account's theme (web/themes.ts).
+// Its session cookie is its own; this only lets the calls go.
 const MEMBER_CONNECT = "https://member.airrates.net";
 
 /**

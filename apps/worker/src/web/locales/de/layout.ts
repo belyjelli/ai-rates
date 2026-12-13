@@ -119,11 +119,11 @@ export const layout: Catalog = {
   Settings: "Einstellungen",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "Deine Einstellungen auf airrates: Design, Uhr, Chart-Cursor, Sprache und Tastatur.",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "Jede Auswahl wird in diesem Browser gespeichert, nicht in einem Konto: Du musst dich nicht anmelden, und ein anderer Browser oder ein anderes Gerät beginnt mit den Standardwerten. Wenn du die Daten der Seite löschst, werden sie zurückgesetzt.",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "Jede Auswahl wird in diesem Browser gespeichert. Ist ein Mitglied angemeldet, wird auch sein Design im Mitgliedskonto gespeichert, sodass der Mitgliederbereich und seine anderen Geräte es verwenden; ohne Anmeldung bleibt es in diesem Browser. Wenn du die Daten der Seite löschst, wird die Kopie im Browser zurückgesetzt.",
   Theme: "Design",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "Die Farben jeder Seite. Charts übernehmen die neuen Farben ab der nächsten Seite, die du öffnest.",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "Die Farben jeder Seite. Im Mitgliedskonto gespeichert, wenn du angemeldet bist, und in jedem Fall in diesem Browser. Charts übernehmen die neuen Farben ab der nächsten Seite, die du öffnest.",
   Clock: "Uhr",
   "The clock in the header, and the times on charts and tables.":
     "Die Uhr im Kopfbereich und die Zeiten in Charts und Tabellen.",

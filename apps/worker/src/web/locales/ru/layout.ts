@@ -121,11 +121,11 @@ export const layout: Catalog = {
   Settings: "Настройки",
   "Your settings on airrates: theme, clock, chart cursor, language and keyboard.":
     "Ваши настройки airrates: тема, часы, курсор графика, язык и клавиатура.",
-  "Each choice is kept in this browser, not on an account: it needs no login, and another browser or device starts from the defaults. Clearing the site's data resets them.":
-    "Каждый выбор хранится в этом браузере, а не в аккаунте: вход не нужен, а другой браузер или устройство начинает с настроек по умолчанию. Очистка данных сайта их сбрасывает.",
+  "Each choice is kept in this browser. A signed-in member's theme is also saved to their member account, so the member area and their other devices use it; without a login it stays in this browser. Clearing the site's data resets the browser's copy.":
+    "Каждый выбор хранится в этом браузере. Тема участника, вошедшего в аккаунт, также сохраняется в его аккаунте, поэтому членский раздел и другие устройства используют её; без входа она остаётся в этом браузере. Очистка данных сайта сбрасывает копию в браузере.",
   Theme: "Тема",
-  "The colours of every page. Charts take the new colours from the next page you open.":
-    "Цвета всех страниц. Графики примут новые цвета на следующей открытой странице.",
+  "The colours of every page. Saved to your member account when you are signed in, and in this browser either way. Charts take the new colours from the next page you open.":
+    "Цвета всех страниц. Сохраняются в аккаунте участника, если вы вошли, и в любом случае в этом браузере. Графики примут новые цвета на следующей открытой странице.",
   Clock: "Часы",
   "The clock in the header, and the times on charts and tables.":
     "Часы в шапке и время на графиках и в таблицах.",
