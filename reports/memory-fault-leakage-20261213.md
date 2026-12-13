@@ -71,7 +71,21 @@ So the sequence is consistent: faulty DRAM produced the errors on 2026-12-06, th
 the following days, the bad region was identified and skipped on 2026-12-11, and nothing written since
 shows damage.
 
-## 5. Conclusion
+## 5. The hardware cannot detect it
+
+`sudo dmidecode -t memory` on 2026-12-13: **`Error Correction Type: None`**, 64-bit total width, one
+32 GB DDR5-5600 SO-DIMM (the second slot is empty). `sudo modprobe amd64_edac` answers `No such
+device`; the CPU is a Ryzen 9 7940HS and the module is non-ECC, so there is no memory controller for
+EDAC to attach to.
+
+So there is no corrected-error count, no DIMM to blame and no live address map: a flipped bit is
+invisible until something downstream reads the wrong value. `memtest=4` in the kernel command line is
+the MTD driver's parameter, not a RAM test, so it tests nothing.
+
+The operating procedure that follows — backup, page repair, `data_checksums`, then an offline
+`memtest86+` pass to map addresses — is [`ram-non-ecc-runbook-20261213.md`](ram-non-ecc-runbook-20261213.md).
+
+## 6. Conclusion
 
 **No evidence of leakage since the skip.** Damage is confined to four pages written before 2026-12-11, and
 the first two days of post-skip data are clean at the ~15 GB level.
