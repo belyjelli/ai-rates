@@ -1128,3 +1128,12 @@ export function parseFundFlowParams(
   if (!HISTORY_ASSET.test(asset) || !assetClass) return null;
   return { asset: asset.toUpperCase(), assetClass };
 }
+
+/** The Chart page's mentions (web/mentions.ts) ask /data/mentions for one asset, in the same form. */
+export const MENTIONS_PATH = "/data/mentions";
+
+/**
+ * How far back a mention is kept. The trading chart cannot be dragged past taker_flow's retention
+ * (TAKER_FLOW_DAYS above), so a post older than that could never be marked on it.
+ */
+export const MENTIONS_DAYS = TAKER_FLOW_DAYS;

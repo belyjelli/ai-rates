@@ -3,6 +3,8 @@ node_modules/
 # Agent session state, including git worktrees checked out under .claude/worktrees. Those hold
 # other branches, so without this a `git add -A` would try to commit a second branch into this one.
 .claude/
+# Codex/OpenCode session and MCP-connection config; machine-specific, like .claude/.
+.codex/
 dist/
 .local/
 .dev.vars*

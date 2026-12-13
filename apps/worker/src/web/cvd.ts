@@ -50,6 +50,7 @@ import {
 } from "./kchart";
 import { layout } from "./layout";
 import { timeTag, zoneTag } from "./localtime";
+import { MENTIONS_CSS, MENTIONS_SCRIPT, mentionsPanel } from "./mentions";
 import { assetClassLabel, assetHref, assetKey, assetName, exchangeHref, pairHref } from "./pages";
 import { PICK_SCRIPT } from "./picker";
 import { citeMark, plainLabel } from "./share";
@@ -1703,6 +1704,9 @@ export function cvd(data: {
       : detailShown
         ? `<a class="wh-pick-btn cvd-view-btn" href="${viewTo("chart")}" data-cvd-view="chart" data-cvd-asset="${esc(plain)}" title="${esc(tr("Back to the chart"))}">${icon("left")}<b>${tr("Chart")}</b></a>`
         : `<a class="wh-pick-btn cvd-view-btn" href="${viewTo("detail")}" data-cvd-view="detail" data-cvd-asset="${esc(plain)}" title="${esc(tr("{asset}'s flow by window and by exchange, with its open interest and funding", { asset: plain }))}">${icon("info")}<b>${tr("Detail")}</b></a>`;
+  // The mentions panel (web/mentions.ts) sits at the right of the controls wherever the chart is
+  // drawn: the Detail view and an asset with no live market have no chart to mark.
+  const mentions = detailShown || flow.asset_class === null ? "" : mentionsPanel(asset, chartClass);
 
   // --- the screener, as the asset picker beside the intervals -------------------------------------
   const picker =
@@ -1817,9 +1821,9 @@ ${tiles}`;
         },
       )}</p><p>${tr("A currency pair that no exchange trades, USD/CNY and USD/HKD among them, is listed with its interbank rate instead: quoted every five minutes, with no taker flow, so its row has no CVD and its chart is the rate alone.")}</p><p>${tr("Each key above the chart says how many venues its line sums for this asset; hover it for their names. Spot covers crypto and stocks: a stock's spot books are its tokenized shares (xStocks, Ondo and the like) on the collected exchanges, counted only while they trade at the stock's own price. Commodities and indices show futures only. Spot and futures each have a pane, because their sizes differ by an order of magnitude on most assets. The histogram under them is the delta: each bar's spot and futures net summed.")}</p><p>${tr("Price is the busiest polled market's own candle. Each pane has its own scale, so where lines cross means nothing. Drag to look back, wheel or pinch to zoom, and hover a candle to read it in the box beside it; on a phone, tap.")}</p><p>${tr("The asset button beside the intervals opens the screener: every polled asset's taker flow over the window. Pick one to chart it, find a ticker in its box, or sort by a heading. Change is the busiest polled market's first to last close in the window. History is uneven by venue: Binance, Aster, Gate and Bitget publish weeks of it and OKX five days, while every other venue, spot books other than Binance's included, is counted from its live trades since 28 October 2026, so older bars sum fewer venues.")}</p><p>${tr("Detail, beside Fund flow, puts the asset's own figures where the chart and the market's tiles are, over the same window: its futures and spot CVD, whether it diverged, the exchanges that bought and sold it most, its open interest, funding and market cap; then its signal over every interval's span, and its flow exchange by exchange. Chart brings the chart back.")}</p><p>${tr("The venues that publish statistics release each 5-minute bucket after it closes, so the newest bar holds only the live tapes for a few minutes.")}</p>`,
     )}
-<style>${FUND_CSS}${DETAIL_CSS}${KIND_CSS}${RATE_CSS}</style>
+<style>${FUND_CSS}${DETAIL_CSS}${KIND_CSS}${RATE_CSS}${MENTIONS_CSS}</style>
 ${cvdAgentBrief(flow, asset, params)}
-<div class="lq-controls wh-controls">${picker}${flow.asset_class === null || rateOnly ? "" : fundPanel(asset, chartClass)}${viewButton}${intervalStrip}</div>
+<div class="lq-controls wh-controls">${picker}${flow.asset_class === null || rateOnly ? "" : fundPanel(asset, chartClass)}${viewButton}${intervalStrip}${mentions}</div>
 ${data.baht === undefined ? "" : bahtSpotPanel(data.baht, now)}
 ${shown}
 <script>${SLOT_SCRIPT}</script>
@@ -1827,6 +1831,7 @@ ${shown}
 <script>${PICK_SCRIPT}</script>
 <script>${CVD_SWITCH_SCRIPT}</script>
 <script>${FUND_SCRIPT}</script>
+<script>${MENTIONS_SCRIPT}</script>
 ${empty}`,
   });
 }

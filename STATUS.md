@@ -4,6 +4,52 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-13 · mentions on the Chart page (deployed, locked until a grant exists)
+
+A paid member's posts about the charted asset are marked on its price line, with a dropdown at the
+right of the chart's controls, in the empty space beside the interval strip
+(`apps/worker/src/app/mentions.ts`, `apps/worker/src/web/mentions.ts`). The timeline is the trading
+app's activity log (`product-app` mormv1 `AgentActivityLogTimeline`), its markup written out and its
+styles brought over in `MENTIONS_CSS` against the site's theme variables. Deployed as version
+`874bb708` from branch `codex/status-closeout-20261213` (code commits `300789c`, `92e8ae5`, `29397b3`);
+the version before it was `66559afe`.
+
+**Done:**
+
+1. `settled_insights.can_read_mentions(bytea)` applied to the membership database
+   (`profitlock_members`) as `profitlock_admin`, granted to `pl_members_insight_reader`. Verified:
+   the reader may execute it, the web role may not, an unknown pass answers false, and the reader
+   still cannot read `members.insight_grants` directly.
+2. `MENTIONS_CSV_URL` set as a Worker secret on `airates`.
+3. Live checks: `/v1/health` and `/insights` 200; `/data/mentions` 401 with no pass and 403 with a
+   well-formed pass nobody holds, which is the function answering, not failing; the public `/chart`
+   carries the button and no post, handler, link or marker.
+
+**Open — why it looks locked for everyone:** `members.insight_grants` holds **0 rows** (12 members,
+2 live passes). The same is true for `/insights`, which reads `read_private` over the same table, so
+this is data, not code. A member sees the panel the day a grant exists:
+
+```sql
+insert into members.insight_grants(member_id, source_ref, tier, starts_at, expires_at)
+values ('<member uuid>', 'manual-mentions-test-20261213', 'insights', now(), now() + interval '2 days');
+```
+
+**Not verified:** the 200 path with a real member pass and a grant (needs a signed-in member), and
+the panel's own load against the live Worker. Everything else was measured in a browser harness:
+markers drew (0 lavender pixels before a post was clicked, 8,756 after), the button sits flush at the
+chart's right edge, and the panel fits at 1225 and at 390 wide.
+
+
+**Known limits:** one on/off switch for all markers, not per ticker. No marker tooltip: this
+version of lightweight-charts offers no marker event. Tickers with no charted asset here (FED,
+OPENAI, KOSPI, SKHYNIX, BRENT) appear in no timeline. A post's time is read from its "(Posted …
+SGT)" note, else its row's clock time as Singapore time.
+
+**Later, not built:** a green/red bull-or-bear badge on each timeline entry, the way the activity
+log shows Open Long and Close Long (owner, 2026-12-13). First version's badge names the account
+that posted. The sheet has no sign column, so a rule comes first: a column set by hand, or the
+price move in the hour after the post. `plans/` is gitignored; the note there is local only.
+
 ## 2026-12-13 close-out
 
 All four release PRs merged and the deployables are live:

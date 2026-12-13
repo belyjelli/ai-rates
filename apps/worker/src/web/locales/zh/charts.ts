@@ -10,6 +10,28 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "提及",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "提及 {asset} 的帖子，标记在其图表上。付费会员专享。",
+  "Loading mentions…": "正在加载提及…",
+  "For members": "会员专享",
+  "Mentions are for signed-in members.": "提及功能面向已登录的会员。",
+  "Log in to your member account, then open mentions.": "请登录会员账户，然后打开提及。",
+  "Create a free account": "免费注册",
+  "Log in": "登录",
+  "Mentions need an active paid plan.": "提及功能需要有效的付费方案。",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "任何有效授权均可使用：Insights、API 或符合条件的资金档位。",
+  "Membership upgrades": "会员升级",
+  "Mentions are unavailable right now. Try again shortly.": "提及暂不可用，请稍后重试。",
+  "No mentions of this asset in the last {days} days.": "过去 {days} 天内没有提及该资产的帖子。",
+  "Show mentions on the chart": "在图表上显示提及",
+  "Mentions: {n}, newest first": "提及：{n}，最新在前",
+  "Mentions of {asset}": "提及 {asset} 的帖子",
+  "Show this mention on the chart": "在图表上显示这条提及",
+  "View post": "查看帖子",
   "Thai premium": "泰国市场溢价",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "溢价按 Bitkub 买卖中间价与 Coinbase USDT/USD 乘以银行间 USD/THB 汇率的结果比较计算，未计手续费。",

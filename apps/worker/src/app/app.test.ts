@@ -6222,6 +6222,16 @@ describe("cvd", () => {
     expect((await get("/data/fund-flow?asset=ETH&class=nope", data)).status).toBe(400);
   });
 
+  test("the mentions panel sits at the right of the chart's controls, and reads nothing itself", async () => {
+    const { data } = fakeData({ cvd: async () => flow() });
+    const html = await (await get("/chart", data)).text();
+    expect(html).toContain(
+      '<details class="cvd-mentions" data-mentions="/data/mentions?asset=BTC&amp;class=crypto">',
+    );
+    // The trading chart takes the marks (web/kchart.ts); the panel hands them over.
+    expect(html).toContain("host.kcMentions(host.kcMentionsWant)");
+  });
+
   test("the chart ships every slot's figures for the hover readout, with a cursor on both panels", async () => {
     const { data } = fakeData({ cvd: async () => flow() });
     const html = await (await get("/chart", data)).text();
