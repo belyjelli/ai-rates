@@ -43,7 +43,7 @@ export function mentionsPanel(asset: string, assetClass: AssetClass): string {
   const src = `${MENTIONS_PATH}?asset=${encodeURIComponent(asset)}&class=${assetClass}`;
   const members = `${MEMBER_URL}member`;
   return `<details class="cvd-mentions" data-mentions="${esc(src)}">
-<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset} and spot ETF flows. For signed-in members.", { asset }))}">${icon("bubble")}<b>${tr("Mentions")}</b>${icon("caret")}</summary>
+<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset} and spot ETF flows. For signed-in members.", { asset }))}">${icon("x")}<b>${tr("Mentions")}</b>${icon("caret")}</summary>
 <div class="cvd-mentions-panel" role="region" aria-label="${esc(tr("Mentions"))}">
 <p class="notes cvd-mentions-note" data-state="loading">${tr("Loading mentions…")}</p>
 <div class="member-lock" data-state="login" hidden>
