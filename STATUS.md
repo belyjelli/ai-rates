@@ -14,6 +14,8 @@ The source tree that produced the live cutover deploy is now committed and has a
   (`codex/member-release-20261213`)
 - Profitmining publisher: <https://github.com/airrates/profitmining/pull/1>
   (`codex/publisher-release-20261213`)
+- Collector walls/merge: <https://github.com/airrates/workerpro/pull/1>
+  (`codex/collector-walls-20261213`; `go test ./...` passes)
 
 The tracked Wrangler configs now carry the live split bindings:
 
@@ -59,7 +61,12 @@ silently revert the database split. Checkout and sweeps remain disabled (`CHECKO
 ## P1 open
 
 - Merge/deploy the three release PRs after review.
-- Publish a real settled-insights snapshot and repoint the publisher at the membership DB.
+- Publish a real settled-insights snapshot. The HKLab timer is active but defers every five minutes
+  because `SETTLED_MONITOR_DIR/load.json` is empty. The publisher PR now selects
+  `--traffic cloudflare` when `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN`
+  (Account Analytics Read) are set in `~/.config/profitmining/scheduler.env`; otherwise it falls back
+  to the file. Set the token on hklab, deploy the scheduler from the PR, and verify a published
+  snapshot before repointing the publisher.
 - Lab: E004 (Recoil), E005 (Ferrocene trend) and E006 (vol-trend) are still drafts; E001–E003 failed.
   Register them in the next open slot under `lab/LOOP.md`.
 - Carry engine W1/W2: `carrysafety.Gate()`/`Watch()` still have no callers; member fee settings and
