@@ -6095,7 +6095,11 @@ describe("cvd", () => {
     });
     // The note names what the total leaves out.
     expect(payload.words.etfCounted).toContain("BTCW");
-    expect(payload.words.etfPin).toContain("<svg");
+    expect(payload.words.etfIcon).toContain("<svg");
+    expect(payload.words.etfIcon).toContain("#3b82f6");
+    expect(payload.words.etfIcon).toContain("#fff");
+    expect(payload.words.mentionIcon).toContain("<svg");
+    expect(payload.words.mentionIcon).toContain("#3b82f6");
     expect(asked).toEqual(["BTC"]);
 
     // A stock's chart asks for none.

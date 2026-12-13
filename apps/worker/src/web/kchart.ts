@@ -205,7 +205,8 @@ export function kchartData(payload: KChartPayload): string {
     etfInSoFar: tr("Spot ETF net inflow so far"),
     etfOutSoFar: tr("Spot ETF net outflow so far"),
     etfReported: tr("{n} of {total} funds reported"),
-    etfPin: icon("pin"),
+    etfIcon: icon("etfFlow"),
+    mentionIcon: icon("bubbleSay"),
   };
   return `<script type="application/json" class="kc-data">${JSON.stringify({ ...payload, words }).replace(/</g, "\\u003c")}</script>`;
 }
@@ -307,13 +308,14 @@ export const KCHART_SCRIPT = `(() => {
     schedulePins(st);
   };
 
-  // The spot ETFs' daily flows (cvd.ts, collector etf_flows): a pin on the candle holding 4 pm New
-  // York of each trade date, when the funds strike the NAV their creations and redemptions are priced
-  // at. An inflow hangs under the candle's low pointing up at it, an outflow over its high pointing
-  // down; the size grows with the flow. Hover or tap one for the day's funds. Placed over the canvas
-  // from the library's own coordinates, and placed again whenever the view can have moved.
+  // The spot ETFs' daily flows (cvd.ts, collector etf_flows): one icon on the candle holding 4 pm
+  // New York of each trade date, when the funds strike the NAV their creations and redemptions are
+  // priced at. An inflow hangs under the candle, an outflow over it; every indication is the same
+  // size. Hover or tap one for the day's funds. Placed over the canvas from the library's own
+  // coordinates, and placed again whenever the view can have moved.
   const PIN_GAP = 3;
-  const pinSize = (usd) => (Math.abs(usd) >= 5e8 ? 22 : Math.abs(usd) >= 1e8 ? 18 : 14);
+  /** Both chart indications use the same icon size, so a flow and a mention read alike. */
+  const ICON_SIZE = 18;
   const barAt = (st, ms) => {
     const bars = st.bars, len = st.d.bar;
     let lo = 0, hi = bars.length - 1;
@@ -343,21 +345,20 @@ export const KCHART_SCRIPT = `(() => {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "kc-pin " + (total >= 0 ? "kc-pin-in" : "kc-pin-out") + (part ? " kc-pin-part" : "");
-      el.style.fontSize = pinSize(total) + "px";
       const when = dayName(date);
       const count = part ? w.etfReported.replace("{n}", () => String(funds.length)).replace("{total}", () => String(funds.length + pending.length)) : "";
       const head = part ? (total >= 0 ? w.etfInSoFar : w.etfOutSoFar) : total >= 0 ? w.etfIn : w.etfOut;
       const tone = part ? "kc-pin-sofar" : total >= 0 ? "kc-up" : "kc-down";
       const rows = funds.map(([f, v]) => '<tr><th>' + f + '</th><td class="' + (v >= 0 ? "kc-up" : "kc-down") + '">' + signed(v) + "</td></tr>").join("");
-      el.innerHTML = w.etfPin + '<span class="kc-pin-tip" role="tooltip"><b>' + head + ' <span class="' + tone + '">' + signed(total) + "</span></b><span class='kc-pin-when'>" + when + "</span>" + (part ? "<span class='kc-pin-when'>" + count + "</span>" : "") + "<table>" + rows + "</table>" + (part ? '<span class="kc-pin-note">' + w.etfPending.replace("{funds}", () => pending.join(", ")) + "</span>" : "") + '<span class="kc-pin-note">' + w.etfCounted + "</span></span>";
+      el.innerHTML = w.etfIcon + '<span class="kc-pin-tip" role="tooltip"><b>' + head + ' <span class="' + tone + '">' + signed(total) + "</span></b><span class='kc-pin-when'>" + when + "</span>" + (part ? "<span class='kc-pin-when'>" + count + "</span>" : "") + "<table>" + rows + "</table>" + (part ? '<span class="kc-pin-note">' + w.etfPending.replace("{funds}", () => pending.join(", ")) + "</span>" : "") + '<span class="kc-pin-note">' + w.etfCounted + "</span></span>";
       el.setAttribute("aria-label", head + " " + signed(total) + ", " + when + (part ? ", " + count : ""));
       el.hidden = true;
       st.pins.append(el);
-      return { el, at, total, size: pinSize(total) };
+      return { el, at, total, size: ICON_SIZE };
     });
     const key = document.createElement("span");
     key.className = "kc-etf-key";
-    key.innerHTML = w.etfPin + " " + w.etfKey;
+    key.innerHTML = w.etfIcon + " " + w.etfKey;
     st.note.before(key);
     const again = () => schedulePins(st);
     st.chart.timeScale().subscribeVisibleLogicalRangeChange(again);
@@ -389,6 +390,67 @@ export const KCHART_SCRIPT = `(() => {
       p.el.hidden = false;
       p.el.style.transform = "translate(" + Math.round(x - p.size / 2) + "px," + Math.round(y) + "px)";
       p.el.classList.toggle("kc-pin-right", x > width * 0.6);
+    }
+  };
+
+  // The mentions' own indication: the same fixed-size icon over each bar that holds a post, clear of
+  // an outflow pin on the same bar. Placed with the pins, from the library's coordinates.
+  const mentionsInit = (st) => {
+    st.marks = document.createElement("div");
+    st.marks.className = "kc-ments";
+    st.canvas.append(st.marks);
+    st.mentionList = [];
+    st.drawMentions = () => drawMentions(st);
+    st.host.kcMentions = (list) => { st.mentions = Array.isArray(list) ? list : []; st.drawMentions(); };
+    const again = () => scheduleMarks(st);
+    st.chart.timeScale().subscribeVisibleLogicalRangeChange(again);
+    st.chart.subscribeCrosshairMove(again);
+    if (window.ResizeObserver) new ResizeObserver(again).observe(st.canvas);
+    st.drawMentions();
+  };
+  const drawMentions = (st) => {
+    if (!st.marks) return;
+    st.marks.textContent = "";
+    st.mentionList = [];
+    const drawn = new Set();
+    for (const m of st.mentions) {
+      const i = barAt(st, m[0]);
+      // Several posts in one bar read as one icon there.
+      if (i < 0 || drawn.has(i)) continue;
+      drawn.add(i);
+      const el = document.createElement("span");
+      el.className = "kc-mention-ico";
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = st.d.words.mentionIcon;
+      el.hidden = true;
+      st.marks.append(el);
+      st.mentionList.push({ el, at: m[0] });
+    }
+    scheduleMarks(st);
+  };
+  const scheduleMarks = (st) => {
+    if (!st.marks || st.mentionFrame) return;
+    st.mentionFrame = requestAnimationFrame(() => { st.mentionFrame = 0; placeMarks(st); });
+  };
+  const placeMarks = (st) => {
+    const ts = st.chart.timeScale();
+    const pane = st.chart.panes()[0];
+    const height = pane ? pane.getHeight() : 0;
+    const width = ts.width();
+    for (const m of st.mentionList) {
+      const i = barAt(st, m.at);
+      const b = i < 0 ? null : st.bars[i];
+      const c = b ? b[4] : null;
+      const x = c === null ? null : ts.timeToCoordinate(st.times[i]);
+      if (x === null || x < 0 || x > width) { m.el.hidden = true; continue; }
+      const o = b[1] === null ? c : b[1];
+      const high = Math.max(b[2] === null ? c : b[2], o, c);
+      const yEdge = st.candles.priceToCoordinate(high);
+      if (yEdge === null) { m.el.hidden = true; continue; }
+      const y = yEdge - PIN_GAP - ICON_SIZE * 2 - 4;
+      if (y < 0 || y + ICON_SIZE > height) { m.el.hidden = true; continue; }
+      m.el.hidden = false;
+      m.el.style.transform = "translate(" + Math.round(x - ICON_SIZE / 2) + "px," + Math.round(y) + "px)";
     }
   };
 
@@ -555,24 +617,11 @@ export const KCHART_SCRIPT = `(() => {
       if (d.spot) st.spot = chart.addSeries(LC.LineSeries, { color: colors.em, lineWidth: 2, title: d.words.paneSpot, priceLineVisible: false, crosshairMarkerVisible: false, priceFormat: dollars }, 2);
       st.net = chart.addSeries(LC.HistogramSeries, { title: d.words.paneDelta, priceLineVisible: false, priceFormat: dollars }, d.spot ? 3 : 2);
     }
-    // A paid member's mentions (web/mentions.ts): one marker on each bar that holds a post about the
-    // asset, drawn by the library so it follows a drag or a zoom with no placing of our own. The
-    // panel hands the list over once it has loaded (kcMentions); a host that was handed one before
-    // the chart mounted keeps it.
-    const mentionMarks = LC.createSeriesMarkers(st.candles, []);
+    // A paid member's mentions (web/mentions.ts): one icon on each bar that holds a post about the
+    // asset. The panel hands the list over once it has loaded (kcMentions); a host that was handed
+    // one before the chart mounted keeps it. The icons are placed over the canvas with the ETF flows'
+    // own indications, so the two read alike and neither is left behind by a drag or a zoom.
     st.mentions = host.kcMentionsWant || [];
-    st.drawMentions = () => {
-      const drawn = new Set(), marks = [];
-      for (const m of st.mentions) {
-        const i = barAt(st, m[0]);
-        // Several posts in one bar read as one marker there.
-        if (i < 0 || drawn.has(i)) continue;
-        drawn.add(i);
-        marks.push({ time: st.times[i], position: "aboveBar", shape: "circle", color: st.colors.em, size: 1 });
-      }
-      mentionMarks.setMarkers(marks);
-    };
-    host.kcMentions = (list) => { st.mentions = Array.isArray(list) ? list : []; st.drawMentions(); };
     // A post's badge in the panel: its bar brought into view. A mention older than the pages the
     // chart has loaded yet is fetched back for first, a few pages at most; one beyond the retention
     // (taker_flow's 35 days) is left alone.
@@ -604,6 +653,7 @@ export const KCHART_SCRIPT = `(() => {
     st.tip.hidden = true;
     canvas.append(st.tip);
     pinsInit(st);
+    mentionsInit(st);
     // The pointer's place on the canvas, across every pane: the library's own point is per pane.
     canvas.addEventListener("pointermove", (e) => {
       const r = canvas.getBoundingClientRect();
