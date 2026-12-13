@@ -10,9 +10,9 @@ A paid member's posts about the charted asset are marked on its price line, with
 right of the chart's controls, in the empty space beside the interval strip
 (`apps/worker/src/app/mentions.ts`, `apps/worker/src/web/mentions.ts`). The timeline is the trading
 app's activity log (`product-app` mormv1 `AgentActivityLogTimeline`), its markup written out and its
-styles brought over in `MENTIONS_CSS` against the site's theme variables. Deployed as version
-`874bb708` from branch `codex/status-closeout-20261213` (code commits `300789c`, `92e8ae5`, `29397b3`);
-the version before it was `66559afe`.
+styles brought over in `MENTIONS_CSS` against the site's theme variables. Merged to `main` as PR #4
+(merge `155900b`), and `main`'s code is identical to the deployed commit. Deployed as version
+`874bb708`; the version before it was `66559afe`.
 
 **Done:**
 
