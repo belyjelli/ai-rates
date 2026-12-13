@@ -68,6 +68,17 @@ function splitNote(content: string): [post: string, note: string] {
   return at < 0 ? [content, ""] : [content.slice(0, at).trimEnd(), content.slice(at + 1)];
 }
 
+/** The most of a post the chart's hover box shows, so a long post cannot cover the candles. */
+const MENTION_PREVIEW_CHARS = 200;
+
+/** A post's text for the chart's hover box: the sheet's note left out, at most 200 characters. */
+export function mentionPreview(content: string): string {
+  const [post] = splitNote(content);
+  return post.length > MENTION_PREVIEW_CHARS
+    ? `${post.slice(0, MENTION_PREVIEW_CHARS - 1).trimEnd()}…`
+    : post;
+}
+
 function mentionEntry(event: MentionEvent, latest: boolean, last: boolean): string {
   const [post, note] = splitNote(event.content);
   const jump = tr("Show this mention on the chart");
@@ -144,7 +155,14 @@ export function mentionsFragment(
   tier: "paid" | "free",
 ): string {
   const mentions = entries.flatMap((entry) => (entry.kind === "mention" ? [entry.mention] : []));
-  const marks = mentions.map((event) => [event.at, event.id]);
+  // [time, id, account, text]: the chart draws one icon per bar and opens this on hover; a click
+  // brings the matching timeline entry into view.
+  const marks = mentions.map((event) => [
+    event.at,
+    event.id,
+    event.handler,
+    mentionPreview(event.content),
+  ]);
   const empty =
     entries.length === 0
       ? `<p class="notes cvd-mentions-note">${tr("No mentions of this asset in the last {days} days.", { days: MENTIONS_DAYS })}</p>`
@@ -267,7 +285,29 @@ export const MENTIONS_SCRIPT = `(() => {
     for (const li of jump.closest("ol").querySelectorAll(".on")) li.classList.remove("on");
     jump.closest("li").classList.add("on");
   });
+  // A mention icon on the chart opens the panel and brings its entry into view.
   document.addEventListener("click", (e) => {
+    const icon = e.target.closest && e.target.closest(".kc-mention-ico[data-mention-id]");
+    if (!icon) return;
+    const main = icon.closest("main");
+    const pick = main && main.querySelector(".cvd-mentions");
+    if (!pick) return;
+    pick.open = true;
+    const id = icon.dataset.mentionId;
+    let tries = 0;
+    const reveal = () => {
+      const entry = pick.querySelector('[data-mention="' + id + '"]');
+      // The panel loads when it opens; its entry appears a moment later.
+      if (!entry) { if (++tries < 50) setTimeout(reveal, 100); return; }
+      for (const on of pick.querySelectorAll(".on")) on.classList.remove("on");
+      entry.classList.add("on");
+      entry.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    reveal();
+  });
+  document.addEventListener("click", (e) => {
+    // The chart's mention icon opens the panel; it is not a click outside it.
+    if (e.target.closest && e.target.closest(".kc-mention-ico")) return;
     for (const pick of document.querySelectorAll(".cvd-mentions[open]")) if (!pick.contains(e.target)) pick.open = false;
   });
   document.addEventListener("keydown", (e) => {

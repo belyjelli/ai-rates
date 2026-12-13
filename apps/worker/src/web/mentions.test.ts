@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { EtfMentionEvent, MentionEvent, TimelineEntry } from "../app/mentions";
 import { MENTIONS_DAYS, MENTIONS_PATH } from "../app/params";
 import { withLocale } from "./i18n";
-import { MENTIONS_SCRIPT, mentionsFragment, mentionsPanel } from "./mentions";
+import { MENTIONS_SCRIPT, mentionPreview, mentionsFragment, mentionsPanel } from "./mentions";
 
 const AT = Date.parse("2026-12-11T09:30:00Z");
 const NOTE = "(Posted 2026-12-11 17:30 SGT; airrates key moment)";
@@ -127,9 +127,17 @@ describe("the mentions timeline", () => {
       html,
     )?.[1];
     expect(JSON.parse(data ?? "[]")).toEqual([
-      [AT + 60_000, "2"],
-      [AT, "1"],
+      [AT + 60_000, "2", "@WatcherGuru", "JUST IN"],
+      [AT, "1", "@WatcherGuru", "JUST IN"],
     ]);
+  });
+
+  test("keeps a chart hover box's post to 200 characters, without the sheet's note", () => {
+    const preview = mentionPreview(`x${"y".repeat(300)}\n\n${NOTE}`);
+    expect(preview).toHaveLength(200);
+    expect(preview.endsWith("…")).toBe(true);
+    expect(preview).not.toContain("Posted");
+    expect(mentionPreview(`short\n\n${NOTE}`)).toBe("short");
   });
 
   test("a free member sees the flows, the count and the way up, and no marker switch", () => {

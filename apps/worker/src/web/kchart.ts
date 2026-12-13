@@ -418,15 +418,31 @@ export const KCHART_SCRIPT = `(() => {
       // Several posts in one bar read as one icon there.
       if (i < 0 || drawn.has(i)) continue;
       drawn.add(i);
-      const el = document.createElement("span");
+      const el = document.createElement("button");
+      el.type = "button";
       el.className = "kc-mention-ico";
-      el.setAttribute("aria-hidden", "true");
+      el.dataset.mentionId = m[1];
       el.innerHTML = st.d.words.mentionIcon;
+      const tip = document.createElement("span");
+      tip.className = "kc-mention-tip";
+      tip.setAttribute("role", "tooltip");
+      const name = document.createElement("b");
+      name.className = "kc-mention-name";
+      name.textContent = m[2] || "";
+      const text = document.createElement("span");
+      text.className = "kc-mention-text";
+      text.textContent = m[3] || "";
+      tip.append(name, text);
+      el.append(tip);
+      el.setAttribute("aria-label", (m[2] || "") + ": " + (m[3] || ""));
       el.hidden = true;
       st.marks.append(el);
       st.mentionList.push({ el, at: m[0] });
     }
     scheduleMarks(st);
+    // Place at once as well: the chart's own coordinates are current after a draw, and a pending
+    // frame must not leave the icons hidden.
+    placeMarks(st);
   };
   const scheduleMarks = (st) => {
     if (!st.marks || st.mentionFrame) return;
@@ -451,6 +467,8 @@ export const KCHART_SCRIPT = `(() => {
       if (y < 0 || y + ICON_SIZE > height) { m.el.hidden = true; continue; }
       m.el.hidden = false;
       m.el.style.transform = "translate(" + Math.round(x - ICON_SIZE / 2) + "px," + Math.round(y) + "px)";
+      m.el.classList.toggle("kc-mention-right", x > width * 0.65);
+      m.el.classList.toggle("kc-mention-left", x < width * 0.35);
     }
   };
 
