@@ -7,8 +7,9 @@ collector and the member and strategy Workers share with other tenants.
 sessions cannot stack up, keep room for genuine external connections, and be ready for a large flow of
 visitors.
 
-**What has been applied so far (2026-12-13):** part of step B. The role `pl_members_market` exists and
-has passed its check, and nothing uses it yet. Steps A, C and D have not been applied.
+**What has been applied (2026-12-13):** step B. The role `pl_members_market` exists, and the member
+and strategy Workers' market binding has used it since 07:59:11 UTC. Steps A, C and D have not been
+applied. The measurements in §1 and §2 were taken before the switch and show the state it changed.
 
 Every number below was measured on 2026-12-13 as the database
 superuser (`psql -U root`); a non-superuser session blanks out other sessions' addresses and states,
@@ -122,8 +123,8 @@ that reconnects per request makes this setting chatty. Undo with
 
 ### Step B — give the member and strategy market binding its own role (no restart)
 
-**Status, 2026-12-13: the role exists and has passed its check. The Hyperdrive configuration has not
-been repointed to it, so the two Workers still log in as `mmdata`.** The repoint waits for approval.
+**Status, 2026-12-13: complete.** The Hyperdrive configuration was repointed at 07:59:11 UTC and the
+two Workers ran on the new login without an error. Step B5 below records what was verified.
 
 This is where a timeout belongs. The binding serves `memberApi`, `livePassApi` and the every-minute
 cascade watch in `profitlock-member/src/index.ts`, and `runStrategies` in `src/strategy-worker.ts`.
@@ -149,8 +150,11 @@ that table. A purely read-only role would have refused the pass, and the Worker 
    Unlike the public site's role, this one has no read-only default, because
    `default_transaction_read_only` would refuse the live pass. The grants are the boundary: the role
    can write to `live_watch` and to nothing else.
-4. **Repoint the Hyperdrive configuration (not done).** Its id does not change, so neither Worker is
-   redeployed:
+4. **Repoint the Hyperdrive configuration. Done at 07:59:11 UTC.** Its id did not change, so neither
+   Worker was redeployed; host, port, database, the pool of 20, caching and TLS verification were the
+   same before and after. Before the change the role's login was tested through the configuration's
+   own address, `hub.msbit.cn:29092`, from a computer outside the host: it succeeded, the server named
+   itself as the market database's container, and a forbidden read was refused.
 
    ```sh
    bun x --bun wrangler hyperdrive update 1daa762ccb5744ed975b006ee1f622a4 \
@@ -158,12 +162,19 @@ that table. A purely read-only role would have refused the pass, and the Worker 
      --origin-password "$(security find-generic-password -s profitlock/member/market-role -a hesdx -w)"
    ```
 
-   The password comes from the Keychain by command substitution, so it is never typed and does not
-   enter a shell history. It is visible in that process's arguments for the few seconds the command
-   runs, on this machine only.
-5. **Verify after the repoint:** one strategy cron run completes, the cascade watch runs for ten
-   minutes without an error in its log, a live-pass request succeeds, and `pg_stat_activity` shows the
-   member and strategy pool under `pl_members_market` and none under `mmdata`.
+   The password came from the Keychain by command substitution, so it was never typed and did not
+   enter a shell history. It was in that process's arguments for the few seconds the command ran.
+5. **Verified after the repoint:**
+   - The strategy service's run at 08:02:49 UTC finished with outcome `ok` and no exception, and
+     `members.paper_state` shows both strategies' forward books run at that time with no error.
+   - The cascade watch ran six times (08:00 to 08:05 UTC), each with outcome `ok`. It logs only on
+     failure and logged nothing.
+   - The database opened connections under `pl_members_market` eight seconds after the change. Six
+     minutes later it held six, and no `postgres.js` session was left under `mmdata`: the pool had
+     moved over and the old connections were gone.
+   - The database log has no refused statement and no failed login for the role.
+   - Not exercised: the members' signals pages and a live pass, which need a signed-in member. Their
+     statements were run as the role by the check in step B3.
 
 Rollback: repoint the configuration to `mmdata` with the collector's password.
 
@@ -290,8 +301,8 @@ It was 10.9 GB with about 62 connections on 2026-12-13.
 1. ~~Step C's ceiling.~~ **Decided 2026-12-13: 200.**
 2. ~~Caps on the three other applications' roles.~~ **Decided 2026-12-13: none.** They are not used
    often, so their roles stay unlimited and untimed.
-3. **Repoint the member and strategy market binding to `pl_members_market` (step B4).** The role is
-   ready and checked; this is the change that moves the two Workers onto it.
+3. ~~Repoint the member and strategy market binding to `pl_members_market` (step B4).~~ **Done
+   2026-12-13, 07:59:11 UTC.**
 4. **Which roles may use the reserved slots (C3).** The proposed list is the publisher, analysis, the
    payment monitor and Grafana. Add a backup login when one exists.
 5. **Who runs the window.** Step C restarts the market database for a few seconds.
