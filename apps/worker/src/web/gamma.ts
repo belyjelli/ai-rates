@@ -101,10 +101,21 @@ interface Publisher {
   name: string;
   region: Region;
   cadence: Cadence;
+  /**
+   * How a footnote credits it, where that differs from the name a chart or the picker shows: the US
+   * chains come from an unnamed partner, so the page credits the relationship, not the venue
+   * (owner, 2026-12-13).
+   */
+  credit?: string;
 }
 const PUBLISHERS: Readonly<Record<string, Publisher>> = {
   deribit: { name: "Deribit", region: "crypto", cadence: "live" },
-  cboe: { name: "Cboe", region: "us", cadence: "session" },
+  cboe: {
+    name: "Institutional Partner",
+    region: "us",
+    cadence: "session",
+    credit: msg("a credited institutional partner"),
+  },
   hkex: { name: "HKEX", region: "asia", cadence: "daily" },
   cffex: { name: "CFFEX", region: "asia", cadence: "daily" },
   taifex: { name: "TAIFEX", region: "asia", cadence: "daily" },
@@ -116,6 +127,15 @@ const PUBLISHERS: Readonly<Record<string, Publisher>> = {
 };
 export const publisher = (source: string): Publisher =>
   PUBLISHERS[source] ?? { name: source.toUpperCase(), region: "other", cadence: "daily" };
+
+/**
+ * How a footnote credits a publisher, in the reader's language: its credit line where it has one, else
+ * the venue's own name. The line is translated because it is a description, not a name.
+ */
+export const creditOf = (source: string): string => {
+  const pub = publisher(source);
+  return trMsg(pub.credit ?? pub.name);
+};
 
 const REGIONS: readonly [Region, string][] = [
   ["crypto", msg("Crypto")],
@@ -334,6 +354,44 @@ export function asOfText(source: string, at: Date, now: number): string {
   const cadence = publisher(source).cadence;
   if (cadence === "daily") return tr("close {date}", { date: dayLabel(at) });
   return agoText(at, now);
+}
+
+/**
+ * Why a book shows none: too old to read as today's positioning. A credited publisher is not named,
+ * since the page credits the partner in the footnote and nowhere else (owner, 2026-12-13).
+ */
+export function deadNote(source: string, currency: string, at: Date, now: number): string {
+  const pub = publisher(source);
+  const ago = agoText(at, now);
+  return pub.credit === undefined
+    ? tr(
+        "{source}'s {currency} options were last read {ago}, too long ago to show as current positioning.",
+        {
+          source: esc(pub.name),
+          currency: esc(currency),
+          ago,
+        },
+      )
+    : tr("{currency} options were last read {ago}, too long ago to show as current positioning.", {
+        currency: esc(currency),
+        ago,
+      });
+}
+
+/**
+ * The "not updated" note above a book that is late: a named venue in the sentence, or, for a credited
+ * publisher, just how late the read is.
+ */
+export function staleNote(source: string, at: Date, now: number): string {
+  const pub = publisher(source);
+  const ago = agoText(at, now);
+  if (pub.credit !== undefined)
+    return pub.cadence === "live"
+      ? `<p class="notes gx-stale">${tr("Not updated since {ago}: the latest read failed, so these figures are that old.", { ago })}</p>`
+      : `<p class="notes gx-stale">${tr("Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.", { ago })}</p>`;
+  return pub.cadence === "live"
+    ? `<p class="notes gx-stale">${tr("Not updated since {ago}: the latest read of {source} failed, so these figures are that old.", { ago, source: esc(pub.name) })}</p>`
+    : `<p class="notes gx-stale">${tr("Not updated since {ago}: nothing newer has been read from {source}, a holiday or a failed read, so these figures are that old.", { ago, source: esc(pub.name) })}</p>`;
 }
 
 /** A modeled price, to the precision it means: whole dollars from $1,000 up, four figures below. */
@@ -1297,15 +1355,15 @@ ${helpPanel(
   )}</p><p>${tr(
     "Crypto: Deribit's BTC and ETH books, which hold most listed crypto options; Bybit, OKX and Binance list far fewer and are not included. Open interest, mark volatility and each expiry's forward are Deribit's own; gamma is computed from them with Black-76, which reproduces Deribit's own delta and vega. Read every five minutes.",
   )}</p><p>${tr(
-    "United States: Cboe's 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with Cboe's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.",
+    "United States: 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with the partner's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.",
   )}</p><p>${tr(
-    "Chips and memory: the same Cboe chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.",
+    "Chips and memory: the same chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.",
   )}</p><p>${tr(
-    "Biotech and health, and Metals and mining: the same Cboe chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.",
+    "Biotech and health, and Metals and mining: the same chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.",
   )}</p><p>${tr(
     "Asia-Pacific and Europe: each exchange's end-of-day file, read once after it is published -- HKEX (Hang Seng indexes), CFFEX (CSI 300, SSE 50, CSI 1000), TAIFEX (TAIEX), JPX (Nikkei 225, its three nearest months), ASX (S&amp;P/ASX 200), NSE and BSE (Nifty, Sensex) and Eurex (Euro Stoxx 50, DAX, SMI). They publish settlement prices and open interest but no volatility, so each strike's is backed out of its out-of-the-money settlement (for ASX, its closing theoretical price) with Black-76, against the forward that put-call parity or the exchange's own future gives. Their figures are in the currency the contract pays, and as of that day's close.",
   )}</p><p>${tr(
-    "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is Cboe's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.",
+    "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is the partner's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.",
   )}</p>`,
 )}`;
 
@@ -1326,22 +1384,10 @@ ${helpPanel(
   const pub = publisher(exposure.source);
   const fresh = freshness(exposure.source, exposure.computed_at, now);
   if (fresh === "dead") {
-    return `${controls}<p class="empty">${tr(
-      "{source}'s {currency} options were last read {ago}, too long ago to show as current positioning.",
-      {
-        source: esc(pub.name),
-        currency: esc(data.currency),
-        ago: agoText(exposure.computed_at, now),
-      },
-    )}</p>`;
+    return `${controls}<p class="empty">${deadNote(exposure.source, data.currency, exposure.computed_at, now)}</p>`;
   }
   const scopeName = scopeLabel(params.scope, exposure.next_expiry);
-  const stale =
-    fresh !== "late"
-      ? ""
-      : pub.cadence === "live"
-        ? `<p class="notes gx-stale">${tr("Not updated since {ago}: the latest read of {source} failed, so these figures are that old.", { ago: agoText(exposure.computed_at, now), source: esc(pub.name) })}</p>`
-        : `<p class="notes gx-stale">${tr("Not updated since {ago}: nothing newer has been read from {source}, a holiday or a failed read, so these figures are that old.", { ago: agoText(exposure.computed_at, now), source: esc(pub.name) })}</p>`;
+  const stale = fresh === "late" ? staleNote(exposure.source, exposure.computed_at, now) : "";
   const today = bookLevels(data, now);
   const strip = reactionStrip({
     l: today,
@@ -1381,7 +1427,7 @@ ${helpPanel(
 ${stale}${tiles(exposure)}
 ${strip}
 ${chart}
-<p class="notes">${tr("Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. {source} options, {asof}.", { source: esc(pub.name), asof: `<span data-live="gamma-asof">${asOf}</span>` })}</p>
+<p class="notes">${tr("Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. Options via {source}, {asof}.", { source: esc(creditOf(exposure.source)), asof: `<span data-live="gamma-asof">${asOf}</span>` })}</p>
 ${expectedMoveMap({ currency: data.currency, exposure, moves })}
 ${expiryTable({ currency: data.currency, exposure, expiries: data.expiries, scope: params.scope, now })}`;
 }

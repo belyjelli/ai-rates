@@ -85,16 +85,16 @@ export const gamma: Catalog = {
     "净敞口为正时，做市商在上涨时卖出、下跌时买入，往往会抑制波动；为负时，他们追随价格，往往会放大波动。翻转点是现货价移至该处时净敞口变号的位置，曲线显示每个这样的价格下的净敞口。看涨墙和看跌墙是看涨与看跌 Gamma 最集中的行权价。",
   "Crypto: Deribit's BTC and ETH books, which hold most listed crypto options; Bybit, OKX and Binance list far fewer and are not included. Open interest, mark volatility and each expiry's forward are Deribit's own; gamma is computed from them with Black-76, which reproduces Deribit's own delta and vega. Read every five minutes.":
     "加密货币：Deribit 的 BTC 和 ETH 期权簿，它们占上市加密期权的大部分；Bybit、OKX 和 Binance 的期权少得多，未计入。持仓量、标记波动率和各到期日的远期价格均为 Deribit 自己的数据；Gamma 由此按 Black-76 计算，可复现 Deribit 自己的 Delta 和 Vega。每五分钟读取一次。",
-  "United States: Cboe's 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with Cboe's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
-    "美国：Cboe 延迟 15 分钟的期权链，涵盖标普 500、纳斯达克 100 和罗素 2000 指数以及交易最活跃的 ETF 和个股，波动率和持仓量为 Cboe 自己的数据，以现货价作为远期价格。美股交易时段内每 15 分钟读取一次；时段外显示上一交易时段的数字。",
-  "Chips and memory: the same Cboe chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
-    "芯片与存储：同样是 Cboe 的期权链，覆盖永续合约交易最多的芯片、存储和硬件股票及 ETF。SK 海力士取其纳斯达克 ADR（SKHY），即 SKHY 永续合约跟踪的价格；SKHYNIX 永续合约报价的则是一股首尔上市股票。三星的期权只在韩国交易所交易，暂未读取；Deribit 和 Binance 都没有上线股票期权。",
-  "Biotech and health, and Metals and mining: the same Cboe chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
-    "生物科技与医疗、金属与矿业：同样是 Cboe 的期权链，覆盖制药公司、医疗保健和生物科技基金，以及金、银、铜矿企及其基金、黄金和白银本身（GLD、SLV），还有电池所需的锂、镍和稀土生产商。永续合约交易其中的少数；持仓量约 5 亿美元及以上的期权簿才会收录，因此小型锂矿股未计入。",
+  "United States: 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with the partner's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
+    "美国：延迟 15 分钟的期权链，涵盖标普 500、纳斯达克 100 和罗素 2000 指数以及交易最活跃的 ETF 和个股，波动率和持仓量为合作伙伴自己的数据，以现货价作为远期价格。美股交易时段内每 15 分钟读取一次；时段外显示上一交易时段的数字。",
+  "Chips and memory: the same chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
+    "芯片与存储：同样是期权链，覆盖永续合约交易最多的芯片、存储和硬件股票及 ETF。SK 海力士取其纳斯达克 ADR（SKHY），即 SKHY 永续合约跟踪的价格；SKHYNIX 永续合约报价的则是一股首尔上市股票。三星的期权只在韩国交易所交易，暂未读取；Deribit 和 Binance 都没有上线股票期权。",
+  "Biotech and health, and Metals and mining: the same chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
+    "生物科技与医疗、金属与矿业：同样是期权链，覆盖制药公司、医疗保健和生物科技基金，以及金、银、铜矿企及其基金、黄金和白银本身（GLD、SLV），还有电池所需的锂、镍和稀土生产商。永续合约交易其中的少数；持仓量约 5 亿美元及以上的期权簿才会收录，因此小型锂矿股未计入。",
   "Asia-Pacific and Europe: each exchange's end-of-day file, read once after it is published -- HKEX (Hang Seng indexes), CFFEX (CSI 300, SSE 50, CSI 1000), TAIFEX (TAIEX), JPX (Nikkei 225, its three nearest months), ASX (S&amp;P/ASX 200), NSE and BSE (Nifty, Sensex) and Eurex (Euro Stoxx 50, DAX, SMI). They publish settlement prices and open interest but no volatility, so each strike's is backed out of its out-of-the-money settlement (for ASX, its closing theoretical price) with Black-76, against the forward that put-call parity or the exchange's own future gives. Their figures are in the currency the contract pays, and as of that day's close.":
     "亚太和欧洲：各交易所的日终文件，发布后读取一次 —— 港交所（恒生系列指数）、中金所（沪深 300、上证 50、中证 1000）、台湾期交所（台湾加权指数）、日本交易所 JPX（日经 225，最近三个合约月）、澳交所 ASX（S&amp;P/ASX 200）、NSE 和 BSE（Nifty、Sensex）以及 Eurex（欧洲斯托克 50、DAX、SMI）。它们公布结算价和持仓量，但不公布波动率，因此各行权价的波动率由其价外结算价（ASX 为收盘理论价）按 Black-76 反推，远期价格取自看涨看跌平价或交易所自己的期货。这些数字以合约结算货币计，截至当日收盘。",
-  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is Cboe's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
-    "印度尼西亚：印尼证券交易所（IDX）没有雅加达综合指数的期权，也没有交易所上线该指数的永续合约，因此印尼的期权簿取 Cboe 上 iShares MSCI 印尼 ETF（EIDO）的期权链，以美元计，列在亚太之下。它跟踪的是 MSCI 印尼指数，而非雅加达综合指数，而且很薄：四个到期日合计约一万一千张未平仓合约。",
+  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is the partner's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
+    "印度尼西亚：印尼证券交易所（IDX）没有雅加达综合指数的期权，也没有交易所上线该指数的永续合约，因此印尼的期权簿取 iShares MSCI 印尼 ETF（EIDO）的期权链，以美元计，列在亚太之下。它跟踪的是 MSCI 印尼指数，而非雅加达综合指数，而且很薄：四个到期日合计约一万一千张未平仓合约。",
   "The options data could not be read right now.": "暂时无法读取期权数据。",
   "No gamma exposure has been computed for {currency} yet.": "{currency} 尚未计算 Gamma 敞口。",
   "{source}'s {currency} options were last read {ago}, too long ago to show as current positioning.":
@@ -107,8 +107,8 @@ export const gamma: Catalog = {
   "No {currency} option expires in this range; the nearest expires {date}.":
     "此范围内没有 {currency} 期权到期；最近的到期日为 {date}。",
   "No strike has open interest in this range.": "此范围内没有行权价有持仓量。",
-  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. {source} options, {asof}.":
-    "看涨为正，看跌为负：假设做市商持有看涨、卖出看跌，因为没有交易所公布哪一方持有哪一边。{source} 期权，{asof}。",
+  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. Options via {source}, {asof}.":
+    "看涨为正，看跌为负：假设做市商持有看涨、卖出看跌，因为没有交易所公布哪一方持有哪一边。期权经由 {source}，{asof}。",
   "read {ago}": "读取于{ago}",
   "15-minute delayed, read {ago}": "延迟 15 分钟，读取于{ago}",
   "from the end-of-day file for {date}": "取自 {date} 的日终文件",
@@ -286,8 +286,8 @@ export const gamma: Catalog = {
   "inside all day so far": "今天至今一直在区间内",
   "No history is kept for this book's walls yet, so its 90% wall is the normal distribution's 1.645 standard deviations of the options' own IV, not a measured one. Its record starts with its first day below.":
     "这个期权簿的墙还没有历史记录，所以它的 90% 墙用的是正态分布的 1.645 个标准差（基于期权自身的 IV），并非实测。它的记录从下方第一天开始。",
-  "Measured on {days} sessions since {since} {year}, against Cboe's 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. Cboe's free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
-    "基于 {since} {year} 以来的 {days} 个交易时段，对照 Cboe 的 1 日 VIX 测得：标普 500 有 {inside1} 收于一个标准差之内，90% 收于 {k90} 个标准差之内，90% 墙就设在那里。Cboe 的免费历史只有指数收盘价，所以这里不计日内触墙；下方这个期权簿自己的记录会计入。",
+  "Measured on {days} sessions since {since} {year}, against the 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. The free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
+    "基于 {since} {year} 以来的 {days} 个交易时段，对照 1 日 VIX 测得：标普 500 有 {inside1} 收于一个标准差之内，90% 收于 {k90} 个标准差之内，90% 墙就设在那里。免费历史只有指数收盘价，所以这里不计日内触墙；下方这个期权簿自己的记录会计入。",
   "Measured on {days} Deribit days since {since} {year}, against the 30-day volatility index (DVOL) as each day began: the whole day stayed within {k90} standard deviations on 90% of days, so that is where the 90% wall sits. Within one, the whole day stayed on {inside1} and the close on {close1}. A touch of the 1σ wall closed back inside {rev1} of {touch1} times; a touch of the 90% wall, {rev90} of {touch90} times.":
     "基于 {since} {year} 以来的 {days} 个 Deribit 交易日，对照每天开始时的 30 天波动率指数（DVOL）测得：90% 的日子里全天都在 {k90} 个标准差之内，90% 墙就设在那里。一个标准差之内：全天 {inside1}，收盘 {close1}。触及 1σ 墙后收回区间内 {rev1}（共 {touch1} 次）；触及 90% 墙后 {rev90}（共 {touch90} 次）。",
   "not reached": "未触及",
@@ -297,8 +297,8 @@ export const gamma: Catalog = {
   "below: {what}": "下方：{what}",
   "The IV wall is the move the options price for the day: the reference close plus and minus one standard deviation, the close times the options' implied volatility a day ahead times the square root of 1/365. The levels are fixed when the day begins (Deribit's day at 08:00 UTC, a US session at its first read) so they do not drift through the day.":
     "IV 墙是期权为当天定价的波动：参考收盘价上下各一个标准差，即收盘价乘以未来一天的期权隐含波动率，再乘以 1/365 的平方根。这些水平在一天开始时固定（Deribit 的一天始于 08:00 UTC，美股交易时段以首次读取为准），不会随当天的变化漂移。",
-  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against Cboe's 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
-    "90% 墙是历史上价格停留的范围：过去 90% 的日子里不被突破的日标准差倍数。BTC 和 ETH 用 2021 年以来每个 Deribit 交易日对照 DVOL 测得，按全天波幅；标普 500 用 2022 年以来每个交易时段对照 Cboe 的 1 日 VIX 测得，只看收盘。没有历史的期权簿用正态分布的 1.645。",
+  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against the 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
+    "90% 墙是历史上价格停留的范围：过去 90% 的日子里不被突破的日标准差倍数。BTC 和 ETH 用 2021 年以来每个 Deribit 交易日对照 DVOL 测得，按全天波幅；标普 500 用 2022 年以来每个交易时段对照 1 日 VIX 测得，只看收盘。没有历史的期权簿用正态分布的 1.645。",
   "A wall is a probability, not a promise: a touch of the IV wall has closed back inside a little over half the time, not nine times in ten. The record under the ladder shows each day's outcome for this book.":
     "墙是概率，不是承诺：触及 IV 墙后收回区间内的比例略高于一半，而不是十次中九次。梯形图下方的记录列出这个期权簿每天的结果。",
   "{currency}'s options carry no implied volatility to draw walls from yet.":
@@ -462,14 +462,14 @@ export const gamma: Catalog = {
     "Theta 是价格和隐含波动率不变时期权价值一天内的下降：平值和到期前最后几天最大。乘以持仓量，就是未平仓期权一天损失的价值，按行权价加总。",
   "Buyers pay it and writers collect it: the total is roughly what option writers earn in a quiet day, the carry they are paid for taking on gamma. The decay rate divides it by what the options in range are worth.":
     "买方支付、卖方收取：合计大致就是期权卖方在平静的一天里赚到的钱，即他们承担 Gamma 所得到的报酬。衰减率是它除以所选范围内期权的价值。",
-  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, Cboe's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
-    "与 Gamma 敞口相同的期权簿和读取：Deribit 的 BTC 和 ETH 每五分钟一次，Cboe 的美国期权链在交易时段内每 15 分钟一次，亚太和欧洲则是各交易所的日终文件。每个期权的希腊值按 Black-76（零利率）由其自身的持仓量、隐含波动率和远期价格计算，以合约结算货币计；可在 0.03% 以内复现 Deribit 自己的数值。",
-  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "按期权买方持有计的 Delta：看涨为正，看跌为负；卖方持有相反的一面。{source} 期权，{asof}。",
-  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "按期权买方持有计的 Vega，以每个隐含波动率点计；卖方持有相反的一面。{source} 期权，{asof}。",
-  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. {source} options, {asof}.":
-    "按期权买方持有计的 Theta，以每天计；由卖方收取。{source} 期权，{asof}。",
+  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, the partner's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
+    "与 Gamma 敞口相同的期权簿和读取：Deribit 的 BTC 和 ETH 每五分钟一次，美国期权链在交易时段内每 15 分钟一次，亚太和欧洲则是各交易所的日终文件。每个期权的希腊值按 Black-76（零利率）由其自身的持仓量、隐含波动率和远期价格计算，以合约结算货币计；可在 0.03% 以内复现 Deribit 自己的数值。",
+  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "按期权买方持有计的 Delta：看涨为正，看跌为负；卖方持有相反的一面。期权经由 {source}，{asof}。",
+  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "按期权买方持有计的 Vega，以每个隐含波动率点计；卖方持有相反的一面。期权经由 {source}，{asof}。",
+  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. Options via {source}, {asof}.":
+    "按期权买方持有计的 Theta，以每天计；由卖方收取。期权经由 {source}，{asof}。",
   "Delta, vega and theta have not been computed for {currency} yet; they arrive with its next read.":
     "{currency} 的 Delta、Vega 和 Theta 尚未计算；将随下一次读取出现。",
   // The Gamma Exposure tab's By expiry chart (web/gamma.ts) and its readout (web/slot-chart.ts).
@@ -561,4 +561,11 @@ export const gamma: Catalog = {
     "{days} 个已结束交易日中反应区被触及并守住；仅 IV 墙：{wallHeld} / {wallReached}",
   "zones reached and held over {days} finished weeks; the IV walls alone: {wallHeld} / {wallReached}":
     "{days} 个已结束的周中反应区被触及并守住；仅 IV 墙：{wallHeld} / {wallReached}",
+  "a credited institutional partner": "注明来源的机构合作伙伴",
+  "{currency} options were last read {ago}, too long ago to show as current positioning.":
+    "{currency} 期权最近一次读取于{ago}，时间过久，不能作为当前持仓显示。",
+  "Not updated since {ago}: the latest read failed, so these figures are that old.":
+    "自{ago}起未更新：最近一次读取失败，以下数字停留在那时。",
+  "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
+    "自{ago}起未更新：未读到更新的数据（休市或读取失败），以下数字停留在那时。",
 };

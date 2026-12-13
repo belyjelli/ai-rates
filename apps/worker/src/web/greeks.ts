@@ -22,7 +22,9 @@ import {
   bandStrikes,
   bookPicker,
   choiceHref,
+  creditOf,
   dayLabel,
+  deadNote,
   type ExpiryMeasure,
   expiryChart,
   freshness,
@@ -33,6 +35,7 @@ import {
   scopeLabel,
   signedPct,
   signedUsd,
+  staleNote,
   tone,
   unitSymbol,
 } from "./gamma";
@@ -475,23 +478,23 @@ function help(greek: Greek): string {
             "Buyers pay it and writers collect it: the total is roughly what option writers earn in a quiet day, the carry they are paid for taking on gamma. The decay rate divides it by what the options in range are worth.",
           )}</p>`;
   return `${what}<p>${tr(
-    "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, Cboe's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.",
+    "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, the partner's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.",
   )}</p>`;
 }
 
 function notes(greek: Greek, words: { source: string; asof: string }): string {
   if (greek === "delta")
     return tr(
-      "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. {source} options, {asof}.",
+      "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. Options via {source}, {asof}.",
       words,
     );
   if (greek === "vega")
     return tr(
-      "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. {source} options, {asof}.",
+      "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. Options via {source}, {asof}.",
       words,
     );
   return tr(
-    "Theta as the options' buyers hold it, per day; whoever wrote them collects it. {source} options, {asof}.",
+    "Theta as the options' buyers hold it, per day; whoever wrote them collects it. Options via {source}, {asof}.",
     words,
   );
 }
@@ -536,14 +539,7 @@ ${helpPanel(`rates-${greek}`, help(greek))}`;
   const pub = publisher(exposure.source);
   const fresh = freshness(exposure.source, exposure.computed_at, now);
   if (fresh === "dead") {
-    return `${controls}<p class="empty">${tr(
-      "{source}'s {currency} options were last read {ago}, too long ago to show as current positioning.",
-      {
-        source: esc(pub.name),
-        currency: esc(data.currency),
-        ago: agoText(exposure.computed_at, now),
-      },
-    )}</p>`;
+    return `${controls}<p class="empty">${deadNote(exposure.source, data.currency, exposure.computed_at, now)}</p>`;
   }
   // A book last read before the collector kept the other Greeks (migration 047) has none yet.
   if (exposure[FIELDS[greek][0]] === null) {
@@ -553,12 +549,7 @@ ${helpPanel(`rates-${greek}`, help(greek))}`;
     )}</p>`;
   }
   const scopeName = scopeLabel(params.scope, exposure.next_expiry);
-  const stale =
-    fresh !== "late"
-      ? ""
-      : pub.cadence === "live"
-        ? `<p class="notes gx-stale">${tr("Not updated since {ago}: the latest read of {source} failed, so these figures are that old.", { ago: agoText(exposure.computed_at, now), source: esc(pub.name) })}</p>`
-        : `<p class="notes gx-stale">${tr("Not updated since {ago}: nothing newer has been read from {source}, a holiday or a failed read, so these figures are that old.", { ago: agoText(exposure.computed_at, now), source: esc(pub.name) })}</p>`;
+  const stale = fresh === "late" ? staleNote(exposure.source, exposure.computed_at, now) : "";
   // The day's reaction zones, as on the Gamma Exposure tab: the same levels whichever Greek is shown.
   const today = bookLevels(data, now);
   const strip = reactionStrip({
@@ -590,7 +581,7 @@ ${helpPanel(`rates-${greek}`, help(greek))}`;
 ${stale}${tiles(greek, { currency: data.currency, exposure, expiries: data.expiries, now })}
 ${strip}
 ${chart}
-<p class="notes">${notes(greek, { source: esc(pub.name), asof: `<span data-live="greek-asof">${asOf}</span>` })}</p>
+<p class="notes">${notes(greek, { source: esc(creditOf(exposure.source)), asof: `<span data-live="greek-asof">${asOf}</span>` })}</p>
 ${expiryTable(greek, { currency: data.currency, exposure, expiries: data.expiries, now })}`;
 }
 

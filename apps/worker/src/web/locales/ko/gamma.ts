@@ -89,16 +89,16 @@ export const gamma: Catalog = {
     "순 익스포저가 양수이면 딜러는 상승 시 팔고 하락 시 사므로 변동이 완화되는 경향이 있습니다. 음수이면 딜러가 가격을 따라가므로 변동이 커지는 경향이 있습니다. 플립은 현물가가 그곳으로 움직일 경우 순액의 부호가 바뀌는 지점이며, 선은 각 가격에서의 순액을 보여 줍니다. 콜 월과 풋 월은 콜·풋 감마가 가장 많이 몰린 행사가입니다.",
   "Crypto: Deribit's BTC and ETH books, which hold most listed crypto options; Bybit, OKX and Binance list far fewer and are not included. Open interest, mark volatility and each expiry's forward are Deribit's own; gamma is computed from them with Black-76, which reproduces Deribit's own delta and vega. Read every five minutes.":
     "암호화폐: 상장된 암호화폐 옵션의 대부분을 차지하는 Deribit의 BTC·ETH 옵션 북입니다. Bybit, OKX, Binance는 상장 옵션이 훨씬 적어 포함하지 않습니다. 미결제약정, 마크 변동성, 각 만기의 선도가격은 Deribit 자체 데이터이며, 감마는 이를 바탕으로 Black-76으로 계산해 Deribit 자체의 델타와 베가를 재현합니다. 5분마다 읽습니다.",
-  "United States: Cboe's 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with Cboe's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
-    "미국: S&amp;P 500, 나스닥 100, 러셀 2000 지수와 거래가 가장 많은 ETF·주식에 대한 Cboe의 15분 지연 옵션 체인입니다. 변동성과 미결제약정은 Cboe 자체 데이터이며, 현물가를 선도가격으로 씁니다. 미국 정규장 동안 15분마다 읽으며, 장외 시간에는 직전 세션의 수치입니다.",
-  "Chips and memory: the same Cboe chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
-    "반도체·메모리: 같은 Cboe 옵션 체인으로, 무기한 선물 거래가 가장 많은 반도체·메모리·하드웨어 주식과 ETF입니다. SK하이닉스는 나스닥 ADR(SKHY)로, SKHY 무기한 선물이 따르는 가격입니다. SKHYNIX 무기한 선물은 서울 상장 주식 1주 가격으로 호가됩니다. 삼성전자 옵션은 한국거래소에서만 거래되어 아직 읽지 않으며, Deribit과 Binance는 주식 옵션을 상장하지 않습니다.",
-  "Biotech and health, and Metals and mining: the same Cboe chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
-    "바이오·헬스케어, 금속·광업: 같은 Cboe 옵션 체인으로, 제약사, 헬스케어·바이오테크 펀드, 금·은·구리 광산 기업과 그 펀드, 금과 은 자체(GLD, SLV), 그리고 배터리에 필요한 리튬·니켈·희토류 생산 기업입니다. 무기한 선물로 거래되는 종목은 일부입니다. 미결제약정이 약 5억 달러 이상인 옵션 북만 수록하므로 소형 리튬 종목은 빠져 있습니다.",
+  "United States: 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with the partner's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
+    "미국: S&amp;P 500, 나스닥 100, 러셀 2000 지수와 거래가 가장 많은 ETF·주식에 대한 15분 지연 옵션 체인입니다. 변동성과 미결제약정은 파트너 자체 데이터이며, 현물가를 선도가격으로 씁니다. 미국 정규장 동안 15분마다 읽으며, 장외 시간에는 직전 세션의 수치입니다.",
+  "Chips and memory: the same chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
+    "반도체·메모리: 같은 옵션 체인으로, 무기한 선물 거래가 가장 많은 반도체·메모리·하드웨어 주식과 ETF입니다. SK하이닉스는 나스닥 ADR(SKHY)로, SKHY 무기한 선물이 따르는 가격입니다. SKHYNIX 무기한 선물은 서울 상장 주식 1주 가격으로 호가됩니다. 삼성전자 옵션은 한국거래소에서만 거래되어 아직 읽지 않으며, Deribit과 Binance는 주식 옵션을 상장하지 않습니다.",
+  "Biotech and health, and Metals and mining: the same chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
+    "바이오·헬스케어, 금속·광업: 같은 옵션 체인으로, 제약사, 헬스케어·바이오테크 펀드, 금·은·구리 광산 기업과 그 펀드, 금과 은 자체(GLD, SLV), 그리고 배터리에 필요한 리튬·니켈·희토류 생산 기업입니다. 무기한 선물로 거래되는 종목은 일부입니다. 미결제약정이 약 5억 달러 이상인 옵션 북만 수록하므로 소형 리튬 종목은 빠져 있습니다.",
   "Asia-Pacific and Europe: each exchange's end-of-day file, read once after it is published -- HKEX (Hang Seng indexes), CFFEX (CSI 300, SSE 50, CSI 1000), TAIFEX (TAIEX), JPX (Nikkei 225, its three nearest months), ASX (S&amp;P/ASX 200), NSE and BSE (Nifty, Sensex) and Eurex (Euro Stoxx 50, DAX, SMI). They publish settlement prices and open interest but no volatility, so each strike's is backed out of its out-of-the-money settlement (for ASX, its closing theoretical price) with Black-76, against the forward that put-call parity or the exchange's own future gives. Their figures are in the currency the contract pays, and as of that day's close.":
     "아시아·태평양·유럽: 각 거래소의 장 마감 파일을 발표 후 한 번 읽습니다 -- HKEX(항셍 지수 계열), CFFEX(CSI 300, SSE 50, CSI 1000), TAIFEX(대만 가권지수), JPX(닛케이 225, 가장 가까운 3개 월물), ASX(S&amp;P/ASX 200), NSE·BSE(니프티, 센섹스), Eurex(유로 스톡스 50, DAX, SMI). 이들 거래소는 정산가와 미결제약정은 공개하지만 변동성은 공개하지 않으므로, 각 행사가의 변동성은 외가격 옵션의 정산가(ASX는 장 마감 이론가)에서 Black-76으로 역산하며, 선도가격은 풋-콜 패리티 또는 거래소 자체 선물에서 구합니다. 수치는 계약의 결제 통화 기준이며, 그날 종가 시점입니다.",
-  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is Cboe's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
-    "인도네시아: 인도네시아 증권거래소(IDX)는 자카르타 종합지수 옵션을 상장하지 않으며, 이 지수의 무기한 선물을 상장한 거래소도 없습니다. 그래서 인도네시아의 북은 Cboe의 iShares MSCI 인도네시아 ETF(EIDO) 옵션 체인으로, 달러 기준이며 아시아·태평양 아래에 표시됩니다. 따르는 것은 MSCI 인도네시아 지수이지 자카르타 종합지수가 아니며, 얇습니다: 네 개 만기에 미결제약정 약 1만 1천 계약입니다.",
+  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is the partner's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
+    "인도네시아: 인도네시아 증권거래소(IDX)는 자카르타 종합지수 옵션을 상장하지 않으며, 이 지수의 무기한 선물을 상장한 거래소도 없습니다. 그래서 인도네시아의 북은 iShares MSCI 인도네시아 ETF(EIDO) 옵션 체인으로, 달러 기준이며 아시아·태평양 아래에 표시됩니다. 따르는 것은 MSCI 인도네시아 지수이지 자카르타 종합지수가 아니며, 얇습니다: 네 개 만기에 미결제약정 약 1만 1천 계약입니다.",
   "The options data could not be read right now.": "지금은 옵션 데이터를 읽을 수 없습니다.",
   "No gamma exposure has been computed for {currency} yet.":
     "{currency}의 감마 익스포저는 아직 계산되지 않았습니다.",
@@ -112,8 +112,8 @@ export const gamma: Catalog = {
   "No {currency} option expires in this range; the nearest expires {date}.":
     "이 범위에 만기되는 {currency} 옵션이 없습니다. 가장 가까운 만기는 {date}입니다.",
   "No strike has open interest in this range.": "이 범위에는 미결제약정이 있는 행사가가 없습니다.",
-  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. {source} options, {asof}.":
-    "콜은 양수, 풋은 음수: 누가 어느 쪽을 보유하는지 공개하는 거래소가 없어 딜러가 콜 롱, 풋 숏이라고 가정합니다. {source} 옵션, {asof}.",
+  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. Options via {source}, {asof}.":
+    "콜은 양수, 풋은 음수: 누가 어느 쪽을 보유하는지 공개하는 거래소가 없어 딜러가 콜 롱, 풋 숏이라고 가정합니다. {source} 경유 옵션, {asof}.",
   "read {ago}": "{ago} 읽음",
   "15-minute delayed, read {ago}": "15분 지연, {ago} 읽음",
   "from the end-of-day file for {date}": "{date} 장 마감 파일 기준",
@@ -291,8 +291,8 @@ export const gamma: Catalog = {
   "inside all day so far": "오늘 지금까지 계속 안쪽",
   "No history is kept for this book's walls yet, so its 90% wall is the normal distribution's 1.645 standard deviations of the options' own IV, not a measured one. Its record starts with its first day below.":
     "이 옵션 북의 월에는 아직 기록이 없어서, 90% 월은 실측이 아니라 옵션 자체 IV에 대한 정규분포의 1.645 표준편차입니다. 기록은 아래 첫날부터 시작됩니다.",
-  "Measured on {days} sessions since {since} {year}, against Cboe's 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. Cboe's free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
-    "{since} {year} 이후 {days}개 거래 시간을 Cboe의 1일 VIX와 비교해 측정: S&amp;P 500은 {inside1}가 1표준편차 안에서 마감했고, 90%는 {k90}표준편차 안에서 마감해 90% 월을 그곳에 둡니다. Cboe의 무료 기록은 지수 종가뿐이라 장중에 월에 닿은 횟수는 여기서 세지 않습니다. 아래 이 옵션 북 자체의 기록이 셉니다.",
+  "Measured on {days} sessions since {since} {year}, against the 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. The free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
+    "{since} {year} 이후 {days}개 거래 시간을 1일 VIX와 비교해 측정: S&amp;P 500은 {inside1}가 1표준편차 안에서 마감했고, 90%는 {k90}표준편차 안에서 마감해 90% 월을 그곳에 둡니다. 무료 기록은 지수 종가뿐이라 장중에 월에 닿은 횟수는 여기서 세지 않습니다. 아래 이 옵션 북 자체의 기록이 셉니다.",
   "Measured on {days} Deribit days since {since} {year}, against the 30-day volatility index (DVOL) as each day began: the whole day stayed within {k90} standard deviations on 90% of days, so that is where the 90% wall sits. Within one, the whole day stayed on {inside1} and the close on {close1}. A touch of the 1σ wall closed back inside {rev1} of {touch1} times; a touch of the 90% wall, {rev90} of {touch90} times.":
     "{since} {year} 이후 {days}개 Deribit 거래일을 매일 시작 시점의 30일 변동성 지수(DVOL)와 비교해 측정: 90%의 날에 하루 내내 {k90}표준편차 안에 머물러 90% 월을 그곳에 둡니다. 1표준편차 안에 머문 비율은 하루 전체 {inside1}, 종가 {close1}. 1σ 월에 닿은 {touch1}번 중 {rev1}가 안에서 마감했고, 90% 월에 닿은 {touch90}번 중 {rev90}입니다.",
   "not reached": "닿지 않음",
@@ -302,8 +302,8 @@ export const gamma: Catalog = {
   "below: {what}": "아래: {what}",
   "The IV wall is the move the options price for the day: the reference close plus and minus one standard deviation, the close times the options' implied volatility a day ahead times the square root of 1/365. The levels are fixed when the day begins (Deribit's day at 08:00 UTC, a US session at its first read) so they do not drift through the day.":
     "IV 월은 옵션이 그날 반영한 움직임입니다. 기준 종가의 위아래 1표준편차로, 종가 × 하루 앞 옵션 내재변동성 × √(1/365)입니다. 수준은 하루가 시작될 때 고정되며(Deribit의 하루는 08:00 UTC, 미국 거래 시간은 첫 조회 시점) 장중에 움직이지 않습니다.",
-  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against Cboe's 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
-    "90% 월은 과거에 가격이 머문 범위입니다. 지난 날의 90%에서 깨지지 않은 하루 표준편차의 배수입니다. BTC와 ETH는 2021년 이후 모든 Deribit 거래일을 DVOL과 비교해 하루 전체 변동폭으로, S&amp;P 500은 2022년 이후 모든 거래 시간을 Cboe의 1일 VIX와 비교해 종가만으로 측정합니다. 기록이 없는 옵션 북은 정규분포의 1.645를 씁니다.",
+  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against the 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
+    "90% 월은 과거에 가격이 머문 범위입니다. 지난 날의 90%에서 깨지지 않은 하루 표준편차의 배수입니다. BTC와 ETH는 2021년 이후 모든 Deribit 거래일을 DVOL과 비교해 하루 전체 변동폭으로, S&amp;P 500은 2022년 이후 모든 거래 시간을 1일 VIX와 비교해 종가만으로 측정합니다. 기록이 없는 옵션 북은 정규분포의 1.645를 씁니다.",
   "A wall is a probability, not a promise: a touch of the IV wall has closed back inside a little over half the time, not nine times in ten. The record under the ladder shows each day's outcome for this book.":
     "월은 약속이 아니라 확률입니다. IV 월에 닿은 뒤 안으로 돌아온 비율은 절반을 조금 넘을 뿐, 열 번에 아홉 번이 아닙니다. 래더 아래 기록에 이 옵션 북의 날마다의 결과를 보여 줍니다.",
   "{currency}'s options carry no implied volatility to draw walls from yet.":
@@ -469,14 +469,14 @@ export const gamma: Catalog = {
     "세타는 가격과 내재변동성이 그대로일 때 옵션 가치가 하루에 떨어지는 금액입니다. 등가격과 만기 직전 며칠에 가장 큽니다. 미결제약정을 곱하면 미결제 옵션이 하루에 잃는 금액이 되며, 행사가별로 합산합니다.",
   "Buyers pay it and writers collect it: the total is roughly what option writers earn in a quiet day, the carry they are paid for taking on gamma. The decay rate divides it by what the options in range are worth.":
     "매수자가 내고 매도자가 받습니다: 합계는 대략 옵션 매도자가 조용한 하루에 버는 금액으로, 감마를 떠안는 대가입니다. 감가율은 이를 범위 안 옵션의 가치로 나눈 값입니다.",
-  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, Cboe's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
-    "감마 익스포저와 같은 옵션 북과 읽기입니다: Deribit의 BTC·ETH는 5분마다, Cboe의 미국 체인은 장중 15분마다, 아시아·태평양과 유럽은 각 거래소의 장 마감 파일. 각 옵션의 그릭스는 그 옵션 자체의 미결제약정, 내재변동성, 선도가격으로 Black-76(금리 0)으로 계산하며, 계약의 결제 통화 기준입니다. Deribit 자체 값을 0.03% 이내로 재현합니다.",
-  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "옵션 매수자가 보유한 델타: 콜은 양수, 풋은 음수; 매도자는 반대를 보유합니다. {source} 옵션, {asof}.",
-  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "옵션 매수자가 보유한 베가, 내재변동성 1포인트당; 매도자는 반대를 보유합니다. {source} 옵션, {asof}.",
-  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. {source} options, {asof}.":
-    "옵션 매수자가 보유한 세타, 하루 기준; 매도자가 이를 받습니다. {source} 옵션, {asof}.",
+  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, the partner's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
+    "감마 익스포저와 같은 옵션 북과 읽기입니다: Deribit의 BTC·ETH는 5분마다, 미국 체인은 장중 15분마다, 아시아·태평양과 유럽은 각 거래소의 장 마감 파일. 각 옵션의 그릭스는 그 옵션 자체의 미결제약정, 내재변동성, 선도가격으로 Black-76(금리 0)으로 계산하며, 계약의 결제 통화 기준입니다. Deribit 자체 값을 0.03% 이내로 재현합니다.",
+  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "옵션 매수자가 보유한 델타: 콜은 양수, 풋은 음수; 매도자는 반대를 보유합니다. {source} 경유 옵션, {asof}.",
+  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "옵션 매수자가 보유한 베가, 내재변동성 1포인트당; 매도자는 반대를 보유합니다. {source} 경유 옵션, {asof}.",
+  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. Options via {source}, {asof}.":
+    "옵션 매수자가 보유한 세타, 하루 기준; 매도자가 이를 받습니다. {source} 경유 옵션, {asof}.",
   "Delta, vega and theta have not been computed for {currency} yet; they arrive with its next read.":
     "{currency}의 델타, 베가, 세타는 아직 계산되지 않았습니다. 다음 읽기 때 나타납니다.",
   // The Gamma Exposure tab's By expiry chart (web/gamma.ts) and its readout (web/slot-chart.ts).
@@ -567,4 +567,11 @@ export const gamma: Catalog = {
     "끝난 {days}일 동안 닿고 버틴 구간; IV 월만: {wallHeld} / {wallReached}",
   "zones reached and held over {days} finished weeks; the IV walls alone: {wallHeld} / {wallReached}":
     "끝난 {days}주 동안 닿고 버틴 구간; IV 월만: {wallHeld} / {wallReached}",
+  "a credited institutional partner": "출처를 밝힌 기관 파트너",
+  "{currency} options were last read {ago}, too long ago to show as current positioning.":
+    "{currency} 옵션을 마지막으로 읽은 것이 {ago}이라, 현재 포지셔닝으로 보여 주기에는 너무 오래되었습니다.",
+  "Not updated since {ago}: the latest read failed, so these figures are that old.":
+    "{ago} 이후 업데이트되지 않음: 최근 읽기에 실패해 아래 수치는 그 시점의 것입니다.",
+  "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
+    "{ago} 이후 업데이트되지 않음: 휴장 또는 읽기 실패로 더 새로운 데이터를 읽지 못해 아래 수치는 그 시점의 것입니다.",
 };

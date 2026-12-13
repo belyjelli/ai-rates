@@ -670,7 +670,7 @@ describe("other publishers", () => {
     expect(html).toContain('data-u="net">−HK$223M<');
     expect(html).toContain('data-u="call-oi">HK$962M<');
     expect(html).toContain(
-      'HKEX options, <span data-live="gamma-asof">from the end-of-day file for Oct 14</span>.',
+      'Options via HKEX, <span data-live="gamma-asof">from the end-of-day file for Oct 14</span>.',
     );
     // A day old and fresh: an end-of-day file is read once a day.
     expect(html).not.toContain("gx-stale");
@@ -703,7 +703,7 @@ describe("other publishers", () => {
       at,
     );
     expect(html).toContain(
-      'Cboe options, <span data-live="gamma-asof">15-minute delayed, read 10m ago</span>.',
+      'Options via a credited institutional partner, <span data-live="gamma-asof">15-minute delayed, read 10m ago</span>.',
     );
     expect(html).toContain('<th class="num">Call OI</th>');
     const late = panel(
@@ -711,7 +711,7 @@ describe("other publishers", () => {
       { currency: "SPX", scope: "all" },
       at,
     );
-    expect(late).toContain("nothing newer has been read from Cboe, a holiday or a failed read");
+    expect(late).toContain("nothing newer has been read, a holiday or a failed read");
   });
 
   test("freshness follows each publisher's rhythm", () => {

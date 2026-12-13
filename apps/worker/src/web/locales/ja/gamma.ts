@@ -94,16 +94,16 @@ export const gamma: Catalog = {
     "ネットエクスポージャーがプラスなら、ディーラーは上昇局面で売り、下落局面で買うため、値動きを抑える傾向があります。マイナスなら価格を追いかけるため、値動きを増幅する傾向があります。フリップは、現物価格がそこまで動いた場合にネットの符号が変わる価格で、線はそれぞれの価格でのネットを示します。ウォールは、コールとプットのガンマが最も集中する行使価格です。",
   "Crypto: Deribit's BTC and ETH books, which hold most listed crypto options; Bybit, OKX and Binance list far fewer and are not included. Open interest, mark volatility and each expiry's forward are Deribit's own; gamma is computed from them with Black-76, which reproduces Deribit's own delta and vega. Read every five minutes.":
     "暗号資産：Deribit の BTC と ETH のオプション。上場している暗号資産オプションの大半を占めます。Bybit、OKX、Binance の上場数ははるかに少なく、含めていません。建玉、マークボラティリティ、各満期のフォワードは Deribit 自身のもので、ガンマはそこから Black-76 で計算しており、Deribit 自身のデルタとベガを再現します。5分ごとに取得します。",
-  "United States: Cboe's 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with Cboe's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
-    "米国：Cboe の15分遅延のオプションチェーン。S&amp;P 500、ナスダック100、ラッセル2000 の各指数と、取引の多い ETF・個別株が対象で、ボラティリティと建玉は Cboe 自身のもの、フォワードには現物価格を用います。米国の取引時間中は15分ごとに取得し、時間外は直前のセッションの数値です。",
-  "Chips and memory: the same Cboe chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
-    "半導体・メモリ：同じ Cboe のチェーンで、無期限先物の取引が多い半導体・メモリ・ハードウェア関連の株式と ETF です。SK ハイニックスはナスダック上場の ADR（SKHY）で、SKHY の無期限先物が追う価格です。SKHYNIX の無期限先物はソウル上場株 1 株の価格を示します。サムスン電子のオプションは韓国取引所でのみ取引され、まだ取得していません。Deribit と Binance は株式オプションを上場していません。",
-  "Biotech and health, and Metals and mining: the same Cboe chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
-    "バイオ・ヘルスケア、金属・鉱業：同じ Cboe のチェーンで、製薬会社、ヘルスケアとバイオテックのファンド、金・銀・銅の鉱山会社とそのファンド、金と銀そのもの（GLD、SLV）、そして電池に必要なリチウム、ニッケル、レアアースの生産者です。無期限先物で取引されているのはその一部です。建玉がおよそ 5 億ドル以上のブックだけを収録しており、小型のリチウム銘柄は含めていません。",
+  "United States: 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with the partner's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.":
+    "米国：15分遅延のオプションチェーン。S&amp;P 500、ナスダック100、ラッセル2000 の各指数と、取引の多い ETF・個別株が対象で、ボラティリティと建玉はパートナー自身のもの、フォワードには現物価格を用います。米国の取引時間中は15分ごとに取得し、時間外は直前のセッションの数値です。",
+  "Chips and memory: the same chains for the chip, memory and hardware stocks and ETFs the perps trade most. SK hynix is its Nasdaq ADR (SKHY), the price the SKHY perps follow; the SKHYNIX perps quote one Seoul share instead. Samsung's options trade only on the Korea Exchange and are not read yet, and neither Deribit nor Binance lists options on stocks.":
+    "半導体・メモリ：同じチェーンで、無期限先物の取引が多い半導体・メモリ・ハードウェア関連の株式と ETF です。SK ハイニックスはナスダック上場の ADR（SKHY）で、SKHY の無期限先物が追う価格です。SKHYNIX の無期限先物はソウル上場株 1 株の価格を示します。サムスン電子のオプションは韓国取引所でのみ取引され、まだ取得していません。Deribit と Binance は株式オプションを上場していません。",
+  "Biotech and health, and Metals and mining: the same chains for the drug makers, health care and biotech funds, and for the gold, silver and copper miners, their funds, gold and silver themselves (GLD, SLV), and the lithium, nickel and rare-earth producers batteries need. The perps trade few of them; a book is kept when its open interest is about $0.5B or more, which leaves out the small lithium names.":
+    "バイオ・ヘルスケア、金属・鉱業：同じチェーンで、製薬会社、ヘルスケアとバイオテックのファンド、金・銀・銅の鉱山会社とそのファンド、金と銀そのもの（GLD、SLV）、そして電池に必要なリチウム、ニッケル、レアアースの生産者です。無期限先物で取引されているのはその一部です。建玉がおよそ 5 億ドル以上のブックだけを収録しており、小型のリチウム銘柄は含めていません。",
   "Asia-Pacific and Europe: each exchange's end-of-day file, read once after it is published -- HKEX (Hang Seng indexes), CFFEX (CSI 300, SSE 50, CSI 1000), TAIFEX (TAIEX), JPX (Nikkei 225, its three nearest months), ASX (S&amp;P/ASX 200), NSE and BSE (Nifty, Sensex) and Eurex (Euro Stoxx 50, DAX, SMI). They publish settlement prices and open interest but no volatility, so each strike's is backed out of its out-of-the-money settlement (for ASX, its closing theoretical price) with Black-76, against the forward that put-call parity or the exchange's own future gives. Their figures are in the currency the contract pays, and as of that day's close.":
     "アジア太平洋と欧州：各取引所の日次ファイルを、公開後に1回取得します：HKEX（ハンセン系指数）、CFFEX（CSI 300、上証50、CSI 1000）、TAIFEX（台湾加権指数）、JPX（日経225、直近3限月）、ASX（S&amp;P/ASX 200）、NSE と BSE（ニフティ、センセックス）、Eurex（ユーロ・ストックス50、DAX、SMI）。これらは決済価格と建玉を公表しますがボラティリティは公表しないため、各行使価格のボラティリティはアウト・オブ・ザ・マネーの決済価格（ASX は引け時点の理論価格）から Black-76 で逆算し、フォワードにはプット・コール・パリティまたは取引所自身の先物を用います。数値は契約の決済通貨建てで、その日の終値時点のものです。",
-  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is Cboe's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
-    "インドネシア：インドネシア証券取引所（IDX）はジャカルタ総合指数のオプションを上場しておらず、この指数の無期限先物を上場する取引所もありません。そのためインドネシアのブックは Cboe の iシェアーズ MSCI インドネシア ETF（EIDO）のチェーンで、ドル建てで、アジア太平洋の下に表示します。追うのは MSCI のインドネシア指数で、ジャカルタ総合指数ではありません。また薄く、4 つの満期で建玉は約 1 万 1 千枚です。",
+  "Indonesia: the IDX lists no options on the Jakarta Composite and no exchange lists a perp on it, so Indonesia's book is the partner's chain for the iShares MSCI Indonesia ETF (EIDO), in dollars, shown under Asia-Pacific. It follows MSCI's Indonesia index, not the Jakarta Composite, and it is thin: about eleven thousand contracts open in four expiries.":
+    "インドネシア：インドネシア証券取引所（IDX）はジャカルタ総合指数のオプションを上場しておらず、この指数の無期限先物を上場する取引所もありません。そのためインドネシアのブックは iシェアーズ MSCI インドネシア ETF（EIDO）のチェーンで、ドル建てで、アジア太平洋の下に表示します。追うのは MSCI のインドネシア指数で、ジャカルタ総合指数ではありません。また薄く、4 つの満期で建玉は約 1 万 1 千枚です。",
   "The options data could not be read right now.": "現在オプションデータを読み込めません。",
   "No gamma exposure has been computed for {currency} yet.":
     "{currency} のガンマエクスポージャーはまだ計算されていません。",
@@ -117,8 +117,8 @@ export const gamma: Catalog = {
   "No {currency} option expires in this range; the nearest expires {date}.":
     "この範囲に満期を迎える {currency} オプションはありません。最も近い満期は{date}です。",
   "No strike has open interest in this range.": "この範囲に建玉のある行使価格はありません。",
-  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. {source} options, {asof}.":
-    "コールはプラス、プットはマイナス：どちらの側を誰が保有しているかを公表する取引所はないため、ディーラーはコールをロング、プットをショートしていると仮定しています。{source} オプション、{asof}。",
+  "Calls positive, puts negative: dealers assumed long calls and short puts, since no exchange publishes who holds which side. Options via {source}, {asof}.":
+    "コールはプラス、プットはマイナス：どちらの側を誰が保有しているかを公表する取引所はないため、ディーラーはコールをロング、プットをショートしていると仮定しています。{source} 経由のオプション、{asof}。",
   "read {ago}": "{ago}に取得",
   "15-minute delayed, read {ago}": "15分遅延、{ago}に取得",
   "from the end-of-day file for {date}": "{date}の日次ファイルより",
@@ -298,8 +298,8 @@ export const gamma: Catalog = {
   "inside all day so far": "今日はここまでずっと内側",
   "No history is kept for this book's walls yet, so its 90% wall is the normal distribution's 1.645 standard deviations of the options' own IV, not a measured one. Its record starts with its first day below.":
     "この原資産のウォールにはまだ履歴がないため、90% ウォールは実測ではなく、オプション自身の IV に対する正規分布の 1.645 標準偏差です。記録は下の最初の日から始まります。",
-  "Measured on {days} sessions since {since} {year}, against Cboe's 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. Cboe's free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
-    "{since} {year} 以降の {days} 取引時間を Cboe の 1 日 VIX と比べて測定：S&amp;P 500 が 1 標準偏差の内側で引けたのは {inside1}、90% は {k90} 標準偏差の内側で引けたため、90% ウォールはそこに置いています。Cboe の無料の履歴は指数の終値だけなので、日中のウォールへのタッチはここでは数えていません。下のこの原資産自身の記録では数えます。",
+  "Measured on {days} sessions since {since} {year}, against the 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. The free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.":
+    "{since} {year} 以降の {days} 取引時間を 1 日 VIX と比べて測定：S&amp;P 500 が 1 標準偏差の内側で引けたのは {inside1}、90% は {k90} 標準偏差の内側で引けたため、90% ウォールはそこに置いています。無料の履歴は指数の終値だけなので、日中のウォールへのタッチはここでは数えていません。下のこの原資産自身の記録では数えます。",
   "Measured on {days} Deribit days since {since} {year}, against the 30-day volatility index (DVOL) as each day began: the whole day stayed within {k90} standard deviations on 90% of days, so that is where the 90% wall sits. Within one, the whole day stayed on {inside1} and the close on {close1}. A touch of the 1σ wall closed back inside {rev1} of {touch1} times; a touch of the 90% wall, {rev90} of {touch90} times.":
     "{since} {year} 以降の {days} の Deribit の日を、各日の始まりの 30 日ボラティリティ指数（DVOL）と比べて測定：90% の日は一日中 {k90} 標準偏差の内側にとどまったため、90% ウォールはそこに置いています。1 標準偏差の内側にとどまったのは、一日中で {inside1}、終値で {close1}。1σ ウォールへのタッチのうち内側で引けたのは {touch1} 回中 {rev1}、90% ウォールへのタッチでは {touch90} 回中 {rev90}。",
   "not reached": "届かず",
@@ -309,8 +309,8 @@ export const gamma: Catalog = {
   "below: {what}": "下：{what}",
   "The IV wall is the move the options price for the day: the reference close plus and minus one standard deviation, the close times the options' implied volatility a day ahead times the square root of 1/365. The levels are fixed when the day begins (Deribit's day at 08:00 UTC, a US session at its first read) so they do not drift through the day.":
     "IV ウォールはオプションがその日に織り込む値動きです。基準の終値の上下 1 標準偏差で、終値 × 1 日先のオプションのインプライド・ボラティリティ × √(1/365)。水準はその日の始まりに固定され（Deribit の日は 08:00 UTC、米国の取引時間は最初の読み取り）、日中に動きません。",
-  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against Cboe's 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
-    "90% ウォールは過去に価格がとどまった範囲です。過去の日の 90% で破られなかった、1 日の標準偏差の倍数。BTC と ETH は 2021 年以降のすべての Deribit の日を DVOL と比べて一日の値幅で、S&amp;P 500 は 2022 年以降のすべての取引時間を Cboe の 1 日 VIX と比べて終値だけで測定しています。履歴のない原資産は正規分布の 1.645 を使います。",
+  "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against the 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.":
+    "90% ウォールは過去に価格がとどまった範囲です。過去の日の 90% で破られなかった、1 日の標準偏差の倍数。BTC と ETH は 2021 年以降のすべての Deribit の日を DVOL と比べて一日の値幅で、S&amp;P 500 は 2022 年以降のすべての取引時間を 1 日 VIX と比べて終値だけで測定しています。履歴のない原資産は正規分布の 1.645 を使います。",
   "A wall is a probability, not a promise: a touch of the IV wall has closed back inside a little over half the time, not nine times in ten. The record under the ladder shows each day's outcome for this book.":
     "ウォールは確率であって約束ではありません。IV ウォールへのタッチが内側に戻ったのは半分を少し上回る程度で、10 回に 9 回ではありません。ラダーの下の記録に、この原資産の毎日の結果を示します。",
   "{currency}'s options carry no implied volatility to draw walls from yet.":
@@ -479,14 +479,14 @@ export const gamma: Catalog = {
     "セータは、価格とインプライド・ボラティリティが変わらないときにオプション価値が1日で下がる額です。アット・ザ・マネーと満期直前の数日で最大になります。建玉を掛けると、未決済オプションが1日で失う額になり、行使価格ごとに合計します。",
   "Buyers pay it and writers collect it: the total is roughly what option writers earn in a quiet day, the carry they are paid for taking on gamma. The decay rate divides it by what the options in range are worth.":
     "買い手が支払い、売り手が受け取ります：合計はおおよそ、オプションの売り手が静かな1日に稼ぐ額で、ガンマを引き受ける対価です。減価率は、これを選択範囲のオプションの価値で割ったものです。",
-  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, Cboe's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
-    "ガンマエクスポージャーと同じ原資産と取得です：Deribit の BTC と ETH は5分ごと、Cboe の米国チェーンは取引時間中15分ごと、アジア太平洋と欧州は各取引所の日次ファイル。各オプションのグリークスは、そのオプション自身の建玉、インプライド・ボラティリティ、フォワードから Black-76（金利ゼロ）で計算し、契約の決済通貨建てです。Deribit 自身の値を0.03%以内で再現します。",
-  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "オプションの買い手が持つデルタ：コールはプラス、プットはマイナス。売り手はその反対を持ちます。{source} オプション、{asof}。",
-  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. {source} options, {asof}.":
-    "オプションの買い手が持つベガ、インプライド・ボラティリティ1ポイントあたり。売り手はその反対を持ちます。{source} オプション、{asof}。",
-  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. {source} options, {asof}.":
-    "オプションの買い手が持つセータ、1日あたり。売り手がそれを受け取ります。{source} オプション、{asof}。",
+  "The same books and reads as Gamma Exposure: Deribit's BTC and ETH every five minutes, the partner's US chains every 15 minutes through the session, and the exchanges' end-of-day files for Asia-Pacific and Europe. Each option's Greeks are Black-76 at a zero rate on its own open interest, implied volatility and forward, in the currency the contract pays; they reproduce Deribit's own to within 0.03%.":
+    "ガンマエクスポージャーと同じ原資産と取得です：Deribit の BTC と ETH は5分ごと、米国チェーンは取引時間中15分ごと、アジア太平洋と欧州は各取引所の日次ファイル。各オプションのグリークスは、そのオプション自身の建玉、インプライド・ボラティリティ、フォワードから Black-76（金利ゼロ）で計算し、契約の決済通貨建てです。Deribit 自身の値を0.03%以内で再現します。",
+  "Delta as the options' buyers hold it: calls positive, puts negative; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "オプションの買い手が持つデルタ：コールはプラス、プットはマイナス。売り手はその反対を持ちます。{source} 経由のオプション、{asof}。",
+  "Vega as the options' buyers hold it, per point of implied volatility; whoever wrote them holds the opposite. Options via {source}, {asof}.":
+    "オプションの買い手が持つベガ、インプライド・ボラティリティ1ポイントあたり。売り手はその反対を持ちます。{source} 経由のオプション、{asof}。",
+  "Theta as the options' buyers hold it, per day; whoever wrote them collects it. Options via {source}, {asof}.":
+    "オプションの買い手が持つセータ、1日あたり。売り手がそれを受け取ります。{source} 経由のオプション、{asof}。",
   "Delta, vega and theta have not been computed for {currency} yet; they arrive with its next read.":
     "{currency} のデルタ、ベガ、セータはまだ計算されていません。次の取得で表示されます。",
   // The Gamma Exposure tab's By expiry chart (web/gamma.ts) and its readout (web/slot-chart.ts).
@@ -577,4 +577,11 @@ export const gamma: Catalog = {
     "終了した {days} 日でゾーンに到達して持ちこたえた数。IV ウォールのみ：{wallHeld} / {wallReached}",
   "zones reached and held over {days} finished weeks; the IV walls alone: {wallHeld} / {wallReached}":
     "終了した {days} 週でゾーンに到達して持ちこたえた数。IV ウォールのみ：{wallHeld} / {wallReached}",
+  "a credited institutional partner": "クレジット表記のある機関パートナー",
+  "{currency} options were last read {ago}, too long ago to show as current positioning.":
+    "{currency} オプションの最終取得は{ago}で、現在のポジションとして表示するには古すぎます。",
+  "Not updated since {ago}: the latest read failed, so these figures are that old.":
+    "{ago}から更新されていません：最新の取得に失敗したため、数値はその時点のものです。",
+  "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
+    "{ago}から更新されていません：新しいデータを取得できていないため（休場または取得失敗）、数値はその時点のものです。",
 };

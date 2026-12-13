@@ -831,7 +831,7 @@ function historyText(stats: GammaWallStats | null): string {
   const year = stats.first_day.slice(0, 4);
   if (stats.method === "vix1d") {
     return tr(
-      "Measured on {days} sessions since {since} {year}, against Cboe's 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. Cboe's free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.",
+      "Measured on {days} sessions since {since} {year}, against the 1-day VIX: the S&amp;P 500 closed inside one standard deviation on {inside1}, and within {k90} of them on 90%, so that is where the 90% wall sits. The free history has the index's closes only, so touches of a wall during the day are not counted here; this book's own record below counts them.",
       {
         days: stats.days.toLocaleString("en-US"),
         since,
@@ -895,7 +895,7 @@ export function ivWallsPanel(view: PanelView): string {
     `<p>${tr(
       "The IV wall is the move the options price for the day: the reference close plus and minus one standard deviation, the close times the options' implied volatility a day ahead times the square root of 1/365. The levels are fixed when the day begins (Deribit's day at 08:00 UTC, a US session at its first read) so they do not drift through the day.",
     )}</p><p>${tr(
-      "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against Cboe's 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.",
+      "The 90% wall is where history says price stayed: the multiple of a day's standard deviation that held on 90% of past days. BTC and ETH are measured on every Deribit day since 2021 against DVOL, their whole day's range; the S&amp;P 500 on every session since 2022 against the 1-day VIX, closes only. A book with no history uses the normal distribution's 1.645.",
     )}</p><p>${tr(
       "A wall is a probability, not a promise: a touch of the IV wall has closed back inside a little over half the time, not nine times in ten. The record under the ladder shows each day's outcome for this book.",
     )}</p>`,
