@@ -4,7 +4,7 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
-## 2026-12-13 · Press releases page, and the footer menu in columns (local, not deployed)
+## 2026-12-13 · Press releases page, and the footer menu in columns (deployed)
 
 The About page now carries only a **Mission** and a **Vision**; its release history moved to a new
 `/press-releases` page, together with the running commit's version stamp. The history itself is
@@ -19,9 +19,12 @@ It stacks to one column on phones. `markets`, `company`, `resources`, `Press rel
 `Vision` and the vision copy were added to all seven catalogs.
 
 `/press-releases` was added to `SITEMAP_PATHS`; the generic `.md` copy answers at
-`/press-releases.md`. Local checks only: `bun test` (1,177 pass, 63 skip, 0 fail), `typecheck`, and
-Biome (only the two pre-existing non-null-assertion warnings). Not deployed; this note precedes the
-deployed commit.
+`/press-releases.md`. Committed as `1b7bd1d` and deployed as version
+`7211138f-27c3-4705-ac11-7b86f71aba12`. Live checks: `/about` and `/press-releases` 200; About carries
+Mission and Vision and no "Recent changes"; the press page stamps commit `1b7bd1d`; the footer link
+is `/press-releases`; the sitemap lists it; `/press-releases.md` answers 200. `bun test` (1,177 pass,
+63 skip, 0 fail), `typecheck`, and Biome (only the two pre-existing non-null-assertion warnings)
+passed before the deploy.
 
 ## 2026-12-13 · the US option venue is credited, not named (deployed)
 
