@@ -576,8 +576,8 @@ export const macro: Catalog = {
   "Most traded in the last 24 hours": "지난 24시간 최다 거래",
   "No open question on Polymarket or Kalshi right now.":
     "지금 Polymarket과 Kalshi에 열린 질문이 없습니다.",
-  "Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
-    "가격과 거래량은 Polymarket과 Kalshi에서 {time}에 읽었습니다. 확률은 Yes 지분의 가격으로, 참여자들이 지불하는 값이며 당사의 예측이 아닙니다.",
+  "Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
+    "가격과 거래량은 Polymarket, Kalshi, Predict.fun에서 {time}에 읽었습니다. 확률은 Yes 지분의 가격으로, 참여자들이 지불하는 값이며 당사의 예측이 아닙니다.",
   // The homepage section's automatic pin (web/bets.ts, app/pin-finder.ts).
   "Picked automatically until {date}": "{date}까지 자동 고정",
   "A story across {n} questions": "질문 {n}개에 걸친 이슈",

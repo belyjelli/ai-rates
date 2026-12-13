@@ -13,7 +13,8 @@ import type { Catalog } from "../../i18n";
 export const pages: Catalog = {
   "Live market data": "Рыночные данные в реальном времени",
   "Compare live funding rates": "Сравнить текущие ставки финансирования",
-  "No funding rates match these filters.": "Нет ставок финансирования, соответствующих этим фильтрам.",
+  "No funding rates match these filters.":
+    "Нет ставок финансирования, соответствующих этим фильтрам.",
   // shared helpers
   flat: "флэт",
   crypto: "крипто",

@@ -575,8 +575,8 @@ export const macro: Catalog = {
   "Most traded in the last 24 hours": "ซื้อขายมากที่สุดใน 24 ชั่วโมงที่ผ่านมา",
   "No open question on Polymarket or Kalshi right now.":
     "ตอนนี้ไม่มีคำถามที่เปิดอยู่บน Polymarket หรือ Kalshi",
-  "Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
-    "ราคาและวอลุ่มจาก Polymarket และ Kalshi อ่านเมื่อ {time} โอกาสคือราคาของส่วนแบ่ง Yes เป็นสิ่งที่ฝูงชนกำลังจ่าย ไม่ใช่การคาดการณ์ของเรา",
+  "Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
+    "ราคาและวอลุ่มจาก Polymarket, Kalshi และ Predict.fun อ่านเมื่อ {time} โอกาสคือราคาของส่วนแบ่ง Yes เป็นสิ่งที่ฝูงชนกำลังจ่าย ไม่ใช่การคาดการณ์ของเรา",
   // The homepage section's automatic pin (web/bets.ts, app/pin-finder.ts).
   "Picked automatically until {date}": "เลือกอัตโนมัติถึง {date}",
   "A story across {n} questions": "เรื่องเดียวกันใน {n} คำถาม",

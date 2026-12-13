@@ -1088,7 +1088,7 @@ export const WHALE_DEFAULT_INTERVAL: WhaleInterval = "15m";
 const WHALE_OLD_WINDOWS: Record<string, WhaleInterval> = { "6h": "5m", "24h": "15m", "3d": "1h" };
 
 /** The venues whose books the collector reads for /whales, the default first. */
-export const WHALE_VENUES = ["binance", "hyperliquid"] as const;
+export const WHALE_VENUES = ["binance", "hyperliquid", "bybit"] as const;
 export type WhaleVenue = (typeof WHALE_VENUES)[number];
 
 export interface WhaleParams {

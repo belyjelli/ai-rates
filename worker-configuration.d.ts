@@ -4,6 +4,7 @@
 interface __BaseEnv_Env {
 	HYPERDRIVE: Hyperdrive;
 	ANAL: AnalyticsEngineDataset;
+	SERVICE_LOAD: AnalyticsEngineDataset;
 	BACKTEST_LIMITER: RateLimit;
 	COLD_RENDER_LIMITER: RateLimit;
 	PROBE: DurableObjectNamespace<import("./apps/worker/src/index").ProbeDO>;

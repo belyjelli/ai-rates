@@ -7,6 +7,10 @@
 import type { Catalog } from "../../i18n";
 
 export const layout: Catalog = {
+  "Subscribe to liquidation cascade alerts on Telegram":
+    "Liquidationskaskaden-Alarme auf Telegram abonnieren",
+  "cascade alerts": "Kaskadenalarme",
+
   // web/format.ts
   "{s}s": "{s}s",
   "{m}m": "{m} min",
@@ -38,6 +42,7 @@ export const layout: Catalog = {
     "UTC, die Uhr, nach der Funding abgerechnet wird. Klicken für deine Ortszeit.",
   filter: "filtern",
   login: "anmelden",
+  "farm rates": "Farming-Renditen",
   telegram: "telegram",
   "Join the airrates group on Telegram: @airratesnet":
     "Tritt der airrates-Gruppe auf Telegram bei: @airratesnet",

@@ -6,6 +6,8 @@
       "!**/node_modules",
       "!**/.wrangler",
       "!**/.claude",
+      "!**/.local",
+      "!**/plans",
       "!worker-configuration.d.ts",
       "!apps/worker/src/web/lwc.generated.ts"
     ]

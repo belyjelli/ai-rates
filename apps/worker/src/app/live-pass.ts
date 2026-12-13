@@ -77,18 +77,21 @@ export async function livePassValid(
   pass: string | null,
   lookup: (hashHex: string) => Promise<number | null>,
   now: () => number = Date.now,
+  cache = true,
 ): Promise<boolean> {
   if (pass === null || !PASS.test(pass)) return false;
   const hash = await sha256Hex(pass);
-  const until = good.get(hash);
+  const until = cache ? good.get(hash) : undefined;
   if (until !== undefined) {
     if (until > now()) return true;
     good.delete(hash);
   }
   const expires = await lookup(hash);
   if (expires === null || expires <= now()) return false;
-  if (good.size >= MAX_REMEMBERED) good.clear();
-  good.set(hash, expires);
+  if (cache) {
+    if (good.size >= MAX_REMEMBERED) good.clear();
+    good.set(hash, expires);
+  }
   return true;
 }
 
@@ -96,6 +99,7 @@ export async function livePassValid(
 export function databaseLookup(
   connectionString: string,
   waitUntil: (promise: Promise<unknown>) => void,
+  splitMembership = false,
 ): (hashHex: string) => Promise<number | null> {
   return async (hashHex) => {
     const sql = postgres(connectionString, {
@@ -106,7 +110,12 @@ export function databaseLookup(
     });
     try {
       // now() keeps Hyperdrive from answering from its query cache.
-      const rows = await sql<{ until: number }[]>`
+      const rows = splitMembership
+        ? await sql<{ until: number }[]>`
+        SELECT (extract(epoch FROM expires_at) * 1000)::float8 AS until
+        FROM members.insight_passes
+        WHERE token_hash = decode(${hashHex}, 'hex') AND expires_at > now()`
+        : await sql<{ until: number }[]>`
         SELECT (extract(epoch FROM expires_at) * 1000)::float8 AS until
         FROM live_watch
         WHERE token_hash = decode(${hashHex}, 'hex') AND expires_at > now()`;

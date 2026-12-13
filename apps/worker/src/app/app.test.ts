@@ -2137,7 +2137,9 @@ describe("pages", () => {
       // Bars back to an hour before the oldest cascade, 5 hours ago, in 5-minute candles.
       expect(calls).toEqual(["cascades ETH 24", "bars 6 5"]);
       expect(assetReads).toBe(1);
-      expect(html).toContain('data-featured-replay data-replay-entry="featured" href="/liquidations/ETH?window=24h#cascades/');
+      expect(html).toContain(
+        'data-featured-replay data-replay-entry="featured" href="/liquidations/ETH?window=24h#cascades/',
+      );
       expect(html).toContain('<p class="cvd-big">2</p>');
       expect(html).toContain("$3.5M longs");
       expect(html).toContain("$3.2M shorts");
@@ -5602,7 +5604,9 @@ describe("cvd", () => {
 
     expect(seen).toEqual([{ windowHours: 24, barMinutes: 15, base: "BTC", assetClass: null }]);
     expect(html.indexOf('id="cvd-chart"')).toBeLessThan(html.indexOf('data-live="cvd-tiles"'));
-    expect(html).toContain(`data-market-ready="chart" data-market-at="${flow().newest?.getTime()}"`);
+    expect(html).toContain(
+      `data-market-ready="chart" data-market-at="${flow().newest?.getTime()}"`,
+    );
     // Two of four assets net bought.
     expect(html).toContain('data-u="breadth">50.0%<');
     expect(html).toContain('data-u="bullish">1<');

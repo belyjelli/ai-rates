@@ -43,13 +43,20 @@
   ],
   // Page views by source and page, counted in index.ts ahead of the edge cache (app/visits.ts). No
   // cookies and no addresses. Included on Workers Free; read with apps/worker/scripts/visits.ts.
-  "analytics_engine_datasets": [{ "binding": "ANAL", "dataset": "airrates" }],
+  "analytics_engine_datasets": [
+    { "binding": "ANAL", "dataset": "airrates" },
+    { "binding": "SERVICE_LOAD", "dataset": "airrates_service_load" }
+  ],
   "hyperdrive": [
     // airates-vaultdeck, read-only role. Its origin is a Workers VPC service over a Cloudflare Tunnel
     // (since 2026-10-11), configured in the dashboard: no host, port or tunnel lives in this public
     // repository. Local dev: set CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (see
     // deploy/hklab/README.md, which is not committed).
-    { "binding": "HYPERDRIVE", "id": "7c04838b33a6423d8a195fafab6d101f" }
+    { "binding": "HYPERDRIVE", "id": "7c04838b33a6423d8a195fafab6d101f" },
+    // The dedicated membership database (members + settled_insights), read through its restricted
+    // role. The read-only market role above stays the default for market data; this binding is used
+    // only for live-pass checks, cascades, the public study and the paid insights endpoint.
+    { "binding": "MEMBERSHIP_HYPERDRIVE", "id": "3923d496f7a646559f74397d2f09b19b" }
   ],
   // Placement OFF on purpose: the Worker runs beside the reader. Tried 2026-10-11 in AWS's Hong Kong
   // region, beside the database (2aaa52a): uncached pages from Bangkok went from 1.5-4.3 s to about

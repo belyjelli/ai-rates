@@ -24,7 +24,6 @@ export const exchanges: Catalog = {
   Activity: "活況度",
   Liquidity: "流動性",
   "not measured": "未計測",
-  "no wallets published": "ウォレット未公開",
   "collateral not identified: the DEXes' median": "担保を特定できず：DEX の中央値",
   "{clean} clean of {total} in tracked wallets":
     "追跡対象のウォレットにある {total} のうち、自社トークン以外は {clean}",
@@ -38,8 +37,6 @@ export const exchanges: Catalog = {
   "#{rank} of {of} CEXs": "CEX {of}取引所中 {rank}位",
   "#{rank} of {of} DEXs": "DEX {of}取引所中 {rank}位",
   "n/a": "n/a",
-  "Built from this site's own reading of the order books and DefiLlama's reserves. n/a never counts as zero; its weight goes to the others. S from 85, A 70, B 55, C 40, else D.":
-    "当サイト独自の板の読み取りと DefiLlama の準備金から算出しています。n/a はゼロとして数えず、その重みは他の柱に回します。85以上で S、70以上で A、55以上で B、40以上で C、それ以外は D です。",
   "How the grade is built": "評価の算出方法",
   "Grade {grade}, score {score}: the breakdown": "評価 {grade}、スコア {score}：内訳",
   // the Reserves column
@@ -49,14 +46,10 @@ export const exchanges: Catalog = {
   "{n} points": "{n}点",
   "After DefiLlama's REAL score: a weighted mean of four pillars, each 0 to 100. Sizes are on a log scale, so an exchange a tenth the size of the leader still scores about 70. A pillar this site cannot measure for an exchange hands its weight to the others and never counts as zero. CEXes and DEXes are scored together and ranked within their own kind. Fixed bands, so a new exchange does not reshuffle the rest: S from 85, A from 70, B from 55, C from 40, D below.":
     "DefiLlama の REAL スコアにならったもので、それぞれ0〜100の4つの柱の加重平均です。規模は対数スケールで測るため、首位の取引所の10分の1の規模でもスコアはおよそ70になります。ある取引所について当サイトが計測できない柱は、その重みを他の柱に回し、ゼロとしては数えません。CEX と DEX は同じ基準で採点し、順位はそれぞれの種類の中で付けます。区切りは固定のため、新しい取引所が加わっても他の取引所の評価は入れ替わりません：85以上で S、70以上で A、55以上で B、40以上で C、それ未満は D です。",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain, without its own token; a DEX's protocol collateral, a floor, since market makers' money can sit elsewhere. Two thirds is size against the largest; one third is whether its open interest, a day's volume and the book it shows within 1% are sizes it could back, and how much of it is its own token. A CEX publishing no wallets scores 0; a DEX whose collateral is not identified scores the DEXes' median.":
-    "取引所が保有する資産で、DefiLlama のデータを使います：CEX はオンチェーンで追跡されているウォレット（自社トークンを除く）、DEX はプロトコルの担保です。マーケットメイカーの資金は別の場所にあることもあるため、DEX の担保は下限値です。3分の2は最大の取引所と比べた規模、3分の1は、建玉、1日の出来高、1%以内に表示している板がその保有資産で裏付けられる規模かどうかと、保有資産のうち自社トークンが占める割合です。ウォレットを公開していない CEX は0、担保を特定できない DEX は DEX の中央値になります。",
   "What a market order costs, from each exchange's book every ten minutes over seven days: $10k all in (the published standard taker fee and the walk through the book), and what $10k and $100k pay beyond the mid, each against the cheapest exchange. DefiLlama also scores markouts and fills against the quote; those need trades, which this site does not record, so their weight goes to cost and slippage.":
     "成行注文にかかるコストで、各取引所の板を7日間、10分ごとに読み取って算出します：$10k の総コスト（公表されている標準テイカー手数料と、板を食っていく分）と、$10k と $100k の注文がミッド価格より余分に支払う額を、それぞれ最安の取引所と比較します。DefiLlama はマークアウトと気配値に対する約定価格も採点しますが、これには取引データが必要で、当サイトは記録していないため、その重みはコストとスリッページに回します。",
   "Open interest, credited up to three times clean reserves, and a day's volume, credited up to five times open interest, each against the leader. An exchange that publishes no open interest is scored on volume alone, credited up to three times clean reserves.":
     "建玉（自社トークンを除いた準備金の3倍まで計上）と1日の出来高（建玉の5倍まで計上）を、それぞれ首位の取引所と比較します。建玉を公表していない取引所は出来高のみで評価し、自社トークンを除いた準備金の3倍まで計上します。",
-  "Depth within 0.1% of the mid across the twelve majors, credited up to a tenth of each market's open interest, 2% of the exchange's daily volume and 5% of its clean reserves; and breadth, how many of the twelve hold $100k within 0.1%. Halved for a CEX publishing no reserves.":
-    "主要12銘柄のミッド価格から0.1%以内の板の厚み（各銘柄の建玉の10分の1、取引所の1日の出来高の2%、自社トークンを除いた準備金の5%まで計上）と、広がり（12銘柄のうち0.1%以内に $100k 以上ある銘柄の数）です。準備金を公開していない CEX はこの柱のスコアが半分になります。",
   "These are this site's grades by DefiLlama's method, not DefiLlama's scores. What exchanges report about themselves counts only as far as it can be checked: open interest up to three times reserves, volume up to five times open interest. Reputation, age, brand and listings count not at all.":
     "これは DefiLlama の手法による当サイトの評価であり、DefiLlama のスコアではありません。取引所が自ら公表する数値は、確認できる範囲でしか数えません：建玉は準備金の3倍まで、出来高は建玉の5倍までです。評判、運営年数、ブランド、上場銘柄は一切数えません。",
   // the table's cells and tiles
@@ -82,8 +75,6 @@ export const exchanges: Catalog = {
   Grade: "評価",
   "This site's grade after DefiLlama's REAL score: reserves, execution, activity and liquidity. A grade opens its breakdown":
     "DefiLlama の REAL スコアにならった当サイトの評価：準備金、執行、活況度、流動性。評価をクリックすると内訳を表示します",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain without its own token, a DEX's protocol collateral":
-    "取引所の保有資産（DefiLlama より）：CEX はオンチェーンで追跡されているウォレット（自社トークンを除く）、DEX はプロトコルの担保",
   "Cost to trade $10k": "$10k の取引コスト",
   "A $10k market order all in: the published standard taker fee plus what the book makes it pay beyond the mid":
     "$10k の成行注文の総コスト：公表されている標準テイカー手数料に、板を食うことでミッド価格より余分に支払う分を加えたもの",
@@ -113,8 +104,6 @@ export const exchanges: Catalog = {
   "Order books measured since {date}; figures are the medians of the last seven days.":
     "{date} から板を計測しています。数値は直近7日間の中央値です。",
   "Order books are not measured yet.": "板はまだ計測していません。",
-  "Reserves: DefiLlama, read every six hours.":
-    "準備金は DefiLlama から6時間ごとに取得しています。",
   "Reserves are not available right now; the grade goes on without them.":
     "準備金は現在取得できません。評価は準備金を除いて算出しています。",
   "* No published taker fee found for {venues}: the site's default of {bps} bp is used.":
@@ -143,8 +132,6 @@ export const exchanges: Catalog = {
   "Book reach": "板の到達範囲",
   "Snapshots in the last seven days": "直近7日間のスナップショット数",
   Samples: "サンプル数",
-  "Medians of the last seven days of snapshots of {venue}'s public order book, every ten minutes; the costs are the book's, not fills. Reserves are DefiLlama's.":
-    "{venue} の公開板を10分ごとに記録した直近7日間のスナップショットの中央値です。コストは板から算出したもので、実際の約定ではありません。準備金は DefiLlama のデータです。",
   "Quarantined: left out of the default rankings. {evidence}":
     "隔離中：既定のランキングから除外。{evidence}",
   Quarantined: "隔離中",
@@ -152,4 +139,34 @@ export const exchanges: Catalog = {
     "隔離中：{venues}。取引所レビューの検査に通らなかったため（資金調達率が他の取引所の写しである、または出来高や建玉が準備金で裏付けられる規模を大きく超える）、データは引き続き収集しここに表示していますが、スクリーナーとアービトラージの既定のランキングからは外しています。ランキングに含めるには取引所の選択でチェックしてください。",
   "Crypto exchange rankings: fees, liquidity and reserves":
     "暗号資産取引所ランキング：手数料、流動性、準備金",
+  // English fallback for the reserve-disclosure strings added by the 2026-12-13 merge;
+  // translate these in the next locale pass.
+  "Coinbase custody disclosure": "Coinbase custody disclosure",
+  "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.":
+    "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.",
+  "Coinbase SEC filing": "Coinbase SEC filing",
+  "Kraken proof of reserves": "Kraken proof of reserves",
+  "Kraken reported these reserve ratios for covered assets as of {date}.":
+    "Kraken reported these reserve ratios for covered assets as of {date}.",
+  "Kraken’s reserve report": "Kraken’s reserve report",
+  "{usd} credited from CoinMarketCap’s published wallet sample":
+    "{usd} credited from CoinMarketCap’s published wallet sample",
+  "Reserve coverage missing": "Reserve coverage missing",
+  "Provisional grade based on execution, activity and liquidity.":
+    "Provisional grade based on execution, activity and liquidity.",
+  "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.":
+    "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.",
+  "View disclosure": "View disclosure",
+  "CoinMarketCap reports {total} total": "CoinMarketCap reports {total} total",
+  "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.":
+    "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.",
+  "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.":
+    "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.",
+  Provisional: "Provisional",
+  "Tracked CEX wallets or DEX protocol collateral":
+    "Tracked CEX wallets or DEX protocol collateral",
+  "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.":
+    "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.",
+  "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.":
+    "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.",
 };

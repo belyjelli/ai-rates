@@ -2,6 +2,19 @@ import type { Catalog } from "../../i18n";
 
 /** Japanese: the Holdings section (web/holdings.ts, holdings-investor.ts, holdings-rank.ts, holdings-charts.ts). */
 export const holdings: Catalog = {
+  // Reported trading accounts.
+  "No public wallet": "公開ウォレットなし",
+  "Reported trading accounts": "報告された取引アカウント",
+  "Examples grouped by venue, with reported profit and public account links where available.":
+    "取引所ごとにまとめた例。報告された損益と公開アカウントへのリンクがある場合は表示します。",
+  venue: "取引所",
+  "trader / account": "トレーダー / アカウント",
+  wallet: "ウォレット",
+  "reported PnL": "報告損益",
+  context: "背景",
+  "User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.":
+    "2026年12月初旬およびそれ以前のスナップショットに基づくユーザー提供の推定値です。数値とアカウントの表記は独立して検証または更新されていません。損益の期間と算出方法はそれぞれ異なり、純資産を示すものではありません。一部だけのアドレスではアカウントを特定できません。Kalshi は公開オンチェーンウォレットを提供していません。取引所間の関連が確認されない限り、アカウントは別々に表示します。過去の結果は将来の結果を予測するものではありません。",
+
   "No tracked investor holds {ticker}.": "{ticker} を保有する追跡中の投資家はいません。",
   "No investor {slug}.": "投資家 {slug} は見つかりません。",
   chair: "会長",

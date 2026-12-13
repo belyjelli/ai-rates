@@ -23,6 +23,7 @@ import { SITE_ORIGIN } from "./layout";
 const LOCALIZED_SECTIONS: ReadonlySet<string> = new Set([
   "",
   "screener",
+  "insights",
   "rates",
   "arbitrage",
   "chart",
@@ -60,6 +61,7 @@ export function splitLocalePath(pathname: string): { locale: Locale; path: strin
 
 /** The address of `path` in `locale`: English is the bare path, the others are prefixed. */
 export function localizedPath(locale: Locale, path: string): string {
+  if (path.split(/[/?#]/)[1] === "insights" && locale !== "zh") return path;
   if (locale === DEFAULT_LOCALE || !isLocalizable(path)) return path;
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }
@@ -77,7 +79,7 @@ export function routeLocale(request: Request): LocaleRoute | null {
   const url = new URL(request.url);
   const split = splitLocalePath(url.pathname);
   if (!split) return null;
-  if (split.locale === DEFAULT_LOCALE || !isLocalizable(split.path)) {
+  if (split.locale === DEFAULT_LOCALE || localizedPath(split.locale, split.path) === split.path) {
     const location = `${split.path}${url.search}`;
     return {
       kind: "redirect",
@@ -119,7 +121,7 @@ export function localizeSwitch(response: Response, request: Request): Response {
 
 /** The <link rel="alternate" hreflang> set for a translated page's canonical path. */
 export function hreflangLinks(path: string): string {
-  const links = LOCALES.map(
+  const links = (path === "/insights" ? (["en", "zh"] as const) : LOCALES).map(
     (locale) =>
       `<link rel="alternate" hreflang="${LOCALE_INFO[locale].htmlLang}" href="${SITE_ORIGIN}${localizedPath(locale, path)}">`,
   );

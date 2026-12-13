@@ -27,6 +27,12 @@ import {
   stockPage,
 } from "./holdings-data";
 import { RETAIL_TAKER_BPS } from "./retail-fees";
+import {
+  compareWhaleVenues,
+  readWallReplay,
+  type WallReplay,
+  type WhaleComparison,
+} from "./whale-comparison";
 
 /** Markets whose latest snapshot is older than this are treated as not live. */
 export const FRESH_INTERVAL = "5 minutes";
@@ -1610,6 +1616,8 @@ export interface GammaData {
 }
 
 export interface WhaleData {
+  comparison?: WhaleComparison[];
+  replay?: WallReplay | null;
   /** Every market tracked on the venue, by rank, with the picker's figures. */
   markets: WhaleMarket[];
   /** Every venue that tracks the asked asset, for the venue switch. */
@@ -1911,6 +1919,7 @@ export interface DataSource {
     barMinutes: number;
     /** Include pulled walls. They are most rows (about 110,000 a day across the forty markets). */
     pulled: boolean;
+    wallKey?: string;
   }): Promise<WhaleData>;
   /** Fear/greed readings over the trailing window, oldest first, for the /sentiment chart. */
   sentimentHistory(hours: number): Promise<SentimentPoint[]>;
@@ -3184,7 +3193,10 @@ const wallStats = (sql: postgres.Sql, currency: string) =>
     FROM gamma_wall_stats
     WHERE currency = ${currency}`;
 
-export function createDataSource(connect: () => postgres.Sql): DataSource {
+export function createDataSource(
+  connect: () => postgres.Sql,
+  connectMembership: () => postgres.Sql = connect,
+): DataSource {
   const source: DataSource = {
     bahtSpot() {
       // A daily fallback can be stamped at midnight. Only timed interbank quotes qualify.
@@ -4166,7 +4178,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
     },
 
     async recentCascades(hours) {
-      const sql = connect();
+      const sql = connectMembership();
       // The member site writes these (profitlock-member src/cascades/); this role is granted SELECT on
       // this one table of its schema and nothing else there.
       const rows = await sql<StoredCascade[]>`
@@ -4733,7 +4745,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       return [...rows];
     },
 
-    async whales({ venue, base, assetClass, windowHours, barMinutes, pulled }) {
+    async whales({ venue, base, assetClass, windowHours, barMinutes, pulled, wallKey }) {
       const sql = connect();
       // Every venue's tracked markets (80 rows at most), with the picker's figures for this venue's:
       // last price and 24-hour change from the stored candles, walls resting now, and the last
@@ -4804,8 +4816,9 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
       // more than ten to one, and under one shared LIMIT they pushed resting walls off the page (ZEC
       // showed 3 of its 27 on 2026-10-11).
       const symbol = market.venue_symbol;
-      const [candles, walls, pulledWalls, trades, tallyRows] = await Promise.all([
-        sql<WhaleCandle[]>`
+      const [candles, walls, pulledWalls, trades, tallyRows, comparison, replay] =
+        await Promise.all([
+          sql<WhaleCandle[]>`
           SELECT date_bin(make_interval(mins => ${barMinutes}), open_time, TIMESTAMPTZ '2000-01-01')
                    AS open_time,
                  (array_agg(open ORDER BY open_time))[1]::float8 AS open,
@@ -4818,7 +4831,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
             AND open_time >= now() - make_interval(hours => ${windowHours})
           GROUP BY 1
           ORDER BY 1`,
-        sql<WhaleWall[]>`
+          sql<WhaleWall[]>`
           SELECT side, price::float8 AS price, first_seen, last_seen,
                  start_usd::float8 AS start_usd, peak_usd::float8 AS peak_usd,
                  current_usd::float8 AS current_usd, status, ended_at, orders
@@ -4827,8 +4840,8 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
             AND last_seen >= now() - make_interval(hours => ${windowHours})
           ORDER BY (status = 'open') DESC, peak_usd DESC
           LIMIT 400`,
-        pulled
-          ? sql<WhaleWall[]>`
+          pulled
+            ? sql<WhaleWall[]>`
               SELECT side, price::float8 AS price, first_seen, last_seen,
                      start_usd::float8 AS start_usd, peak_usd::float8 AS peak_usd,
                      current_usd::float8 AS current_usd, status, ended_at, orders
@@ -4837,8 +4850,8 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
                 AND last_seen >= now() - make_interval(hours => ${windowHours})
               ORDER BY peak_usd DESC
               LIMIT 300`
-          : Promise.resolve([] as WhaleWall[]),
-        sql<WhaleTrade[]>`
+            : Promise.resolve([] as WhaleWall[]),
+          sql<WhaleTrade[]>`
           SELECT side, price::float8 AS price, traded_at, notional_usd::float8 AS notional_usd, fills,
                  taker
           FROM whale_trades
@@ -4846,7 +4859,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
             AND traded_at >= now() - make_interval(hours => ${windowHours})
           ORDER BY notional_usd DESC
           LIMIT 200`,
-        sql<{ kind: string; n: number; usd: number }[]>`
+          sql<{ kind: string; n: number; usd: number }[]>`
           SELECT status AS kind, count(*)::int AS n, 0::float8 AS usd
           FROM whale_orders
           WHERE venue_id = ${venue} AND venue_symbol = ${symbol} AND status IN ('filled', 'pulled')
@@ -4858,7 +4871,9 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
           WHERE venue_id = ${venue} AND venue_symbol = ${symbol}
             AND traded_at >= now() - make_interval(hours => ${windowHours})
           GROUP BY side`,
-      ]);
+          compareWhaleVenues(sql, market, windowHours),
+          wallKey ? readWallReplay(sql, venue, market, wallKey, windowHours) : null,
+        ]);
       const count = (kind: string) => tallyRows.find((r) => r.kind === kind);
       const tally: WhaleTally = {
         filled: count("filled")?.n ?? 0,
@@ -4874,6 +4889,8 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
         market,
         candles: [...candles],
         walls: [...walls, ...pulledWalls],
+        comparison: [...comparison],
+        ...(wallKey ? { replay } : {}),
         trades: [...trades],
         tally,
       };

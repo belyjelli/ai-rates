@@ -136,8 +136,10 @@ import {
 } from "./params";
 import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
+import type { Study } from "./settled-insights";
 
 export interface AppDeps {
+  publicStudy?: () => Promise<Study | null>;
   data: DataSource;
   now: () => number;
   log?: (message: string) => void;
@@ -164,8 +166,8 @@ export interface AppDeps {
    */
   hyperliquid?: HyperliquidSource;
   /**
-   * Polymarket's and Kalshi's public reads (app/bets.ts), for the homepage's prediction-market
-   * section. Absent means that section says the markets could not be read.
+   * Market reads for the homepage's prediction section (app/bets.ts). Absent means that section
+   * says the markets could not be read.
    */
   bets?: BetsSource;
   /** Predict.fun's current crypto rounds, shared across all Worker locations. */
@@ -810,6 +812,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           windowHours: hours,
           barMinutes,
           pulled: params.pulled,
+          ...(url.searchParams.has("wall") ? { wallKey: url.searchParams.get("wall") ?? "" } : {}),
         }),
         gexBook ? deps.data.gamma({ currency: gexBook, scope: "all" }).catch(() => null) : null,
       ]);
@@ -1154,7 +1157,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         now,
       };
       if (panel !== null) return page(() => liquidationsPanel(view, panel));
-      return page(() => liquidations({ ...view, overview, active: address ? "price" : "whales" }));
+      const study = await deps.publicStudy?.().catch(() => null);
+      return page(() =>
+        liquidations({ ...view, study, overview, active: address ? "price" : "whales" }),
+      );
     }
 
     // Holdings (web/holdings.ts): the idea grid with its topics, each investor's page and each

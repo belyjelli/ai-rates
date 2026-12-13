@@ -8,6 +8,20 @@ import type { Catalog } from "../../i18n";
  * Taker-Verkauf, as German-speaking traders say it.
  */
 export const whales: Catalog = {
+  "Bybit tracks the nearest 1,000 price levels per side for BTC, ETH and SOL. A wall must rest for a minute. Taker bursts group trades by side and millisecond.":
+    "Auf Bybit werden für BTC, ETH und SOL die nächsten 1.000 Preisstufen je Seite erfasst. Eine Wand muss eine Minute bestehen. Taker-Trades werden nach Seite und Millisekunde gruppiert.",
+  "Wall unavailable in this window.":
+    "Für dieses Zeitfenster liegen keine Daten zu dieser Wand vor.",
+  "Large opposing taker bursts within 0.1% of the level in {window}: {usd}. Up to five nearby liquidations are shown.":
+    "Große gegenläufige Taker-Trades innerhalb von 0,1 % des Niveaus in {window}: {usd}. Bis zu fünf Liquidationen nahe dem Niveau werden angezeigt.",
+  "Likely filled at the touch": "Bei Berührung vermutlich ausgeführt",
+  "Wall replay": "Verlauf der Wand",
+  "Coverage unconfirmed": "Abdeckung unbestätigt",
+  "Book checked": "Buch geprüft",
+  "Wall floor": "Mindestgröße einer Wand",
+  "Nearest ask wall": "Nächste Verkaufswand",
+  "Nearest bid wall": "Nächste Kaufwand",
+  "Compare venues": "Börsen vergleichen",
   "{asset} is not one of the markets tracked on {venue}.":
     "{asset} gehört nicht zu den Märkten, die auf {venue} beobachtet werden.",
   whales: "Wale",
@@ -68,8 +82,8 @@ export const whales: Catalog = {
     "Die vierzig Märkte sind die vierzig größten nach Open Interest, summiert über alle Börsen, die wir erfassen, gelesen auf Binance. Die Schwelle wächst mit diesem Open Interest. Nach jedem Neustart des Collectors lernt das Buch preisferne Niveaus neu, sobald sie sich ändern, daher können die ältesten fernen Wände ein bis zwei Stunden brauchen, bis sie wieder erscheinen.",
   "Whale orders": "Wal-Orders",
   "whale orders": "Wal-Orders",
-  "Large resting limit orders and large market orders on Binance and Hyperliquid futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
-    "Große ruhende Limit-Orders und große Market-Orders auf Binance- und Hyperliquid-Futures, über den Preis gezeichnet: wo die Wände liegen, wie groß sie sind, ob sie ausgeführt oder zurückgezogen wurden und wer sie traf.",
+  "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.":
+    "Große ruhende Limit-Orders und große Market-Orders auf Binance- und Hyperliquid / Bybit-Futures, über den Preis gezeichnet: wo die Wände liegen, wie groß sie sind, ob sie ausgeführt oder zurückgezogen wurden und wer sie traf.",
   "The whale-order feed has not ranked its markets yet. It does so within a few minutes of starting.":
     "Der Wal-Order-Feed hat seine Märkte noch nicht gereiht. Das passiert wenige Minuten nach dem Start.",
   "Resting now": "Jetzt im Buch",

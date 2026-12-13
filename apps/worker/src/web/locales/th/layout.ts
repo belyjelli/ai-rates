@@ -7,6 +7,10 @@
 import type { Catalog } from "../../i18n";
 
 export const layout: Catalog = {
+  "Subscribe to liquidation cascade alerts on Telegram":
+    "สมัครรับการแจ้งเตือนการชำระบัญชีต่อเนื่องทาง Telegram",
+  "cascade alerts": "แจ้งเตือนการชำระบัญชีต่อเนื่อง",
+
   // web/format.ts
   "{s}s": "{s} วิ",
   "{m}m": "{m} นาที",
@@ -38,6 +42,7 @@ export const layout: Catalog = {
     "UTC เวลาที่ใช้ในรอบจ่าย Funding คลิกเพื่อดูเวลาท้องถิ่น",
   filter: "กรอง",
   login: "เข้าสู่ระบบ",
+  "farm rates": "ผลตอบแทนฟาร์ม",
   telegram: "telegram",
   "Join the airrates group on Telegram: @airratesnet": "เข้ากลุ่ม airrates บน Telegram: @airratesnet",
   status: "สถานะ",

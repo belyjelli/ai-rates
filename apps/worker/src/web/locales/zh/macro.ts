@@ -569,8 +569,8 @@ export const macro: Catalog = {
   "Most traded in the last 24 hours": "过去 24 小时成交最多",
   "No open question on Polymarket or Kalshi right now.":
     "Polymarket 和 Kalshi 目前没有未结的问题。",
-  "Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
-    "价格和成交量来自 Polymarket 和 Kalshi，读取于 {time}。概率是 Yes 份额的价格，是人群正在支付的价格，不是我们的预测。",
+  "Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
+    "价格和成交量来自 Polymarket、Kalshi 和 Predict.fun，读取于 {time}。概率是 Yes 份额的价格，是人群正在支付的价格，不是我们的预测。",
   // The homepage section's automatic pin (web/bets.ts, app/pin-finder.ts).
   "Picked automatically until {date}": "自动置顶至 {date}",
   "A story across {n} questions": "横跨 {n} 个问题的事件",

@@ -7,6 +7,9 @@
 import type { Catalog } from "../../i18n";
 
 export const layout: Catalog = {
+  "Subscribe to liquidation cascade alerts on Telegram": "在 Telegram 订阅爆仓瀑布提醒",
+  "cascade alerts": "瀑布提醒",
+
   // web/format.ts
   "{s}s": "{s}秒",
   "{m}m": "{m}分",
@@ -38,6 +41,7 @@ export const layout: Catalog = {
     "UTC，资金费率按此时间结算。点击切换为本地时间。",
   filter: "筛选",
   login: "登录",
+  "farm rates": "挖矿收益率",
   telegram: "电报群",
   "Join the airrates group on Telegram: @airratesnet": "加入 airrates 的 Telegram 群：@airratesnet",
   status: "状态",

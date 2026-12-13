@@ -18,8 +18,8 @@ import { MONTHS } from "./slot-chart";
  *
  * WHY ON THE HOMEPAGE. Owner, 2026-11-18: a section for the bets people are most interested in, with
  * Jensen Huang's return to NVIDIA (Polymarket's busiest non-sports question that day, $2.0M in 24
- * hours) pinned for a week, Kalshi beside Polymarket, above the widest spreads. Where the money goes
- * on these markets is a read of what traders are watching, beside what they pay in funding.
+ * hours) pinned for a week, Kalshi beside Polymarket, above the widest spreads. These prices are
+ * what traders are paying for event outcomes, alongside AirRates' separate market data.
  *
  * LOADED AFTER THE PAGE. The homepage is the database's page; the venues are a second, slower source
  * (about 2 s for a cold read), so the section ships as THE loading animation (chart-skeleton.ts) and
@@ -28,15 +28,16 @@ import { MONTHS } from "./slot-chart";
 
 export const BETS_PATH = "/data/bets";
 
-const MINUS = "−";
-/** The chart's lines, in the funding chart's order: none is the long or short colour. */
-const COLOURS = ["var(--accent)", "var(--warn)", "var(--em)", "var(--cyan)"];
-const DAY_MS = 86_400_000;
-const VENUE_NAME: Record<BetVenue, string> = { polymarket: "Polymarket", kalshi: "Kalshi" };
 const VENUE_HOME: Record<BetVenue, string> = {
   polymarket: "https://polymarket.com/",
   kalshi: "https://kalshi.com/",
 };
+const VENUE_NAME: Record<BetVenue, string> = { polymarket: "Polymarket", kalshi: "Kalshi" };
+
+const MINUS = "−";
+/** The chart's lines, in the funding chart's order: none is the long or short colour. */
+const COLOURS = ["var(--accent)", "var(--warn)", "var(--em)", "var(--cyan)"];
+const DAY_MS = 86_400_000;
 
 /** A probability as a whole percent, a sliver as "<1%". */
 const prob = (p: number) =>
@@ -259,7 +260,7 @@ export function betsFragment(read: BetsRead): string {
   return `<div class="bets-cards${cards.length > 1 ? " bets-two" : ""}">${cards.join("")}</div>
 ${predict}
 ${table(read.events)}
-<p class="notes">${tr("Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.", { time: timeTag(read.readAt, "hm") })}</p>`;
+<p class="notes">${tr("Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.", { time: timeTag(read.readAt, "hm") })}</p>`;
 }
 
 /** BETS_PATH's response: kept five minutes at the edge, as the read behind it is. */

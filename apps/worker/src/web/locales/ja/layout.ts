@@ -9,6 +9,9 @@
 import type { Catalog } from "../../i18n";
 
 export const layout: Catalog = {
+  "Subscribe to liquidation cascade alerts on Telegram": "Telegram で清算カスケード通知を購読",
+  "cascade alerts": "カスケード通知",
+
   // web/format.ts
   "{s}s": "{s}秒",
   "{m}m": "{m}分",
@@ -40,6 +43,7 @@ export const layout: Catalog = {
     "UTC（資金調達料の精算に使われる時刻）。クリックでローカル時刻に切り替え。",
   filter: "フィルター",
   login: "ログイン",
+  "farm rates": "ファーミング利回り",
   telegram: "Telegram",
   "Join the airrates group on Telegram: @airratesnet":
     "Telegram の airrates グループに参加：@airratesnet",
