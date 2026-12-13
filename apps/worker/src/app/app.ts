@@ -1586,7 +1586,8 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
 
     if (path === "/v1/screener") {
       const filters = parseScreenerFilters(url.searchParams);
-      const pairs = await deps.data.screener(filters);
+      // The page joins an FX pair quoted the other way; the API must return the same pairs.
+      const pairs = await deps.data.screener(filters, { crossFx: true });
       return json({ filters, query: filtersToQuery(filters), count: pairs.length, pairs });
     }
 
@@ -1681,9 +1682,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     }
     if (path === "/v1/arbitrage") {
       const params = parseArbitrageParams(url.searchParams);
+      // The page joins an FX pair quoted the other way; the API must return the same pairs.
       // The size a gap is good for belongs to the paid version, so the public rows carry neither
       // it nor the two side depths it is the smaller of.
-      const rows = (await deps.data.arbitrage(params)).map(
+      const rows = (await deps.data.arbitrage(params, { crossFx: true })).map(
         ({ buy_depth_usd, sell_depth_usd, thinner_depth_usd, ...row }) => row,
       );
       return json({ params, query: arbitrageToQuery(params), count: rows.length, rows });

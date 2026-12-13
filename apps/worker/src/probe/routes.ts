@@ -1,4 +1,5 @@
 import { VENUES } from "@ai-rates/venues";
+import { adminCredentials, askForCredentials, authorized } from "../referrals/auth";
 import { renderProbePage } from "./render";
 import { ALL_RUNNERS, DEFAULT_RUNNER, runnerStub } from "./runners";
 
@@ -26,6 +27,12 @@ export async function handleProbe(request: Request, env: Env): Promise<Response 
     case "GET /v1/probe":
       return noStore(await latestSnapshots(env));
     case "POST /v1/probe/run": {
+      // The probe starts outbound requests to every venue. It is an admin operation, not a public
+      // one: missing or weak admin credentials refuse everyone rather than opening the route.
+      const credentials = adminCredentials(env.ADMIN_USER, env.ADMIN_PASSWORD);
+      if (!credentials || !(await authorized(request, credentials))) {
+        return askForCredentials();
+      }
       const allowed = await runnerStub(env, DEFAULT_RUNNER).claimCooldown(
         "manual-run",
         MANUAL_RUN_COOLDOWN_MS,
