@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Overview } from "../app/data";
 import { CHANGELOG, press } from "./press";
+import { TIMELINE_CSS } from "./timeline";
 
 const NOW = Date.parse("2026-09-14T12:00:00Z");
 const overview: Overview = {
@@ -56,6 +57,11 @@ describe("press", () => {
     expect(html).toContain("Recent changes");
     // The history is the activity-log timeline: date on the left, a dot and line, the entry right.
     expect(html).toContain('<ol class="press-log agent-activity-log-timeline"');
+    // The rail's structure is the mentions panel's, shared from web/timeline.ts and not repeated
+    // here: a page that sized its own time column broke the line between a one-digit day and a
+    // two-digit one.
+    expect(html).toContain(TIMELINE_CSS);
+    expect(html).toContain("grid-template-columns:subgrid");
     expect(html).toContain(
       '<time class="agent-activity-log-time" datetime="2026-09-13">Sep 13, 2026</time>',
     );

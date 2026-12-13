@@ -23,10 +23,11 @@ import { timeTag } from "./localtime";
  * components/agent/AgentActivityLogTimeline.tsx), time on the left, a track of dots down the middle,
  * and a badge over a paragraph on the right, newest first. This site has no React, so the same
  * markup is written out here, and the component's styles are brought over under the same class
- * names in MENTIONS_CSS with its terminal colours exchanged for the site's theme variables. Where
- * the activity log shows "Open Long" or "Close Long" in a badge, a mention shows the account that
- * posted and an ETF flow shows the funds that moved. A bull or bear badge is a later enhancement
- * (plans/airrates _improvement.txt): the sheet does not say which a post is.
+ * names: the structure in web/timeline.ts, shared with the Press releases page, and the panel's own
+ * additions in MENTIONS_CSS, with its terminal colours exchanged for the site's theme variables.
+ * Where the activity log shows "Open Long" or "Close Long" in a badge, a mention shows the account
+ * that posted and an ETF flow shows the funds that moved. A bull or bear badge is a later
+ * enhancement (plans/airrates _improvement.txt): the sheet does not say which a post is.
  *
  * THE MARKERS are drawn by the trading chart itself (web/kchart.ts, a host's kcMentions), which
  * places one on each bar holding a post. The chart's library offers no event on a marker in the
@@ -317,7 +318,7 @@ export const MENTIONS_SCRIPT = `(() => {
   });
 })();`;
 
-/** The dropdown's own styles, and the activity log's timeline as the panel draws it. */
+/** The dropdown's own styles; the timeline's structure is web/timeline.ts, shared with Press releases. */
 export const MENTIONS_CSS = `.wh-controls:has(.cvd-mentions){position:relative}
 /* At the right end of the chart's controls row, in the space the interval strip leaves: the row is
    the asset picker, Fund flow, Detail, the intervals, then this. */
@@ -335,20 +336,16 @@ export const MENTIONS_CSS = `.wh-controls:has(.cvd-mentions){position:relative}
 .cvd-mentions-panel .member-lock-ways{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .cvd-mentions-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0;font-size:12px}
 .cvd-mentions-switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-/* The activity log's timeline (product-app packages/mormv1 components/agent/agent.css) under the
+/* The activity-log timeline (product-app packages/mormv1 components/agent/agent.css) under the
    same class names, its terminal colours exchanged for the site's theme variables so every theme
-   re-colours it. An account is a name, so its badge takes the page's own type: the site's button
-   rule (layout.ts) would otherwise shout it in capitals. */
-.cvd-mentions-view .agent-activity-log-badge{font:inherit;font-size:11px;font-weight:500;line-height:1.3;text-transform:none;letter-spacing:0}
-.cvd-mentions-view .agent-activity-log-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:visible}
-.cvd-mentions-view .agent-activity-log-item{display:grid;grid-template-columns:auto 20px minmax(0,1fr);gap:8px;padding:10px 4px;align-items:start;position:relative;border-radius:4px}
+   re-colours it. Its structure is web/timeline.ts, which the Press releases page draws too; here
+   only the panel's padding and the entry a chart icon jumped to are added. An account is a name, so
+   its badge takes the page's own type: the site's button rule (layout.ts) would otherwise shout it
+   in capitals. */
+.cvd-mentions-view .agent-activity-log-timeline{--tl-pad:10px}
+.cvd-mentions-view .agent-activity-log-item{border-radius:4px}
 .cvd-mentions-view .agent-activity-log-item.on{background:rgba(var(--accent-rgb),.07)}
-.cvd-mentions-view .agent-activity-log-track{position:relative;display:flex;justify-content:center;align-self:stretch;padding-top:6px}
-.cvd-mentions-view .agent-activity-log-track-line{position:absolute;top:10px;left:50%;width:1px;transform:translateX(-50%);background:rgba(var(--ink-rgb),.5);pointer-events:none;z-index:0;bottom:-30px}
-.cvd-mentions-view .agent-activity-log-dot{position:relative;width:8px;height:8px;border-radius:50%;flex-shrink:0;z-index:1;background:rgba(var(--ink-rgb),.5)}
-.cvd-mentions-view .agent-activity-log-dot--latest{background:var(--accent)}
-.cvd-mentions-view .agent-activity-log-body{min-width:0;display:flex;flex-direction:column;gap:6px}
-.cvd-mentions-view .agent-activity-log-time{font:11px var(--mono);font-variant-numeric:tabular-nums;color:rgba(var(--ink-rgb),.75);white-space:nowrap;text-align:right;justify-self:end}
+.cvd-mentions-view .agent-activity-log-badge{font:inherit;font-size:11px;font-weight:500;line-height:1.3;text-transform:none;letter-spacing:0}
 .cvd-mentions-view .agent-activity-log-badge{display:inline-flex;align-items:center;align-self:flex-start;width:fit-content;max-width:100%;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500;line-height:1.3;border:none;flex-shrink:0}
 .cvd-mentions-view .agent-activity-log-badge--brand{color:var(--accent);background:rgba(var(--accent-rgb),.14);cursor:pointer}
 .cvd-mentions-view .agent-activity-log-badge--brand:hover{filter:brightness(1.08)}

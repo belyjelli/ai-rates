@@ -35,7 +35,7 @@ import { CHART_SKELETON_JS } from "./chart-skeleton";
 import { ageText, aprTone, esc, formatApr, formatPrice, formatUsd, LOCK_ICON } from "./format";
 import { FUND_CSS, FUND_SCRIPT, fundPanel } from "./fund-flow";
 import { helpHeading } from "./help";
-import { msg, tr, trMsg, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg } from "./i18n";
 import { icon } from "./icons";
 import {
   KC_HOST,
@@ -64,6 +64,7 @@ import {
   slotCursorSwitch,
   slotData,
 } from "./slot-chart";
+import { TIMELINE_CSS } from "./timeline";
 import { HIP3_VENUE_IDS, venueCountTag, venueName, venuesByKind } from "./venues";
 
 /**
@@ -1821,7 +1822,7 @@ ${tiles}`;
         },
       )}</p><p>${tr("A currency pair that no exchange trades, USD/CNY and USD/HKD among them, is listed with its interbank rate instead: quoted every five minutes, with no taker flow, so its row has no CVD and its chart is the rate alone.")}</p><p>${tr("Each key above the chart says how many venues its line sums for this asset; hover it for their names. Spot covers crypto and stocks: a stock's spot books are its tokenized shares (xStocks, Ondo and the like) on the collected exchanges, counted only while they trade at the stock's own price. Commodities and indices show futures only. Spot and futures each have a pane, because their sizes differ by an order of magnitude on most assets. The histogram under them is the delta: each bar's spot and futures net summed.")}</p><p>${tr("Price is the busiest polled market's own candle. Each pane has its own scale, so where lines cross means nothing. Drag to look back, wheel or pinch to zoom, and hover a candle to read it in the box beside it; on a phone, tap.")}</p><p>${tr("The asset button beside the intervals opens the screener: every polled asset's taker flow over the window. Pick one to chart it, find a ticker in its box, or sort by a heading. Change is the busiest polled market's first to last close in the window. History is uneven by venue: Binance, Aster, Gate and Bitget publish weeks of it and OKX five days, while every other venue, spot books other than Binance's included, is counted from its live trades since 28 October 2026, so older bars sum fewer venues.")}</p><p>${tr("Detail, beside Fund flow, puts the asset's own figures where the chart and the market's tiles are, over the same window: its futures and spot CVD, whether it diverged, the exchanges that bought and sold it most, its open interest, funding and market cap; then its signal over every interval's span, and its flow exchange by exchange. Chart brings the chart back.")}</p><p>${tr("The venues that publish statistics release each 5-minute bucket after it closes, so the newest bar holds only the live tapes for a few minutes.")}</p>`,
     )}
-<style>${FUND_CSS}${DETAIL_CSS}${KIND_CSS}${RATE_CSS}${MENTIONS_CSS}</style>
+<style>${FUND_CSS}${DETAIL_CSS}${KIND_CSS}${RATE_CSS}${TIMELINE_CSS}${MENTIONS_CSS}</style>
 ${cvdAgentBrief(flow, asset, params)}
 <div class="lq-controls wh-controls">${picker}${flow.asset_class === null || rateOnly ? "" : fundPanel(asset, chartClass)}${viewButton}${intervalStrip}${mentions}</div>
 ${data.baht === undefined ? "" : bahtSpotPanel(data.baht, now)}

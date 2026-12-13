@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import type { EtfMentionEvent, MentionEvent, TimelineEntry } from "../app/mentions";
 import { MENTIONS_DAYS, MENTIONS_PATH } from "../app/params";
 import { withLocale } from "./i18n";
-import { MENTIONS_SCRIPT, mentionPreview, mentionsFragment, mentionsPanel } from "./mentions";
+import {
+  MENTIONS_CSS,
+  MENTIONS_SCRIPT,
+  mentionPreview,
+  mentionsFragment,
+  mentionsPanel,
+} from "./mentions";
 
 const AT = Date.parse("2026-12-11T09:30:00Z");
 const NOTE = "(Posted 2026-12-11 17:30 SGT; airrates key moment)";
@@ -73,6 +79,16 @@ describe("the mentions timeline", () => {
       '<button type="button" class="agent-activity-log-badge agent-activity-log-badge--brand"',
     );
     expect(html.indexOf('data-mention="2"')).toBeLessThan(html.indexOf('data-mention="1"'));
+  });
+
+  test("draws the shared rail, not a grid of its own per entry", () => {
+    // web/timeline.ts holds the columns and the line; the panel adds only its padding and the
+    // entry a chart icon jumped to. Two sets of structure were how the rail broke in one place.
+    expect(MENTIONS_CSS).toContain(
+      ".cvd-mentions-view .agent-activity-log-timeline{--tl-pad:10px}",
+    );
+    expect(MENTIONS_CSS).not.toContain("agent-activity-log-item{display:grid");
+    expect(MENTIONS_CSS).not.toContain("agent-activity-log-track-line");
   });
 
   test("shows a post escaped, the sheet's note apart from it, and its tickers as written", () => {

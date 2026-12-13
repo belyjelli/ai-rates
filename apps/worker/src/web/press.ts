@@ -4,6 +4,7 @@ import { esc } from "./format";
 import { helpHeading } from "./help";
 import { currentLocale, msg, tr, trMsg } from "./i18n";
 import { layout } from "./layout";
+import { TIMELINE_CSS } from "./timeline";
 
 /** English, as the changelog is; marked so the version stamp can show them in the reader's language. */
 const MONTHS = [
@@ -742,9 +743,10 @@ ${build.subject ? `<p class="notes">${esc(build.subject)}</p>` : ""}`;
 /**
  * One release as an activity-log timeline entry: the date on the left, a track of dots down the
  * middle, and the headline with its changes on the right. The markup and class names are the
- * mentions panel's timeline (web/mentions.ts, itself the trading app's activity log), so the
- * release page reads like the site's other event lists. Dates and entries stay English; only the
- * badge is translated, so the English marking sits on the headline and the list, not the row.
+ * mentions panel's timeline (web/mentions.ts, itself the trading app's activity log), whose
+ * structure both pages take from web/timeline.ts, so the release page reads like the site's other
+ * event lists. Dates and entries stay English; only the badge is translated, so the English marking
+ * sits on the headline and the list, not the row.
  */
 function releaseEntry(release: Release, latest: boolean, last: boolean, english: boolean): string {
   const lang = english ? "" : ' lang="en"';
@@ -788,7 +790,7 @@ export function press(data: {
     path: "/press-releases",
     overview,
     now,
-    body: `<style>${PRESS_CSS}</style>
+    body: `<style>${TIMELINE_CSS}${PRESS_CSS}</style>
 ${helpHeading("h1", tr("Press releases"), "press", `<p>${tr("What airrates is, which version is running, and what has changed recently.")}</p>`)}
 <section>
 <div class="section-head"><h2>${tr("This version")}</h2></div>
@@ -802,20 +804,15 @@ ${logNote}<ol class="press-log agent-activity-log-timeline" aria-label="${esc(tr
 }
 
 /**
- * The activity log's timeline (web/mentions.ts) scoped to this page. The component's own colours
- * are the site's theme variables, so every theme re-colours it; the headline takes the site's h2
- * type and the changes read as a list under it.
+ * The activity-log timeline (web/timeline.ts) scoped to this page. The component's own colours are
+ * the site's theme variables, so every theme re-colours it; the headline takes the site's h2 type
+ * and the changes read as a list under it. This rule comes after TIMELINE_CSS: it only adds the
+ * page's own measure, type and badge, and narrows the rail on a phone.
  */
-export const PRESS_CSS = `.press-log{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;max-width:96ch}
-.press-log .agent-activity-log-item{display:grid;grid-template-columns:auto 20px minmax(0,1fr);gap:8px;padding:12px 4px;align-items:start;position:relative}
-.press-log .agent-activity-log-track{position:relative;display:flex;justify-content:center;align-self:stretch;padding-top:5px}
-.press-log .agent-activity-log-track-line{position:absolute;top:10px;left:50%;width:1px;transform:translateX(-50%);background:rgba(var(--ink-rgb),.5);pointer-events:none;z-index:0;bottom:-34px}
-.press-log .agent-activity-log-dot{position:relative;width:8px;height:8px;border-radius:50%;flex-shrink:0;z-index:1;background:rgba(var(--ink-rgb),.5)}
-.press-log .agent-activity-log-dot--latest{background:var(--accent)}
-.press-log .agent-activity-log-body{min-width:0;display:flex;flex-direction:column;gap:6px}
-.press-log .agent-activity-log-time{font:11px var(--mono);font-variant-numeric:tabular-nums;color:rgba(var(--ink-rgb),.75);white-space:nowrap;text-align:right;justify-self:end;padding-top:2px}
+export const PRESS_CSS = `.press-log{margin:6px 0 0;max-width:96ch}
+.press-log .agent-activity-log-time{padding-top:2px}
 .press-log .agent-activity-log-badge{display:inline-flex;align-items:center;align-self:flex-start;width:fit-content;max-width:100%;padding:2px 8px;border-radius:6px;font:11px/1.3 var(--mono);border:none;flex-shrink:0;color:var(--accent);background:rgba(var(--accent-rgb),.14)}
 .press-log .press-entry-title{margin:0;font:700 13px/1.35 var(--mono);letter-spacing:.02em}
 .press-log .press-entry-changes{margin:0;padding-left:18px;line-height:1.55;color:rgba(var(--ink-rgb),.78)}
 .press-log .press-entry-changes li+li{margin-top:4px}
-@media (max-width:560px){.press-log .agent-activity-log-item{grid-template-columns:auto 14px minmax(0,1fr);gap:6px}.press-log .agent-activity-log-time{font-size:10px}}`;
+@media (max-width:560px){.press-log{--tl-rail:14px;column-gap:6px}.press-log .agent-activity-log-time{font-size:10px}}`;
