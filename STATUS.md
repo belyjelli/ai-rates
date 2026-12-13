@@ -4,27 +4,31 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
-## Release state
+## 2026-12-13 close-out
 
-The source tree that produced the live cutover deploy is now committed and has a draft PR:
+All four release PRs merged and the deployables are live:
 
-- AirRates: <https://github.com/belyjelli/ai-rates/pull/1>
-  (`codex/airrates-release-20261213`, based on the scrubbed `origin/main`)
-- Member: <https://github.com/airrates/airrates-member/pull/1>
-  (`codex/member-release-20261213`)
-- Profitmining publisher: <https://github.com/airrates/profitmining/pull/1>
-  (`codex/publisher-release-20261213`)
-- Collector walls/merge: <https://github.com/airrates/workerpro/pull/1>
-  (`codex/collector-walls-20261213`; `go test ./...` passes)
+- AirRates live at commit `9cb23db`; `/insights` 200, `POST /v1/probe/run` 401, `/v1/health` 200.
+- Member Worker `7269a34e` and strategy Worker `08e09476` deployed with the split bindings.
+- Collector at `9c6f2a0`; `bybit:walls` fresh with 3 markets; migrations applied through 065.
+- December lab: E004 KILL, E005 FAIL, **E006 PAPER at cooldown 72/168** (member PR #2 merged).
 
-The tracked Wrangler configs now carry the live split bindings:
+The release branches and PRs:
+
+- AirRates: <https://github.com/belyjelli/ai-rates/pull/1> (merged)
+- Member: <https://github.com/airrates/airrates-member/pull/1> (merged)
+- Profitmining publisher: <https://github.com/airrates/profitmining/pull/1> (merged)
+- Collector walls/merge: <https://github.com/airrates/workerpro/pull/1> (merged)
+- Probe auth / API parity: <https://github.com/belyjelli/ai-rates/pull/2> (merged and deployed)
+- December lab: <https://github.com/airrates/airrates-member/pull/2> (merged)
+
+The tracked Wrangler configs carry the live split bindings:
 
 - AirRates: `HYPERDRIVE` = market DB, `MEMBERSHIP_HYPERDRIVE` = membership DB.
 - Member: `HYPERDRIVE` = membership DB, `MARKET_HYPERDRIVE` = market DB.
 - Strategies: `HYPERDRIVE` = membership DB, `MARKET_HYPERDRIVE` = market DB.
 
-**Do not deploy from `main` until the release PRs are merged.** A deploy from the old config would
-silently revert the database split. Checkout and sweeps remain disabled (`CHECKOUT_ENABLED=0`,
+A deploy from `main` now uses the split. Checkout and sweeps remain disabled (`CHECKOUT_ENABLED=0`,
 `SWEEPS_ENABLED=0`).
 
 ## P0 closed
@@ -60,21 +64,18 @@ silently revert the database split. Checkout and sweeps remain disabled (`CHECKO
 
 ## P1 open
 
-- Merge/deploy the three release PRs after review.
-- Publish a real settled-insights snapshot. The HKLab timer is active but defers every five minutes
-  because `SETTLED_MONITOR_DIR/load.json` is empty. The publisher PR now selects
-  `--traffic cloudflare` when `CLOUDFLARE_ACCOUNT_ID` and a scoped `CLOUDFLARE_API_TOKEN`
-  (Account Analytics Read) are set in `~/.config/profitmining/scheduler.env`; otherwise it falls back
-  to the file. Set the token on hklab, deploy the scheduler from the PR, and verify a published
-  snapshot before repointing the publisher.
-- Lab: E004 (Recoil), E005 (Ferrocene trend) and E006 (vol-trend) are still drafts; E001–E003 failed.
-  Register them in the next open slot under `lab/LOOP.md`.
+- Publish a real settled-insights snapshot. The scheduler code is merged, but the live HKLab timer
+  still defers because `SETTLED_MONITOR_DIR/load.json` is empty and the scoped token is not set.
+  Create a Cloudflare API token with **Account Analytics Read**, add
+  `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (mode 0600) to
+  `~/.config/profitmining/scheduler.env`, deploy the updated scheduler to the live release
+  directory, and verify a row in `settled_insights.public_snapshot`.
+- E006: PAPER at cooldown 72/168. It needs a forward paper record and the Auditor's KEEP before any
+  listing; the router/production shelf is unchanged. E004 is KILL and E005 is FAIL.
 - Carry engine W1/W2: `carrysafety.Gate()`/`Watch()` still have no callers; member fee settings and
   console trading are not built.
-- Public site: ToS entity/governing law, `POST /v1/probe/run` auth, `/v1/screener` and
-  `/v1/arbitrage` cross-FX parity, API/MCP coverage, retention decisions, session purge.
-- Collector: the Bybit-whale/walls changes are uncommitted and the tree is five commits behind
-  `origin/main`; commit/merge before the next collector deploy.
+- Public site: ToS entity/governing law, API/MCP coverage, retention decisions, session purge. The
+  probe auth and cross-FX API parity are now done.
 - Vault LP: the repository still has no commits and the pool shows an honest empty state.
 
 ## Commands
