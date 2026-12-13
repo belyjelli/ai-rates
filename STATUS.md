@@ -34,8 +34,12 @@ translations are unreviewed by native speakers.
 **Known limits:** one on/off switch for all markers, not per ticker. No marker tooltip: this
 version of lightweight-charts offers no marker event. Tickers with no charted asset here (FED,
 OPENAI, KOSPI, SKHYNIX, BRENT) appear in no timeline. A post's time is read from its "(Posted …
-SGT)" note, else its row's clock time as Singapore time. A green/red bull/bear badge is parked in
-`plans/airrates _improvement.txt`.
+SGT)" note, else its row's clock time as Singapore time.
+
+**Later, not built:** a green/red bull-or-bear badge on each timeline entry, the way the activity
+log shows Open Long and Close Long (owner, 2026-12-13). First version's badge names the account
+that posted. The sheet has no sign column, so a rule comes first: a column set by hand, or the
+price move in the hour after the post. `plans/` is gitignored; the note there is local only.
 
 ## 2026-12-13 close-out
 
