@@ -200,6 +200,14 @@ The two pages fail in different ways (read with `pageinspect`'s `heap_page_items
   headers but corrupt data (the `compressed pglz data is corrupt` source), and `verify_heapam` also
   reported phantom misaligned line pointers at offsets beyond the array `heap_page_items` reads.
 
+**Wider scan, 2026-12-13: four torn pages in three tables, all written before the RAM skip.** Beyond
+`spot_taker_flow`, a full `verify_heapam` of the continuously-written tables found one torn page in
+`whale_orders` (block 8916: 4 tuples whose `last_seen` reads years 2214/146140) and one in
+`market_price_hourly` (block 444581: 4 tuples whose `hour` reads years 147587/148425). `market_latest`,
+`perp_candles` and `gamma_exposure` are clean. Every damaged page holds rows written 2026-11-08 → 12-10,
+before the `memmap=32M$0x395000000` skip took effect on 2026-12-11; the whole post-skip set (~15 GB) is
+clean. See [`memory-fault-leakage-20261213.md`](memory-fault-leakage-20261213.md).
+
 **Full sweep of all nine chunks (`verify_heapam`, 2026-12-13): exactly two torn pages, nothing else.**
 
 | chunk | week | bad pages | `verify_heapam` issues |
