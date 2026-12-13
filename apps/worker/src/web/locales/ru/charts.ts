@@ -14,6 +14,31 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "Упоминания",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "Записи, в которых упоминается {asset}, с отметками на его графике. Для участников с платным доступом.",
+  "Loading mentions…": "Загружаем упоминания…",
+  "For members": "Для участников",
+  "Mentions are for signed-in members.": "Упоминания доступны вошедшим участникам.",
+  "Log in to your member account, then open mentions.":
+    "Войдите в аккаунт участника, затем откройте упоминания.",
+  "Create a free account": "Создать бесплатный аккаунт",
+  "Log in": "Войдите",
+  "Mentions need an active paid plan.": "Для упоминаний нужен активный платный тариф.",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "Подходит любой активный доступ: Insights, API или соответствующая капитальная группа.",
+  "Membership upgrades": "Платные тарифы членства",
+  "Mentions are unavailable right now. Try again shortly.":
+    "Упоминания временно недоступны. Повторите попытку позже.",
+  "No mentions of this asset in the last {days} days.":
+    "За последние {days} дн. упоминаний этого актива нет.",
+  "Show mentions on the chart": "Показывать упоминания на графике",
+  "Mentions: {n}, newest first": "Упоминаний: {n}, сначала новые",
+  "Mentions of {asset}": "Упоминания {asset}",
+  "Show this mention on the chart": "Показать это упоминание на графике",
+  "View post": "Открыть пост",
   "Thai premium": "Премия в Таиланде",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "Премия рассчитывается сравнением средней цены между лучшими заявками на Bitkub с произведением курса USDT/USD на Coinbase и межбанковского курса USD/THB, без учёта комиссий.",

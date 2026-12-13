@@ -15,6 +15,30 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "멘션",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "{asset}을(를) 언급한 게시물. 차트에 표시됩니다. 유료 멤버 전용.",
+  "Loading mentions…": "멘션을 불러오는 중…",
+  "For members": "회원 전용",
+  "Mentions are for signed-in members.": "멘션은 로그인한 멤버를 위한 기능입니다.",
+  "Log in to your member account, then open mentions.": "멤버 계정에 로그인한 뒤 멘션을 여세요.",
+  "Create a free account": "무료 계정 만들기",
+  "Log in": "로그인",
+  "Mentions need an active paid plan.": "멘션에는 활성 유료 플랜이 필요합니다.",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "활성 권한이 있으면 이용할 수 있습니다: Insights, API 또는 해당 자본 밴드.",
+  "Membership upgrades": "멤버십 업그레이드",
+  "Mentions are unavailable right now. Try again shortly.":
+    "멘션을 지금 이용할 수 없습니다. 잠시 후 다시 시도하세요.",
+  "No mentions of this asset in the last {days} days.":
+    "최근 {days}일 동안 이 자산에 대한 멘션이 없습니다.",
+  "Show mentions on the chart": "차트에 멘션 표시",
+  "Mentions: {n}, newest first": "멘션: {n}개, 최신순",
+  "Mentions of {asset}": "{asset} 멘션",
+  "Show this mention on the chart": "이 멘션을 차트에 표시",
+  "View post": "게시물 보기",
   "Thai premium": "태국 시장 프리미엄",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "수수료를 제외하고 Bitkub의 매수·매도 중간값을 Coinbase USDT/USD와 은행 간 USD/THB 환율을 곱한 값과 비교합니다.",

@@ -292,6 +292,8 @@ export const KCHART_SCRIPT = `(() => {
       const step = Math.pow(10, Math.floor(Math.log10(Math.abs(last))) - 5);
       st.candles.applyOptions({ priceFormat: { type: "custom", formatter: price, minMove: step } });
     }
+    // After the times are theirs for this zone: a mention sits on its bar's time.
+    if (st.drawMentions) st.drawMentions();
   };
 
   // Redraw keeping the reader's place: \`added\` bars came in on the left, so the same bars stay in
@@ -553,6 +555,35 @@ export const KCHART_SCRIPT = `(() => {
       if (d.spot) st.spot = chart.addSeries(LC.LineSeries, { color: colors.em, lineWidth: 2, title: d.words.paneSpot, priceLineVisible: false, crosshairMarkerVisible: false, priceFormat: dollars }, 2);
       st.net = chart.addSeries(LC.HistogramSeries, { title: d.words.paneDelta, priceLineVisible: false, priceFormat: dollars }, d.spot ? 3 : 2);
     }
+    // A paid member's mentions (web/mentions.ts): one marker on each bar that holds a post about the
+    // asset, drawn by the library so it follows a drag or a zoom with no placing of our own. The
+    // panel hands the list over once it has loaded (kcMentions); a host that was handed one before
+    // the chart mounted keeps it.
+    const mentionMarks = LC.createSeriesMarkers(st.candles, []);
+    st.mentions = host.kcMentionsWant || [];
+    st.drawMentions = () => {
+      const drawn = new Set(), marks = [];
+      for (const m of st.mentions) {
+        const i = barAt(st, m[0]);
+        // Several posts in one bar read as one marker there.
+        if (i < 0 || drawn.has(i)) continue;
+        drawn.add(i);
+        marks.push({ time: st.times[i], position: "aboveBar", shape: "circle", color: st.colors.em, size: 1 });
+      }
+      mentionMarks.setMarkers(marks);
+    };
+    host.kcMentions = (list) => { st.mentions = Array.isArray(list) ? list : []; st.drawMentions(); };
+    // A post's badge in the panel: its bar brought into view. A mention older than the pages the
+    // chart has loaded yet is fetched back for first, a few pages at most; one beyond the retention
+    // (taker_flow's 35 days) is left alone.
+    host.kcMentionFocus = async (ms) => {
+      let i = barAt(st, ms);
+      for (let page = 0; i < 0 && !st.done && page < 8; page++) {
+        await older(st);
+        i = barAt(st, ms);
+      }
+      if (i >= 0) chart.timeScale().setVisibleLogicalRange({ from: i - 30, to: i + 6 });
+    };
     const panes = chart.panes();
     panes.forEach((pane, i) => pane.setStretchFactor(i === 0 ? 3 : 1));
     st.note = document.createElement("span");

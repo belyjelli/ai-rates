@@ -10,6 +10,29 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "การกล่าวถึง",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "โพสต์ที่กล่าวถึง {asset} พร้อมหมุดบนกราฟ สำหรับสมาชิกแบบชำระเงิน",
+  "Loading mentions…": "กำลังโหลดการกล่าวถึง…",
+  "For members": "สำหรับสมาชิก",
+  "Mentions are for signed-in members.": "การกล่าวถึงเป็นสิทธิ์ของสมาชิกที่เข้าสู่ระบบแล้ว",
+  "Log in to your member account, then open mentions.": "เข้าสู่ระบบบัญชีสมาชิกของคุณ แล้วเปิดการกล่าวถึง",
+  "Create a free account": "สมัครสมาชิกฟรี",
+  "Log in": "เข้าสู่ระบบ",
+  "Mentions need an active paid plan.": "การกล่าวถึงต้องมีแผนชำระเงินที่ยังไม่หมดอายุ",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "สิทธิ์ที่ยังไม่หมดอายุใดก็เปิดใช้ได้ ไม่ว่า Insights, API หรือกลุ่มเงินทุนที่มีสิทธิ์",
+  "Membership upgrades": "อัปเกรดสมาชิกภาพ",
+  "Mentions are unavailable right now. Try again shortly.":
+    "การกล่าวถึงใช้งานไม่ได้ในขณะนี้ โปรดลองอีกครั้งในภายหลัง",
+  "No mentions of this asset in the last {days} days.": "ไม่มีการกล่าวถึงสินทรัพย์นี้ในช่วง {days} วันที่ผ่านมา",
+  "Show mentions on the chart": "แสดงการกล่าวถึงบนกราฟ",
+  "Mentions: {n}, newest first": "การกล่าวถึง: {n} รายการ เรียงจากใหม่ไปเก่า",
+  "Mentions of {asset}": "การกล่าวถึง {asset}",
+  "Show this mention on the chart": "แสดงรายการนี้บนกราฟ",
+  "View post": "ดูโพสต์",
   "Thai premium": "พรีเมียมในไทย",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "พรีเมียมคำนวณโดยเทียบราคากึ่งกลางระหว่างราคาเสนอซื้อและเสนอขายของ Bitkub กับราคา USDT/USD ของ Coinbase คูณด้วยอัตรา USD/THB ระหว่างธนาคาร ก่อนหักค่าธรรมเนียม",

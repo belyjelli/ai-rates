@@ -25,6 +25,7 @@ import {
   SHED_REFUSAL,
   staleDesktopChrome,
 } from "./app/load-shed";
+import { handleMentions, readMentionAccess, readMentions } from "./app/mentions";
 import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
@@ -158,6 +159,33 @@ async function handle(
       ).success,
   });
   if (insights) return localizeHtml(insights, pathLocale);
+
+  // The mentions of a charted asset (app/mentions.ts): a paid member's own request, answered here
+  // ahead of the edge cache and never stored. Whether the pass belongs to a member with an active
+  // paid grant is read where the grants are, the membership database, as the insights page's is.
+  const mentions = await handleMentions(request, {
+    locale: pathLocale ?? requestLocale(request),
+    allowed: (hash) =>
+      readMentionAccess(
+        (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE
+          ?.connectionString ?? env.HYPERDRIVE.connectionString,
+        hash,
+        ctx,
+      ),
+    limit: async () =>
+      (
+        await env.BACKTEST_LIMITER.limit({
+          key: `mentions:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
+        })
+      ).success,
+    events: () =>
+      readMentions((env as Env & { MENTIONS_CSV_URL?: string }).MENTIONS_CSV_URL, {
+        fetch: (input, init) => fetch(input, init),
+        now: Date.now,
+        log: console.error,
+      }),
+  });
+  if (mentions) return mentions;
 
   const probe = await handleProbe(request, env);
   if (probe) return probe;

@@ -4,6 +4,39 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-13 · mentions on the Chart page (built, not deployed)
+
+A paid member's posts about the charted asset are marked on its price line, with a dropdown at the
+right of the chart's controls listing them by time (`apps/worker/src/app/mentions.ts`,
+`apps/worker/src/web/mentions.ts`). The timeline is the trading app's activity log
+(`product-app` mormv1 `AgentActivityLogTimeline`), its markup written out and its styles brought over
+in `MENTIONS_CSS` against the site's theme variables. Nothing is committed.
+
+**Two steps before it serves anyone:**
+
+1. Apply `profitlock-member/payment-service/deploy/mentions-access.sql` to the membership database
+   with `-v insight_reader=<the AirRates reader role>`. It creates
+   `settled_insights.can_read_mentions(bytea)`: any active grant tier, and an unexpired member pass.
+   Until it exists, `/data/mentions` fails shut and the panel stays locked.
+2. Set the Worker secret `MENTIONS_CSV_URL` to the sheet's published CSV link (the one in
+   `~/.config/profitmining/sentiment.env.ini`). It is a credential: secret only, never in the repo.
+
+Then: `/data/mentions` answers HTML for a paid member and 403 for a member without a grant; the
+Chart page shows the panel for a signed-out visitor with the way in.
+
+**Verified:** parses the live sheet (135 lines, 20 posts, every time in the past, 7 of them BTC);
+the fragment renders in English and Chinese; 1166 tests pass, typecheck passes, lint clean.
+
+**Not verified:** the page has not been opened in a browser (the markers on the price line, the
+panel's placement and the jump-to-bar are unexercised); the database function has not been run; the
+translations are unreviewed by native speakers.
+
+**Known limits:** one on/off switch for all markers, not per ticker. No marker tooltip: this
+version of lightweight-charts offers no marker event. Tickers with no charted asset here (FED,
+OPENAI, KOSPI, SKHYNIX, BRENT) appear in no timeline. A post's time is read from its "(Posted …
+SGT)" note, else its row's clock time as Singapore time. A green/red bull/bear badge is parked in
+`plans/airrates _improvement.txt`.
+
 ## 2026-12-13 close-out
 
 All four release PRs merged and the deployables are live:

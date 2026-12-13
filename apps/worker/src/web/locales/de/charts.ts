@@ -10,6 +10,31 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "Erwähnungen",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "Beiträge, die {asset} erwähnen, markiert im Chart. Für zahlende Mitglieder.",
+  "Loading mentions…": "Erwähnungen werden geladen…",
+  "For members": "Für Mitglieder",
+  "Mentions are for signed-in members.": "Erwähnungen sind für angemeldete Mitglieder.",
+  "Log in to your member account, then open mentions.":
+    "Melde dich in deinem Mitgliederkonto an und öffne dann die Erwähnungen.",
+  "Create a free account": "Kostenloses Konto erstellen",
+  "Log in": "Anmelden",
+  "Mentions need an active paid plan.": "Erwähnungen erfordern einen aktiven Bezahlplan.",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "Jeder aktive Anspruch öffnet sie: Insights, API oder ein förderfähiges Kapitalband.",
+  "Membership upgrades": "Mitgliedschaft upgraden",
+  "Mentions are unavailable right now. Try again shortly.":
+    "Erwähnungen sind gerade nicht verfügbar. Versuche es bald erneut.",
+  "No mentions of this asset in the last {days} days.":
+    "Keine Erwähnungen dieses Assets in den letzten {days} Tagen.",
+  "Show mentions on the chart": "Erwähnungen im Chart anzeigen",
+  "Mentions: {n}, newest first": "{n} Erwähnungen, neueste zuerst",
+  "Mentions of {asset}": "Erwähnungen von {asset}",
+  "Show this mention on the chart": "Diese Erwähnung im Chart anzeigen",
+  "View post": "Beitrag ansehen",
   "Thai premium": "Thailand-Aufschlag",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "Der Aufschlag vergleicht den Mittelkurs auf Bitkub mit dem Produkt aus USDT/USD auf Coinbase und dem Interbankenkurs USD/THB, jeweils vor Gebühren.",

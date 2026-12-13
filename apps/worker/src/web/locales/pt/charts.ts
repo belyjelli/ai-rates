@@ -10,6 +10,31 @@
 import type { Catalog } from "../../i18n";
 
 export const charts: Catalog = {
+  // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
+  // carry the same translation there.
+  Mentions: "Menções",
+  "Posts that mention {asset}, marked on its chart. For paid members.":
+    "Postagens que mencionam {asset}, marcadas no gráfico dele. Para membros pagantes.",
+  "Loading mentions…": "Carregando menções…",
+  "For members": "Para membros",
+  "Mentions are for signed-in members.": "As menções são para membros conectados.",
+  "Log in to your member account, then open mentions.":
+    "Entre na sua conta de membro e depois abra as menções.",
+  "Create a free account": "Crie uma conta grátis",
+  "Log in": "Entrar",
+  "Mentions need an active paid plan.": "As menções exigem um plano pago ativo.",
+  "Any active grant opens them: Insights, API or an eligible capital band.":
+    "Qualquer concessão ativa libera o recurso: Insights, API ou faixa de capital elegível.",
+  "Membership upgrades": "Planos de assinatura",
+  "Mentions are unavailable right now. Try again shortly.":
+    "As menções estão indisponíveis agora. Tente novamente em breve.",
+  "No mentions of this asset in the last {days} days.":
+    "Nenhuma menção a este ativo nos últimos {days} dias.",
+  "Show mentions on the chart": "Mostrar menções no gráfico",
+  "Mentions: {n}, newest first": "Menções: {n}, mais recentes primeiro",
+  "Mentions of {asset}": "Menções a {asset}",
+  "Show this mention on the chart": "Mostrar esta menção no gráfico",
+  "View post": "Ver postagem",
   "Thai premium": "Prêmio na Tailândia",
   "The premium compares Bitkub’s midpoint with Coinbase USDT/USD × interbank USD/THB, before fees.":
     "O prêmio compara o ponto médio entre compra e venda na Bitkub com o produto do USDT/USD da Coinbase pela taxa interbancária USD/THB, antes das taxas.",
