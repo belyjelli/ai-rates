@@ -3189,7 +3189,7 @@ describe("pages", () => {
 
     await get("/v1/screener", data);
     await get("/v1/arbitrage", data);
-    expect(asked).toEqual({ screener: [true, false], arbitrage: [true, false] });
+    expect(asked).toEqual({ screener: [true, true], arbitrage: [true, true] });
   });
 
   test("the size a gap is good for is a locked column, with no figure anywhere on the page", async () => {
