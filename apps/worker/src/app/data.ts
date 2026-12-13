@@ -601,6 +601,7 @@ export interface LiquidationTotals {
 }
 
 export interface LiquidationMapOptions {
+  venues?: readonly string[] | null;
   /** How far back to read, in hours. */
   windowHours: number;
   /** Column width, in hours. */
@@ -702,6 +703,7 @@ interface LiquidationAssetReadRow {
 }
 
 export interface LiquidationAssetOptions {
+  venues?: readonly string[] | null;
   base: string;
   assetClass: AssetClass | null;
   windowHours: number;
@@ -3731,7 +3733,7 @@ export function createDataSource(
       return [...rows];
     },
 
-    async liquidationMap({ windowHours, bucketHours, assets, until }) {
+    async liquidationMap({ windowHours, bucketHours, assets, until, venues }) {
       const sql = connect();
       const windowInterval = `${windowHours} hours`;
       const inWindow = liquidationWindow(sql, windowInterval, until);
@@ -3768,6 +3770,7 @@ export function createDataSource(
                  max(liquidated_at) AS last_at
           FROM liquidations
           WHERE ${inWindow}
+            ${venues?.length ? sql`AND venue_id IN ${sql(venues)}` : sql``}
             AND notional_usd IS NOT NULL
           GROUP BY 1, 2, 3
         ),
@@ -3895,6 +3898,7 @@ export function createDataSource(
     },
 
     async liquidationAsset({
+      venues,
       base,
       assetClass,
       windowHours,
@@ -3938,6 +3942,7 @@ export function createDataSource(
                 JOIN market_latest m2
                   ON m2.venue_id = l.venue_id AND m2.venue_symbol = l.venue_symbol
                 WHERE l.liquidated_at > now() - ${windowInterval}::interval
+                  ${venues?.length ? sql`AND l.venue_id IN ${sql(venues)}` : sql``}
                   AND l.fill_price > 0
                   AND m2.base = ${base}
                   AND m2.asset_class = (SELECT asset_class FROM chosen)
@@ -3976,6 +3981,7 @@ export function createDataSource(
         FROM liquidations l
         JOIN market_latest m ON m.venue_id = l.venue_id AND m.venue_symbol = l.venue_symbol
         WHERE l.liquidated_at > now() - ${windowInterval}::interval
+          ${venues?.length ? sql`AND l.venue_id IN ${sql(venues)}` : sql``}
           AND l.notional_usd IS NOT NULL
           AND l.fill_price > 0
           AND m.base = ${base}

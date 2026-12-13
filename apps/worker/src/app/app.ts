@@ -29,6 +29,7 @@ import { keyboard } from "../web/keyboard";
 import { SITE_ORIGIN } from "../web/layout";
 import { legal } from "../web/legal";
 import { levelsFragment } from "../web/levels";
+import { LIVE_LIQUIDATION_VENUES } from "../web/liquidation-feeds";
 import { replayAsset } from "../web/liquidation-replay";
 import { liquidations, liquidationsPanel, marketLiquidationText } from "../web/liquidations";
 import { isLocalizable, localizedPath } from "../web/locale-path";
@@ -102,6 +103,7 @@ import {
   CVD_INTERVALS,
   type CvdInterval,
   DEFAULT_FILTERS,
+  DEFAULT_LIQUIDATION_ASSETS,
   DEFAULT_WHALE_ZOOM,
   filtersToQuery,
   HEATMAP_MIN_VENUES,
@@ -132,6 +134,8 @@ import {
   WHALE_FLOORS,
   WHALE_INTERVALS,
 } from "./params";
+import { type PredictSource, predictionQuery } from "./predict-fun";
+import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
 import type { Study } from "./settled-insights";
 
 export interface AppDeps {
@@ -166,6 +170,8 @@ export interface AppDeps {
    * says the markets could not be read.
    */
   bets?: BetsSource;
+  /** Predict.fun's current crypto rounds, shared across all Worker locations. */
+  predict?: PredictSource;
 }
 
 const PAGE_MAX_AGE = 30;
@@ -278,7 +284,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return retryLater(json({ error: "rate_limited" }, 429, 0));
     }
     try {
-      return await handleMcp(request, deps.data, now);
+      return await handleMcp(request, deps.data, deps.now, deps.predict);
     } catch (error) {
       deps.log?.(`${path}: ${error instanceof Error ? error.message : String(error)}`);
       return json({ error: "data_unavailable" }, 503, 0);
@@ -849,6 +855,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         );
       }
       const params = parseLiquidationParams(url.searchParams);
+      const venues = liquidationVenues(params);
       const assetParams = parseLiquidationAssetParams(url.searchParams);
       const { hours, bucketHours, sideMinutes } = LIQUIDATION_WINDOWS[params.window];
       // `?panel=<tab>` asks for one tab on its own, which is what a lazy tab loads itself from, and
@@ -872,7 +879,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         ).find((id) => id === askedPanel) ?? null;
       const [overview, map] = await Promise.all([
         deps.data.overview(),
-        deps.data.liquidationMap({ windowHours: hours, bucketHours, assets: params.assets }),
+        deps.data.liquidationMap({
+          windowHours: hours,
+          bucketHours,
+          assets: params.assets,
+          ...(venues && { venues }),
+        }),
       ]);
       // With no asset in the address the per-asset tabs show the day's busiest, which is the row a
       // reader would have clicked anyway.
@@ -915,10 +927,6 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // The full Largest list is a lazy tab. The asset page's visible summary needs only its top row,
       // fetched separately below; loading fifty rows for a hidden tab made the initial page slower.
       const wantsLargest = panel === "largest";
-      const named = liquidationVenues(params);
-      const picked = named
-        ? map.totals.map((total) => total.venue_id).filter((id) => named.includes(id))
-        : [];
       const largestScope = {
         windowHours: hours,
         base: address?.asset ?? null,
@@ -926,7 +934,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       };
       const listed = {
         ...largestScope,
-        venues: picked.length > 0 ? picked : null,
+        venues,
         order: assetParams.order === "newest" ? ("time" as const) : ("size" as const),
         minUsd: assetParams.order === "newest" ? LARGEST_FLOORS[assetParams.min] : 0,
         limit: LARGEST_ROWS,
@@ -968,6 +976,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
               bucketHours,
               bandPct: assetParams.band,
               bandChoices: LIQUIDATION_BANDS,
+              ...(venues && { venues }),
               reach: LIQUIDATION_BAND_REACH,
               sideMinutes,
               pendingWide: assetParams.pending && assetParams.zoom === "wide",
@@ -1006,7 +1015,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           ? deps.data
               .largestLiquidations({
                 ...largestScope,
-                venues: null,
+                venues,
                 order: "size",
                 minUsd: 0,
                 limit: 1,
@@ -1138,7 +1147,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         feed,
         winners,
         trader,
-        positioning: wanted === null ? null : positioning,
+        positioning:
+          wanted === null
+            ? null
+            : positioning?.filter((v) => !venues || venues.includes(v.venue_id)),
         biggest: panel !== null ? undefined : (biggestAlone ?? null),
         params,
         assetParams,
@@ -1418,13 +1430,24 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // The status line reads the overview; without it the page claimed no venue had reported.
       // The grade is relative, so its costs section reads every venue's medians and summaries; a failed
       // read leaves the section out.
-      const [overview, markets, exchanges, quality, reserves] = await Promise.all([
-        deps.data.overview(),
-        deps.data.exchange(venue.id),
-        deps.data.exchanges(),
-        deps.data.bookQuality({ basket: BOOK_BASKET }).catch(() => null),
-        deps.data.exchangeReserves().catch(() => null),
-      ]);
+      const [overview, markets, exchanges, quality, reserves, liquidationSummary] =
+        await Promise.all([
+          deps.data.overview(),
+          deps.data.exchange(venue.id),
+          deps.data.exchanges(),
+          deps.data.bookQuality({ basket: BOOK_BASKET }).catch(() => null),
+          deps.data.exchangeReserves().catch(() => null),
+          LIVE_LIQUIDATION_VENUES.includes(venue.id)
+            ? deps.data
+                .liquidationMap({
+                  windowHours: 24,
+                  bucketHours: 2,
+                  assets: DEFAULT_LIQUIDATION_ASSETS,
+                })
+                .then((map) => map.totals.find((row) => row.venue_id === venue.id) ?? null)
+                .catch(() => undefined)
+            : undefined,
+        ]);
       const cta = referralCta(venue, deps.referrals?.[venue.id], requestGeo(request));
       return page(() =>
         pages.exchange({
@@ -1433,6 +1456,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           overview,
           now,
           cta,
+          liquidationSummary,
           costs: exchangeCosts(venue.id, quality, exchanges, reserves),
         }),
       );
@@ -1595,15 +1619,16 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     if (path === "/v1/liquidations") {
       const params = parseLiquidationParams(url.searchParams);
       const { hours, bucketHours } = LIQUIDATION_WINDOWS[params.window];
+      const named = liquidationVenues(params);
       const map = await deps.data.liquidationMap({
+        ...(named && { venues: named }),
         windowHours: hours,
         bucketHours,
         assets: params.assets,
       });
       // The named venues narrow the response the way they narrow the page. It was once parsed and
       // echoed back in `params` but never applied, so ?venue=okx returned every venue's cells,
-      // binance's included. The rows are still the busiest assets across every feed, as on the page.
-      const named = liquidationVenues(params);
+      // binance's included.
       const picked = named ? new Set(named) : null;
       const cells = picked ? map.cells.filter((cell) => picked.has(cell.venue_id)) : map.cells;
       const shown = new Set(cells.map((cell) => `${cell.asset_class}:${cell.asset}`));
@@ -1638,6 +1663,21 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         count: summary.rows.length,
         rows: summary.rows.slice(0, read.limit),
       });
+    }
+    if (path === PREDICTION_STATS_PATH) {
+      const query = predictionQuery(
+        url.searchParams.get("asset"),
+        url.searchParams.get("interval"),
+      );
+      if (!query) return json({ error: "bad_request", hint: PREDICTION_QUERY_HINT }, 400, 0);
+      if (!(await withinRate(deps, request, "prediction-stats"))) {
+        return retryLater(json({ error: "rate_limited" }, 429, 0));
+      }
+      const result = deps.predict
+        ? await predictionStats(query, deps.predict, deps.data, deps.now)
+        : null;
+      // The shared snapshot controls upstream reads. Edge copies could outlive a five-minute round.
+      return result ? json(result, 200, 0) : unavailableResponse(path, now, locale);
     }
     if (path === "/v1/arbitrage") {
       const params = parseArbitrageParams(url.searchParams);

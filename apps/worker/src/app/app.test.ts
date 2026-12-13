@@ -920,6 +920,26 @@ describe("pages", () => {
     expect(all.cells).toHaveLength(2);
   });
 
+  test("exchange summaries link to the selected venue and distinguish quiet and unread feeds", async () => {
+    const { data } = fakeData({ liquidationMap: async () => liqMap() });
+    const active = await (await get("/markets/exchange/gate", data)).text();
+    expect(active).toContain('href="/liquidations?venue=gate#largest"');
+    expect(active).toContain("$39.8M");
+    const quiet = await (await get("/markets/exchange/bitfinex", data)).text();
+    expect(quiet).toContain("0 confirmed fills");
+    expect(quiet).toContain('href="/liquidations?venue=bitfinex#map"');
+    const unavailable = await (
+      await get("/markets/exchange/bitfinex", {
+        ...data,
+        liquidationMap: async () => {
+          throw new Error("unavailable");
+        },
+      })
+    ).text();
+    expect(unavailable).not.toContain("0 confirmed fills");
+    expect(unavailable).toContain("<h1>Bitfinex</h1>");
+  });
+
   test("the liquidation map adds the feeds up by default, and names them", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
     const html = await (await get("/liquidations", data)).text();
@@ -947,7 +967,7 @@ describe("pages", () => {
     expect(html).not.toContain("Every feed");
   });
 
-  test("one venue can be picked, and an unknown one falls back to the sum", async () => {
+  test("a selected venue stays selected in a quiet window", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
     const okx = await (await get("/liquidations?venue=okx", data)).text();
     // The same one grid, now okx's alone, and okx lit while "all" is not.
@@ -955,16 +975,18 @@ describe("pages", () => {
     expect(okx).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="okx">okx<');
     expect(okx).not.toContain('aria-current="true" data-lq-swap="map" data-lq-venue="all"');
     // Clicking okx again takes it away, which leaves every feed. Clicking gate adds it, which with
-    // two feeds is every feed too, so it is the plain address.
+    // the other supported feeds still available.
     expect(okx).toContain(
       'href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="okx"',
     );
-    expect(okx).toContain('href="/liquidations#map" data-lq-swap="map" data-lq-venue="gate"');
+    expect(okx).toContain(
+      'href="/liquidations?venue=gate,okx#map" data-lq-swap="map" data-lq-venue="gate"',
+    );
 
-    // A venue with no rows in this window is not an empty grid: it reads as the combined one.
+    // A venue with no rows retains its scope.
     const gone = await (await get("/liquidations?venue=bybit", data)).text();
-    expect(gone).toContain('data-live="lq-sum-all"><b>$104M</b>');
-    expect(gone).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="all"');
+    expect(gone).toContain("no liquidations in this window");
+    expect(gone).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="bybit"');
   });
 
   test("a combination of venues is added up into the one grid, each of them lit", async () => {
@@ -990,10 +1012,9 @@ describe("pages", () => {
     expect(html).toContain("24,058 liquidations");
     expect(html).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="gate">gate<');
     expect(html).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="okx">okx<');
-    // Picking the last one left is every feed, so it is the plain address.
-    expect(html).not.toContain("venue=binance,gate,okx");
+    // Quiet feeds are also available, so adding a third venue retains the selection.
     expect(html).toContain(
-      'href="/liquidations#map" data-lq-swap="map" data-lq-venue="binance">binance<',
+      'href="/liquidations?venue=binance,gate,okx#map" data-lq-swap="map" data-lq-venue="binance">binance<',
     );
     // Shared rows: ETH is gate's and SNDK okx's, both in the one grid.
     expect(html).toContain("$26.6M");
@@ -2447,10 +2468,10 @@ describe("pages", () => {
       expect(calls).toEqual([]);
       await get("/liquidations/ETH?order=newest", data);
       expect(calls.map((call) => [call.order, call.minUsd, call.limit])).toEqual([["size", 0, 1]]);
-      // A venue the window has no closes from reads as every feed.
+      // A quiet venue still scopes the database read.
       calls.length = 0;
       await tab("/liquidations?venue=bybit", "largest", data);
-      expect(calls[0]?.venues).toBeNull();
+      expect(calls[0]?.venues).toEqual(["bybit"]);
     });
 
     test("an empty list and a failed read each say so in the tab, and the page still renders", async () => {
@@ -4805,16 +4826,17 @@ describe("pages", () => {
       expect(html.indexOf(">OKX<")).toBeLessThan(html.indexOf(">Gate<"));
     });
 
-    test("a CEX with no published wallets scores zero on reserves", async () => {
+    test("a CEX with no reserve total has a provisional grade", async () => {
       const { data } = fakeData({
         ...source().data,
         exchangeReserves: async () => [reserve("binance", 169e9, 143.6e9)],
       });
       const html = await (await get("/markets", data)).text();
       const okx = html.slice(html.indexOf('id="xg-okx"'));
-      expect(okx).toContain("no wallets published");
+      expect(okx).toContain("Reserve coverage missing");
+      expect(okx).toContain("Provisional grade based on execution, activity and liquidity.");
       expect(okx).toMatch(
-        /Reserves <i>30%<\/i><\/span><span class="xg-bar"><b style="width:0%"><\/b><\/span><span class="xg-pv">0</,
+        /Reserves <i>30%<\/i><\/span><span class="xg-bar"><b style="width:0%"><\/b><\/span><span class="xg-pv">n\/a</,
       );
     });
 
@@ -4832,6 +4854,25 @@ describe("pages", () => {
       expect(html).toMatch(/class="xg xg-[SABCD]"/);
       expect(html).toContain("not measured");
       expect((await get("/markets/exchange/binance", data)).status).toBe(200);
+    });
+
+    test("Coinbase and Kraken show dated disclosures through a book quality outage", async () => {
+      const { data } = fakeData({
+        ...source().data,
+        bookQuality: async () => {
+          throw new Error("order book data unavailable");
+        },
+      });
+      const coinbase = await (await get("/markets/exchange/coinbase", data)).text();
+      expect(coinbase).toContain("Coinbase custody disclosure");
+      expect(coinbase).toContain("$376.6B");
+      expect(coinbase).toContain("2026-09-30");
+      expect(coinbase).toContain("https://www.sec.gov/Archives/edgar/");
+      const kraken = await (await get("/markets/exchange/kraken", data)).text();
+      expect(kraken).toContain("Kraken proof of reserves");
+      expect(kraken).toContain("103.2%");
+      expect(kraken).toContain("105%+");
+      expect(kraken).toContain("https://www.kraken.com/proof-of-reserves");
     });
 
     test("a failed read leaves every exchange ungraded and the page up", async () => {
@@ -5992,6 +6033,7 @@ describe("cvd", () => {
     for (const [chain, label] of [
       ["base", "Base"],
       ["arbitrum", "Arbitrum One"],
+      ["bsc", "BNB Smart Chain"],
     ]) {
       const panel = await get(`/holdings?panel=richlist&chain=${chain}`, data);
       expect(await panel.text()).toContain(`aria-current="page">${label}</a>`);
@@ -6002,7 +6044,7 @@ describe("cvd", () => {
     expect(await (await get("/holdings?panel=richlist&chain=tron", data)).text()).toContain(
       "could not be read",
     );
-    expect(asked).toEqual(["ethereum", "base", "arbitrum", "bitcoin", "bitcoin", "tron"]);
+    expect(asked).toEqual(["ethereum", "base", "arbitrum", "bsc", "bitcoin", "bitcoin", "tron"]);
     const hub = await (await get("/holdings?chain=tron", data)).text();
     expect(hub).toContain('data-lazy="/holdings?panel=richlist&amp;chain=tron"');
     expect(hub).toContain('id="tab-holdings-richlist"');

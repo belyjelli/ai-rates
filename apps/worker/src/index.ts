@@ -28,6 +28,7 @@ import {
 import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
+import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
 import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
 import { sharedDataReads } from "./app/shared-data-cache";
@@ -317,6 +318,7 @@ async function handle(
           referrals,
           locale,
           member,
+          predict,
           // Only the homepage's prediction-market section asks it anything (app/bets.ts).
           bets: betsSource({
             autoPins: pinStore(env),
@@ -410,7 +412,8 @@ async function handle(
     observe: (outcome: { ms: number; ok: boolean }) => {
       // A member tab's render can wait on Hyperliquid (the Top traders tab), which says nothing
       // about the database path the shedding protects. The same applies to Predict.fun reads.
-      if (member) return;
+      if (member || new URL(request.url).pathname.replace(/\/+$/, "") === PREDICTION_STATS_PATH)
+        return;
       const pressed = pressure.observe(outcome, cache);
       if (!pressed) return;
       ctx.waitUntil(pressed.share);

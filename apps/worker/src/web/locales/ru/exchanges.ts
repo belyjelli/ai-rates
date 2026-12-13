@@ -23,7 +23,6 @@ export const exchanges: Catalog = {
   Activity: "Активность",
   Liquidity: "Ликвидность",
   "not measured": "не измерено",
-  "no wallets published": "кошельки не опубликованы",
   "collateral not identified: the DEXes' median": "залог не определён: медиана DEX",
   "{clean} clean of {total} in tracked wallets":
     "чистыми {clean} из {total} в отслеживаемых кошельках",
@@ -37,8 +36,6 @@ export const exchanges: Catalog = {
   "#{rank} of {of} CEXs": "№{rank} из {of} CEX",
   "#{rank} of {of} DEXs": "№{rank} из {of} DEX",
   "n/a": "н/д",
-  "Built from this site's own reading of the order books and DefiLlama's reserves. n/a never counts as zero; its weight goes to the others. S from 85, A 70, B 55, C 40, else D.":
-    "Оценка строится по стаканам, которые читает сам сайт, и по резервам из DefiLlama. Составляющая с «н/д» никогда не считается нулём: её вес переходит к остальным. S — от 85, A — от 70, B — от 55, C — от 40, иначе D.",
   "Grade {grade}, score {score}: the breakdown": "Оценка {grade}, балл {score}: расшифровка",
   // the grade in the table
   "fee {fee}{mark}": "комиссия {fee}{mark}",
@@ -64,8 +61,6 @@ export const exchanges: Catalog = {
   Grade: "Оценка",
   "This site's grade after DefiLlama's REAL score: reserves, execution, activity and liquidity. A grade opens its breakdown":
     "Оценка сайта по образцу балла REAL от DefiLlama: резервы, исполнение, активность и ликвидность. По нажатию на оценку открывается её расшифровка",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain without its own token, a DEX's protocol collateral":
-    "Что держит биржа, по данным DefiLlama: у CEX — кошельки, отслеживаемые ончейн, без её собственного токена, у DEX — залог протокола",
   "Cost to trade $10k": "Затраты на $10k",
   "A $10k market order all in: the published standard taker fee plus what the book makes it pay beyond the mid":
     "Рыночная заявка на $10k со всеми расходами: опубликованная стандартная тейкер-комиссия плюс то, что стакан заставляет доплатить сверх середины спреда",
@@ -95,7 +90,6 @@ export const exchanges: Catalog = {
   "Order books measured since {date}; figures are the medians of the last seven days.":
     "Стаканы измеряются с {date}; цифры — медианы за последние семь дней.",
   "Order books are not measured yet.": "Стаканы пока не измерены.",
-  "Reserves: DefiLlama, read every six hours.": "Резервы: DefiLlama, читаются каждые шесть часов.",
   "Reserves are not available right now; the grade goes on without them.":
     "Резервы сейчас недоступны; оценка строится без них.",
   "* No published taker fee found for {venues}: the site's default of {bps} bp is used.":
@@ -107,14 +101,10 @@ export const exchanges: Catalog = {
   "{n} points": "баллов: {n}",
   "After DefiLlama's REAL score: a weighted mean of four pillars, each 0 to 100. Sizes are on a log scale, so an exchange a tenth the size of the leader still scores about 70. A pillar this site cannot measure for an exchange hands its weight to the others and never counts as zero. CEXes and DEXes are scored together and ranked within their own kind. Fixed bands, so a new exchange does not reshuffle the rest: S from 85, A from 70, B from 55, C from 40, D below.":
     "По образцу балла REAL от DefiLlama: взвешенное среднее четырёх составляющих, каждая от 0 до 100. Размеры берутся в логарифмической шкале, поэтому биржа в десять раз меньше лидера всё равно получает около 70. Составляющая, которую сайт не может измерить для биржи, передаёт свой вес остальным и никогда не считается нулём. CEX и DEX оцениваются вместе, а места распределяются внутри каждого типа. Границы фиксированы, поэтому новая биржа не перетасовывает остальные: S — от 85, A — от 70, B — от 55, C — от 40, D — ниже.",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain, without its own token; a DEX's protocol collateral, a floor, since market makers' money can sit elsewhere. Two thirds is size against the largest; one third is whether its open interest, a day's volume and the book it shows within 1% are sizes it could back, and how much of it is its own token. A CEX publishing no wallets scores 0; a DEX whose collateral is not identified scores the DEXes' median.":
-    "Что держит биржа, по данным DefiLlama: у CEX — кошельки, отслеживаемые ончейн, без её собственного токена; у DEX — залог протокола, и это нижняя граница, так как средства маркет-мейкеров могут лежать в другом месте. Две трети — размер относительно крупнейшей биржи; треть — хватает ли резервов, чтобы покрыть её открытый интерес, дневной объём и стакан, который она показывает в пределах 1%, и какая их доля приходится на её собственный токен. CEX, не публикующая кошельки, получает 0; DEX с неопределённым залогом получает медиану по DEX.",
   "What a market order costs, from each exchange's book every ten minutes over seven days: $10k all in (the published standard taker fee and the walk through the book), and what $10k and $100k pay beyond the mid, each against the cheapest exchange. DefiLlama also scores markouts and fills against the quote; those need trades, which this site does not record, so their weight goes to cost and slippage.":
     "Сколько стоит рыночная заявка — по стакану каждой биржи каждые десять минут за семь дней: $10k со всеми расходами (опубликованная стандартная тейкер-комиссия и проход по стакану) и то, сколько $10k и $100k доплачивают сверх середины спреда, — всё относительно самой дешёвой биржи. DefiLlama также оценивает маркауты и исполнение относительно котировки; для них нужны сделки, которые сайт не записывает, поэтому их вес переходит к затратам и проскальзыванию.",
   "Open interest, credited up to three times clean reserves, and a day's volume, credited up to five times open interest, each against the leader. An exchange that publishes no open interest is scored on volume alone, credited up to three times clean reserves.":
     "Открытый интерес, засчитанный не больше трёхкратных чистых резервов, и дневной объём, засчитанный не больше пятикратного открытого интереса, — оба относительно лидера. Биржа, не публикующая открытый интерес, оценивается только по объёму, засчитанному не больше трёхкратных чистых резервов.",
-  "Depth within 0.1% of the mid across the twelve majors, credited up to a tenth of each market's open interest, 2% of the exchange's daily volume and 5% of its clean reserves; and breadth, how many of the twelve hold $100k within 0.1%. Halved for a CEX publishing no reserves.":
-    "Глубина в пределах 0.1% от середины спреда по двенадцати крупнейшим активам, засчитанная не больше десятой части открытого интереса каждого рынка, 2% дневного объёма биржи и 5% её чистых резервов; и широта — у скольких из двенадцати глубина в пределах 0.1% достигает $100k. Для CEX, не публикующей резервы, составляющая делится пополам.",
   "These are this site's grades by DefiLlama's method, not DefiLlama's scores. What exchanges report about themselves counts only as far as it can be checked: open interest up to three times reserves, volume up to five times open interest. Reputation, age, brand and listings count not at all.":
     "Это оценки сайта по методике DefiLlama, а не баллы DefiLlama. То, что биржи сообщают о себе сами, учитывается лишь в той мере, в какой это можно проверить: открытый интерес — не больше трёхкратных резервов, объём — не больше пятикратного открытого интереса. Репутация, возраст, бренд и листинги не учитываются вовсе.",
   // one exchange's own page
@@ -140,8 +130,6 @@ export const exchanges: Catalog = {
   "Book reach": "Охват стакана",
   "Snapshots in the last seven days": "Снимки за последние семь дней",
   Samples: "Замеры",
-  "Medians of the last seven days of snapshots of {venue}'s public order book, every ten minutes; the costs are the book's, not fills. Reserves are DefiLlama's.":
-    "Медианы за последние семь дней по снимкам публичного стакана {venue} каждые десять минут; затраты — по стакану, а не по исполнениям. Резервы — по данным DefiLlama.",
   "Quarantined: left out of the default rankings. {evidence}":
     "В карантине: не входит в рейтинги по умолчанию. {evidence}",
   Quarantined: "В карантине",
@@ -149,4 +137,34 @@ export const exchanges: Catalog = {
     "В карантине: {venues}. Их данные не прошли проверку бирж (ставка финансирования скопирована с другой биржи или объём и открытый интерес намного больше, чем могут обеспечить их резервы), поэтому они по-прежнему собираются и показаны здесь, но не входят в рейтинги скринера и арбитража по умолчанию; чтобы включить их в рейтинг, отметьте их в выборе бирж.",
   "Crypto exchange rankings: fees, liquidity and reserves":
     "Рейтинг криптобирж: комиссии, ликвидность и резервы",
+  // English fallback for the reserve-disclosure strings added by the 2026-12-13 merge;
+  // translate these in the next locale pass.
+  "Coinbase custody disclosure": "Coinbase custody disclosure",
+  "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.":
+    "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.",
+  "Coinbase SEC filing": "Coinbase SEC filing",
+  "Kraken proof of reserves": "Kraken proof of reserves",
+  "Kraken reported these reserve ratios for covered assets as of {date}.":
+    "Kraken reported these reserve ratios for covered assets as of {date}.",
+  "Kraken’s reserve report": "Kraken’s reserve report",
+  "{usd} credited from CoinMarketCap’s published wallet sample":
+    "{usd} credited from CoinMarketCap’s published wallet sample",
+  "Reserve coverage missing": "Reserve coverage missing",
+  "Provisional grade based on execution, activity and liquidity.":
+    "Provisional grade based on execution, activity and liquidity.",
+  "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.":
+    "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.",
+  "View disclosure": "View disclosure",
+  "CoinMarketCap reports {total} total": "CoinMarketCap reports {total} total",
+  "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.":
+    "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.",
+  "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.":
+    "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.",
+  Provisional: "Provisional",
+  "Tracked CEX wallets or DEX protocol collateral":
+    "Tracked CEX wallets or DEX protocol collateral",
+  "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.":
+    "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.",
+  "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.":
+    "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.",
 };

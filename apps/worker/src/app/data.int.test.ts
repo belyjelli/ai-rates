@@ -1167,6 +1167,20 @@ describe.skipIf(!url)("createDataSource (integration)", () => {
       expect(column?.notional_usd).toBeGreaterThanOrEqual(1_400);
     });
 
+    test("a venue selection ranks and sums only its own assets before limiting rows", async () => {
+      const map = await data.liquidationMap({
+        windowHours: 24,
+        bucketHours: 2,
+        assets: 1,
+        venues: [venueB],
+      });
+      expect(map.totals.map((row) => row.venue_id)).toEqual([venueB]);
+      expect(map.assets[0]?.asset).toBe(liqAsset);
+      expect(map.assets[0]?.notional_usd).toBe(
+        map.cells.reduce((sum, row) => sum + row.notional_usd, 0),
+      );
+    });
+
     test("the asset limit bounds the rows without bounding the totals", async () => {
       const one = await data.liquidationMap({ windowHours: 24, bucketHours: 2, assets: 1 });
       expect(one.assets.length).toBe(1);

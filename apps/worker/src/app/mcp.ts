@@ -12,6 +12,13 @@ import {
   LIQUIDATION_WINDOWS,
   parseArbitrageParams,
 } from "./params";
+import {
+  PREDICT_ASSETS,
+  PREDICT_INTERVALS,
+  type PredictSource,
+  predictionQuery,
+} from "./predict-fun";
+import { PREDICTION_QUERY_HINT, predictionStats } from "./prediction-stats";
 
 /** Where MCP requests are posted (Streamable HTTP, JSON responses only, no sessions). */
 export const MCP_PATH = "/mcp";
@@ -90,6 +97,22 @@ export const TOOLS = [
     },
   },
   {
+    name: "get_prediction_stats",
+    description:
+      "Predict.fun crypto Up/Down rounds, current book prices and sizes, odds changes, volume and liquidity. Includes AirRates funding, open interest, taker flow and reported liquidations for the same asset.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        asset: { type: "string", enum: [...PREDICT_ASSETS], description: "Asset (default BTC)." },
+        interval: {
+          type: "string",
+          enum: [...PREDICT_INTERVALS],
+          description: "Round length (all intervals by default).",
+        },
+      },
+    },
+  },
+  {
     name: "get_price_gaps",
     description:
       "Where one exchange's best bid sits above another exchange's best ask for the same asset, in basis points. Top-of-book quotes, not fillable trades: no depth, fees or transfers counted.",
@@ -125,7 +148,7 @@ export function mcpServerCard(): Record<string, unknown> {
     $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
     serverInfo: SERVER,
     description:
-      "Read-only perpetual futures data from airrates.net: funding rates and cross-exchange spreads, replayed carry, liquidations, cumulative volume delta and price gaps.",
+      "Read-only data from airrates.net: perpetual futures funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds.",
     documentationUrl: `${SITE_ORIGIN}/agents`,
     protocolVersion: PROTOCOLS[0],
     transport: { type: "streamable-http", endpoint: `${SITE_ORIGIN}${MCP_PATH}` },
@@ -153,7 +176,8 @@ async function callTool(
   name: string,
   args: Record<string, unknown>,
   data: DataSource,
-  now: number,
+  now: () => number,
+  predict?: PredictSource,
 ) {
   if (name === "get_top_spreads") {
     const asked = Number(args.limit);
@@ -266,6 +290,14 @@ async function callTool(
       })),
     });
   }
+  if (name === "get_prediction_stats") {
+    const query = predictionQuery(args.asset, args.interval);
+    if (!query) return text(PREDICTION_QUERY_HINT, true);
+    const result = predict ? await predictionStats(query, predict, data, now) : null;
+    return result
+      ? text({ attribution: ATTRIBUTION, source: SITE_ORIGIN, ...result })
+      : text("Predict.fun stats are temporarily unavailable.", true);
+  }
   if (name === "get_price_gaps") {
     const asked = Number(args.limit);
     const limit = Number.isFinite(asked) ? Math.min(Math.max(Math.trunc(asked), 1), 50) : 10;
@@ -310,7 +342,7 @@ async function callTool(
       venues: o.venues,
       assets: o.assets,
       updated_at: o.updated_at,
-      fresh: at !== null && now - at < STALE_MS,
+      fresh: at !== null && now() - at < STALE_MS,
     });
   }
   return null;
@@ -318,12 +350,13 @@ async function callTool(
 
 /**
  * Minimal stateless MCP server over Streamable HTTP: initialize, ping, tools/list, tools/call, and
- * the notifications a client sends. Every tool is a read of data the pages already show.
+ * the notifications a client sends. Every tool is read-only.
  */
 export async function handleMcp(
   request: Request,
   data: DataSource,
-  now: number,
+  now: () => number,
+  predict?: PredictSource,
 ): Promise<Response> {
   const raw = await request.text();
   if (raw.length > MAX_BODY_CHARS) return fail(null, -32600, "Request too large");
@@ -354,7 +387,7 @@ export async function handleMcp(
           protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER,
-          instructions: `Read-only perpetual futures data: funding rates and spreads, replayed carry, liquidations, cumulative volume delta and price gaps. Not financial advice. ${ATTRIBUTION}`,
+          instructions: `Read-only market data: funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds. ${ATTRIBUTION}`,
         },
       });
     }
@@ -365,7 +398,7 @@ export async function handleMcp(
     case "tools/call": {
       const name = typeof params.name === "string" ? params.name : "";
       const args = (params.arguments ?? {}) as Record<string, unknown>;
-      const result = await callTool(name, args, data, now);
+      const result = await callTool(name, args, data, now, predict);
       return result ? reply(call.id, { result }) : fail(call.id, -32602, `Unknown tool: ${name}`);
     }
     default:

@@ -36,7 +36,6 @@ export const exchanges: Catalog = {
   Activity: "ความคึกคัก",
   Liquidity: "สภาพคล่อง",
   "not measured": "ยังไม่ได้วัด",
-  "no wallets published": "ไม่เปิดเผยกระเป๋า",
   "collateral not identified: the DEXes' median": "ระบุหลักประกันไม่ได้: ใช้ค่ามัธยฐานของ DEX",
   "{clean} clean of {total} in tracked wallets": "สุทธิ {clean} จาก {total} ในกระเป๋าที่ติดตาม",
   "{usd} protocol collateral": "หลักประกันของโปรโตคอล {usd}",
@@ -49,8 +48,6 @@ export const exchanges: Catalog = {
   "#{rank} of {of} CEXs": "อันดับ {rank} จาก {of} CEX",
   "#{rank} of {of} DEXs": "อันดับ {rank} จาก {of} DEX",
   "n/a": "ไม่มีข้อมูล",
-  "Built from this site's own reading of the order books and DefiLlama's reserves. n/a never counts as zero; its weight goes to the others. S from 85, A 70, B 55, C 40, else D.":
-    "คำนวณจาก Order Book ที่เว็บนี้อ่านเอง และเงินสำรองจาก DefiLlama “ไม่มีข้อมูล” ไม่เคยนับเป็นศูนย์ น้ำหนักของมันจะยกให้ด้านอื่น S ตั้งแต่ 85 A 70 B 55 C 40 นอกนั้น D",
   "How the grade is built": "วิธีคำนวณเกรด",
 
   // the tiles
@@ -68,8 +65,6 @@ export const exchanges: Catalog = {
   Grade: "เกรด",
   "This site's grade after DefiLlama's REAL score: reserves, execution, activity and liquidity. A grade opens its breakdown":
     "เกรดของเว็บนี้ตามแนวคะแนน REAL ของ DefiLlama: เงินสำรอง การส่งคำสั่ง ความคึกคัก และสภาพคล่อง คลิกเกรดเพื่อดูรายละเอียด",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain without its own token, a DEX's protocol collateral":
-    "สิ่งที่กระดานเทรดถือไว้ จาก DefiLlama: สำหรับ CEX คือกระเป๋าที่ติดตามบนเชนโดยไม่รวมโทเคนของตัวเอง สำหรับ DEX คือหลักประกันของโปรโตคอล",
   "Cost to trade $10k": "ต้นทุนเทรด $10k",
   "A $10k market order all in: the published standard taker fee plus what the book makes it pay beyond the mid":
     "Market Order $10k แบบรวมทุกอย่าง: ค่าธรรมเนียม Taker มาตรฐานที่ประกาศ บวกส่วนที่ Order Book ทำให้ต้องจ่ายเกินราคากลาง",
@@ -99,14 +94,10 @@ export const exchanges: Catalog = {
   "{n} points": "{n} คะแนน",
   "After DefiLlama's REAL score: a weighted mean of four pillars, each 0 to 100. Sizes are on a log scale, so an exchange a tenth the size of the leader still scores about 70. A pillar this site cannot measure for an exchange hands its weight to the others and never counts as zero. CEXes and DEXes are scored together and ranked within their own kind. Fixed bands, so a new exchange does not reshuffle the rest: S from 85, A from 70, B from 55, C from 40, D below.":
     "ตามแนวคะแนน REAL ของ DefiLlama: ค่าเฉลี่ยถ่วงน้ำหนักของสี่ด้าน ด้านละ 0 ถึง 100 ขนาดคิดแบบสเกลลอการิทึม กระดานที่ใหญ่เพียงหนึ่งในสิบของอันดับหนึ่งจึงยังได้ราว 70 คะแนน ด้านที่เว็บนี้วัดให้กระดานไหนไม่ได้จะยกน้ำหนักให้ด้านอื่น และไม่นับเป็นศูนย์ CEX และ DEX ให้คะแนนร่วมกัน แต่จัดอันดับแยกตามประเภท เกณฑ์คงที่ กระดานใหม่จึงไม่ทำให้อันดับที่เหลือสลับ: S ตั้งแต่ 85 A ตั้งแต่ 70 B ตั้งแต่ 55 C ตั้งแต่ 40 ต่ำกว่านั้น D",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain, without its own token; a DEX's protocol collateral, a floor, since market makers' money can sit elsewhere. Two thirds is size against the largest; one third is whether its open interest, a day's volume and the book it shows within 1% are sizes it could back, and how much of it is its own token. A CEX publishing no wallets scores 0; a DEX whose collateral is not identified scores the DEXes' median.":
-    "สิ่งที่กระดานเทรดถือไว้ จาก DefiLlama: สำหรับ CEX คือกระเป๋าที่ติดตามบนเชน ไม่รวมโทเคนของตัวเอง สำหรับ DEX คือหลักประกันของโปรโตคอล ซึ่งเป็นแค่ขั้นต่ำ เพราะเงินของ Market Maker อาจอยู่ที่อื่น สองในสามคือขนาดเทียบกับรายใหญ่ที่สุด หนึ่งในสามคือ Open Interest วอลุ่มหนึ่งวัน และ Order Book ที่แสดงในช่วง 1% อยู่ในขนาดที่เงินสำรองรองรับได้หรือไม่ และมีโทเคนของตัวเองอยู่เท่าไร CEX ที่ไม่เปิดเผยกระเป๋าได้ 0 คะแนน DEX ที่ระบุหลักประกันไม่ได้ได้ค่ามัธยฐานของ DEX",
   "What a market order costs, from each exchange's book every ten minutes over seven days: $10k all in (the published standard taker fee and the walk through the book), and what $10k and $100k pay beyond the mid, each against the cheapest exchange. DefiLlama also scores markouts and fills against the quote; those need trades, which this site does not record, so their weight goes to cost and slippage.":
     "ต้นทุนของ Market Order จาก Order Book ของแต่ละกระดานทุกสิบนาทีตลอดเจ็ดวัน: $10k แบบรวมทุกอย่าง (ค่าธรรมเนียม Taker มาตรฐานที่ประกาศ และการกินไล่ไปตาม Order Book) และส่วนที่ $10k และ $100k จ่ายเกินราคากลาง แต่ละอย่างเทียบกับกระดานที่ถูกที่สุด DefiLlama ยังให้คะแนน markouts และการจับคู่เทียบกับราคาเสนอด้วย ซึ่งต้องใช้ข้อมูลการซื้อขาย ที่เว็บนี้ไม่ได้บันทึก น้ำหนักส่วนนั้นจึงไปอยู่ที่ต้นทุนและ Slippage",
   "Open interest, credited up to three times clean reserves, and a day's volume, credited up to five times open interest, each against the leader. An exchange that publishes no open interest is scored on volume alone, credited up to three times clean reserves.":
     "Open Interest นับได้ไม่เกินสามเท่าของเงินสำรองสุทธิ และวอลุ่มหนึ่งวัน นับได้ไม่เกินห้าเท่าของ Open Interest แต่ละอย่างเทียบกับอันดับหนึ่ง กระดานที่ไม่เปิดเผย Open Interest จะคิดคะแนนจากวอลุ่มอย่างเดียว นับได้ไม่เกินสามเท่าของเงินสำรองสุทธิ",
-  "Depth within 0.1% of the mid across the twelve majors, credited up to a tenth of each market's open interest, 2% of the exchange's daily volume and 5% of its clean reserves; and breadth, how many of the twelve hold $100k within 0.1%. Halved for a CEX publishing no reserves.":
-    "ความลึกในช่วง 0.1% จากราคากลางของสิบสองเหรียญหลัก นับได้ไม่เกินหนึ่งในสิบของ Open Interest ของแต่ละตลาด 2% ของวอลุ่มรายวันของกระดาน และ 5% ของเงินสำรองสุทธิ รวมกับความกว้าง คือมีกี่ตัวในสิบสองที่มีถึง $100k ในช่วง 0.1% ลดครึ่งสำหรับ CEX ที่ไม่เปิดเผยเงินสำรอง",
   "These are this site's grades by DefiLlama's method, not DefiLlama's scores. What exchanges report about themselves counts only as far as it can be checked: open interest up to three times reserves, volume up to five times open interest. Reputation, age, brand and listings count not at all.":
     "นี่คือเกรดของเว็บนี้ตามวิธีของ DefiLlama ไม่ใช่คะแนนของ DefiLlama เอง ข้อมูลที่กระดานเทรดรายงานเองนับเฉพาะส่วนที่ตรวจสอบได้: Open Interest ไม่เกินสามเท่าของเงินสำรอง วอลุ่มไม่เกินห้าเท่าของ Open Interest ชื่อเสียง อายุ แบรนด์ และจำนวนเหรียญที่ลิสต์ ไม่นับเลย",
 
@@ -116,7 +107,6 @@ export const exchanges: Catalog = {
   "Order books measured since {date}; figures are the medians of the last seven days.":
     "วัด Order Book ตั้งแต่ {date} ตัวเลขเป็นค่ามัธยฐานของเจ็ดวันล่าสุด",
   "Order books are not measured yet.": "ยังไม่ได้วัด Order Book",
-  "Reserves: DefiLlama, read every six hours.": "เงินสำรอง: DefiLlama อ่านทุกหกชั่วโมง",
   "Reserves are not available right now; the grade goes on without them.":
     "ตอนนี้ไม่มีข้อมูลเงินสำรอง เกรดยังคำนวณต่อโดยไม่มีส่วนนี้",
   "* No published taker fee found for {venues}: the site's default of {bps} bp is used.":
@@ -146,8 +136,6 @@ export const exchanges: Catalog = {
   "Book reach": "ระยะของ Order Book",
   "Snapshots in the last seven days": "จำนวนสแนปช็อตในเจ็ดวันล่าสุด",
   Samples: "ตัวอย่าง",
-  "Medians of the last seven days of snapshots of {venue}'s public order book, every ten minutes; the costs are the book's, not fills. Reserves are DefiLlama's.":
-    "ค่ามัธยฐานของสแนปช็อต Order Book สาธารณะของ {venue} ในเจ็ดวันล่าสุด ทุกสิบนาที ต้นทุนมาจาก Order Book ไม่ใช่การจับคู่จริง เงินสำรองมาจาก DefiLlama",
   "Quarantined: left out of the default rankings. {evidence}":
     "กักกัน: ไม่รวมในอันดับค่าเริ่มต้น {evidence}",
   Quarantined: "กักกัน",
@@ -155,4 +143,34 @@ export const exchanges: Catalog = {
     "กักกัน: {venues} ตัวเลขของกระดานเหล่านี้ไม่ผ่านการตรวจสอบกระดานเทรด (Funding ลอกมาจากกระดานอื่น หรือวอลุ่มและ Open Interest สูงเกินกว่าที่เงินสำรองจะรองรับได้มาก) จึงยังเก็บข้อมูลและแสดงที่นี่ แต่ไม่รวมในอันดับค่าเริ่มต้นของสกรีนเนอร์และอาร์บิทราจ ติ๊กเลือกในตัวเลือกกระดานเทรดเพื่อจัดอันดับด้วย",
   "Crypto exchange rankings: fees, liquidity and reserves":
     "อันดับกระดานเทรดคริปโต: ค่าธรรมเนียม สภาพคล่อง และทุนสำรอง",
+  // English fallback for the reserve-disclosure strings added by the 2026-12-13 merge;
+  // translate these in the next locale pass.
+  "Coinbase custody disclosure": "Coinbase custody disclosure",
+  "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.":
+    "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.",
+  "Coinbase SEC filing": "Coinbase SEC filing",
+  "Kraken proof of reserves": "Kraken proof of reserves",
+  "Kraken reported these reserve ratios for covered assets as of {date}.":
+    "Kraken reported these reserve ratios for covered assets as of {date}.",
+  "Kraken’s reserve report": "Kraken’s reserve report",
+  "{usd} credited from CoinMarketCap’s published wallet sample":
+    "{usd} credited from CoinMarketCap’s published wallet sample",
+  "Reserve coverage missing": "Reserve coverage missing",
+  "Provisional grade based on execution, activity and liquidity.":
+    "Provisional grade based on execution, activity and liquidity.",
+  "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.":
+    "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.",
+  "View disclosure": "View disclosure",
+  "CoinMarketCap reports {total} total": "CoinMarketCap reports {total} total",
+  "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.":
+    "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.",
+  "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.":
+    "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.",
+  Provisional: "Provisional",
+  "Tracked CEX wallets or DEX protocol collateral":
+    "Tracked CEX wallets or DEX protocol collateral",
+  "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.":
+    "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.",
+  "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.":
+    "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.",
 };

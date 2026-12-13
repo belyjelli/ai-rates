@@ -29,6 +29,7 @@ const COIN: Readonly<Record<RichChain, string>> = {
   tron: "TRX",
   base: "ETH",
   arbitrum: "ETH",
+  bsc: "BNB",
 };
 const CHAIN_LABEL: Readonly<Record<RichChain, string>> = {
   bitcoin: "Bitcoin",
@@ -36,6 +37,7 @@ const CHAIN_LABEL: Readonly<Record<RichChain, string>> = {
   tron: "Tron",
   base: "Base",
   arbitrum: "Arbitrum One",
+  bsc: "BNB Smart Chain",
 };
 
 /** The categories, in the order the chart stacks them from the bottom and the legend lists them. */
@@ -92,6 +94,7 @@ export function richExplorerHref(chain: RichChain, address: string): string {
   return {
     base: `https://basescan.org/address/${a}`,
     arbitrum: `https://arbiscan.io/address/${a}`,
+    bsc: `https://bscscan.com/address/${a}`,
     bitcoin: `https://mempool.space/address/${a}`,
     ethereum: `https://eth.blockscout.com/address/${a}`,
     tron: `https://tronscan.org/#/address/${a}`,
@@ -246,11 +249,12 @@ const richNote = () =>
     "A name is shown only where a published source gives one: a known holder's address from our reviewed address book (each one published by the holder, named in an official record or reported by established news), an exchange's own proof-of-reserves list, a project's own page, or the explorer's name for a contract or an account. Every other address stays unlabelled; we never trace who owns one. A balance is one address's own, so an exchange or a fund that splits its coins over many addresses ranks each one apart.",
   )}</p>
 <p class="notes">${tr(
-    "Sources: Bitcoin's list from {blockchair}'s daily dump of every address, Ethereum's from {blockscout}, Tron's from {tronscan}, Base's from {basescan}, and Arbitrum One's from {arbiscan}; exchanges' wallets from their proof-of-reserves lists and {defillama}'s exchange adapters; prices from DefiLlama.",
+    "Sources: Bitcoin's list from {blockchair}'s daily dump of every address, Ethereum's from {blockscout}, Tron's from {tronscan}, Base's from {basescan}, Arbitrum One's from {arbiscan}, and BNB Smart Chain's from {bscscan}; exchanges' wallets from their proof-of-reserves lists and {defillama}'s exchange adapters; prices from DefiLlama.",
     {
       blockchair: '<a href="https://blockchair.com" rel="noopener" target="_blank">Blockchair</a>',
       blockscout:
         '<a href="https://eth.blockscout.com" rel="noopener" target="_blank">Blockscout</a>',
+      bscscan: '<a href="https://bscscan.com/accounts" rel="noopener" target="_blank">BscScan</a>',
       basescan:
         '<a href="https://basescan.org/accounts" rel="noopener" target="_blank">BaseScan</a>',
       arbiscan:
@@ -366,6 +370,7 @@ function supplyNote(chain: RichChain, supply: string): string {
       return tr("of {supply} BTC issued to date, lost coins included", { supply });
     case "base":
     case "arbitrum":
+    case "bsc":
       return ""; // These lists have no chain-specific supply figure.
     case "ethereum":
       return tr("of {supply} ETH, Blockscout's total supply", { supply });

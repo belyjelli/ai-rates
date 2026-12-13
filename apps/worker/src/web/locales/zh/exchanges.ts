@@ -35,7 +35,6 @@ export const exchanges: Catalog = {
   Activity: "活跃度",
   Liquidity: "流动性",
   "not measured": "未测量",
-  "no wallets published": "未公布钱包",
   "collateral not identified: the DEXes' median": "未识别出抵押资产：取 DEX 的中位数",
   "{clean} clean of {total} in tracked wallets": "追踪钱包中共 {total}，其中净储备 {clean}",
   "{usd} protocol collateral": "协议抵押资产 {usd}",
@@ -47,8 +46,6 @@ export const exchanges: Catalog = {
   "#{rank} of {of} CEXs": "{of} 家 CEX 中第 {rank} 名",
   "#{rank} of {of} DEXs": "{of} 家 DEX 中第 {rank} 名",
   "n/a": "无数据",
-  "Built from this site's own reading of the order books and DefiLlama's reserves. n/a never counts as zero; its weight goes to the others. S from 85, A 70, B 55, C 40, else D.":
-    "依据本站自行读取的订单簿和 DefiLlama 的储备金数据计算。“无数据”从不按零计，其权重分给其余各项。85 分起为 S，70 分起为 A，55 分起为 B，40 分起为 C，其余为 D。",
   "How the grade is built": "评级的计算方法",
 
   // the tiles
@@ -66,8 +63,6 @@ export const exchanges: Catalog = {
   Grade: "评级",
   "This site's grade after DefiLlama's REAL score: reserves, execution, activity and liquidity. A grade opens its breakdown":
     "本站参照 DefiLlama 的 REAL 得分给出的评级：储备金、执行、活跃度和流动性。点击评级可查看分项明细",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain without its own token, a DEX's protocol collateral":
-    "交易所持有的资产，数据来自 DefiLlama：CEX 为链上追踪到的钱包（不含其自身代币），DEX 为协议抵押资产",
   "Cost to trade $10k": "交易 $10k 的成本",
   "A $10k market order all in: the published standard taker fee plus what the book makes it pay beyond the mid":
     "一笔 $10k 市价单的全部成本：公布的标准吃单手续费，加上订单簿使其在中间价之外多付的部分",
@@ -97,14 +92,10 @@ export const exchanges: Catalog = {
   "{n} points": "{n} 分",
   "After DefiLlama's REAL score: a weighted mean of four pillars, each 0 to 100. Sizes are on a log scale, so an exchange a tenth the size of the leader still scores about 70. A pillar this site cannot measure for an exchange hands its weight to the others and never counts as zero. CEXes and DEXes are scored together and ranked within their own kind. Fixed bands, so a new exchange does not reshuffle the rest: S from 85, A from 70, B from 55, C from 40, D below.":
     "参照 DefiLlama 的 REAL 得分：四个支柱的加权平均，每个支柱 0 到 100 分。规模按对数刻度计算，因此规模只有第一名十分之一的交易所仍能得到约 70 分。本站无法为某家交易所测量的支柱，会把权重让给其余支柱，而不会按零计。CEX 与 DEX 一同评分，并在各自类别内排名。分档固定，新交易所加入不会打乱其他交易所的评级：85 分起为 S，70 分起为 A，55 分起为 B，40 分起为 C，低于 40 分为 D。",
-  "What the exchange holds, from DefiLlama: a CEX's wallets tracked on-chain, without its own token; a DEX's protocol collateral, a floor, since market makers' money can sit elsewhere. Two thirds is size against the largest; one third is whether its open interest, a day's volume and the book it shows within 1% are sizes it could back, and how much of it is its own token. A CEX publishing no wallets scores 0; a DEX whose collateral is not identified scores the DEXes' median.":
-    "交易所持有的资产，数据来自 DefiLlama：CEX 为链上追踪到的钱包，不含其自身代币；DEX 为协议抵押资产，这只是下限，因为做市商的资金可能放在别处。三分之二看规模，与最大的交易所相比；三分之一看其持仓量、一天的成交量和 1% 内显示的订单簿是否在其储备能够支撑的规模之内，以及储备中有多少是其自身代币。未公布钱包的 CEX 得 0 分；未识别出抵押资产的 DEX 取 DEX 的中位数。",
   "What a market order costs, from each exchange's book every ten minutes over seven days: $10k all in (the published standard taker fee and the walk through the book), and what $10k and $100k pay beyond the mid, each against the cheapest exchange. DefiLlama also scores markouts and fills against the quote; those need trades, which this site does not record, so their weight goes to cost and slippage.":
     "一笔市价单的成本，来自七天内每十分钟读取一次的各交易所订单簿：$10k 的全部成本（公布的标准吃单手续费，加上沿订单簿逐档成交的成本），以及 $10k 和 $100k 在中间价之外多付的部分，均与成本最低的交易所相比。DefiLlama 还会对 markout 以及成交价相对报价的表现评分；这些需要成交数据，而本站不记录成交，因此它们的权重归入成本和滑点。",
   "Open interest, credited up to three times clean reserves, and a day's volume, credited up to five times open interest, each against the leader. An exchange that publishes no open interest is scored on volume alone, credited up to three times clean reserves.":
     "持仓量，最多计入净储备金的三倍；一天的成交量，最多计入持仓量的五倍；两者均与第一名相比。不公布持仓量的交易所只按成交量计分，最多计入净储备金的三倍。",
-  "Depth within 0.1% of the mid across the twelve majors, credited up to a tenth of each market's open interest, 2% of the exchange's daily volume and 5% of its clean reserves; and breadth, how many of the twelve hold $100k within 0.1%. Halved for a CEX publishing no reserves.":
-    "十二个主流币在中间价 0.1% 内的深度，计入上限为各市场持仓量的十分之一、交易所日成交量的 2% 和其净储备金的 5%；以及广度，即十二个主流币中有多少个在 0.1% 内深度达 $100k。未公布储备金的 CEX 此项减半。",
   "These are this site's grades by DefiLlama's method, not DefiLlama's scores. What exchanges report about themselves counts only as far as it can be checked: open interest up to three times reserves, volume up to five times open interest. Reputation, age, brand and listings count not at all.":
     "这些是本站按 DefiLlama 的方法给出的评级，而非 DefiLlama 自己的得分。交易所自行公布的数据只在可核实的范围内计入：持仓量最多计入储备金的三倍，成交量最多计入持仓量的五倍。声誉、成立年限、品牌和上币数量完全不计。",
 
@@ -114,7 +105,6 @@ export const exchanges: Catalog = {
   "Order books measured since {date}; figures are the medians of the last seven days.":
     "订单簿自 {date} 起测量；数字为最近七天的中位数。",
   "Order books are not measured yet.": "订单簿尚未测量。",
-  "Reserves: DefiLlama, read every six hours.": "储备金：来自 DefiLlama，每六小时读取一次。",
   "Reserves are not available right now; the grade goes on without them.":
     "暂无储备金数据；评级在不含储备金的情况下照常计算。",
   "* No published taker fee found for {venues}: the site's default of {bps} bp is used.":
@@ -144,12 +134,40 @@ export const exchanges: Catalog = {
   "Book reach": "订单簿覆盖范围",
   "Snapshots in the last seven days": "最近七天的快照数",
   Samples: "样本数",
-  "Medians of the last seven days of snapshots of {venue}'s public order book, every ten minutes; the costs are the book's, not fills. Reserves are DefiLlama's.":
-    "{venue} 公开订单簿最近七天快照（每十分钟一次）的中位数；成本来自订单簿，而非实际成交。储备金数据来自 DefiLlama。",
   "Quarantined: left out of the default rankings. {evidence}": "已隔离：不计入默认排名。{evidence}",
   Quarantined: "已隔离",
   "Quarantined: {venues}. Their numbers failed the venue review's checks (funding copied from another exchange, or volume and open interest far beyond what their reserves could back), so they are still collected and shown here but left out of the default Screener and Arbitrage rankings; tick them in the exchange picker to rank them.":
     "已隔离：{venues}。它们的数据未通过交易所审查（资金费率照抄其他交易所，或成交量与持仓量远超其储备金所能支撑的规模），因此仍在采集并显示于此，但不计入资金费率筛选器与套利的默认排名；在交易所选择器中勾选即可将其纳入排名。",
   "Crypto exchange rankings: fees, liquidity and reserves":
     "加密货币交易所排名：手续费、流动性与储备",
+  // English fallback for the reserve-disclosure strings added by the 2026-12-13 merge;
+  // translate these in the next locale pass.
+  "Coinbase custody disclosure": "Coinbase custody disclosure",
+  "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.":
+    "Coinbase Global reported {value} in crypto and payment stablecoins held or managed for customers as of {date}. This figure covers the company’s custody services and is shown for reference.",
+  "Coinbase SEC filing": "Coinbase SEC filing",
+  "Kraken proof of reserves": "Kraken proof of reserves",
+  "Kraken reported these reserve ratios for covered assets as of {date}.":
+    "Kraken reported these reserve ratios for covered assets as of {date}.",
+  "Kraken’s reserve report": "Kraken’s reserve report",
+  "{usd} credited from CoinMarketCap’s published wallet sample":
+    "{usd} credited from CoinMarketCap’s published wallet sample",
+  "Reserve coverage missing": "Reserve coverage missing",
+  "Provisional grade based on execution, activity and liquidity.":
+    "Provisional grade based on execution, activity and liquidity.",
+  "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.":
+    "The grade uses measured order books and available reserve figures. The weight of each unavailable pillar goes to the measured pillars. S from 85, A 70, B 55, C 40, else D.",
+  "View disclosure": "View disclosure",
+  "CoinMarketCap reports {total} total": "CoinMarketCap reports {total} total",
+  "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.":
+    "DefiLlama supplies tracked CEX wallets and DEX protocol collateral. CoinMarketCap is the fallback for CEX wallet disclosures. The pillar measures reserve size, the share excluding the exchange’s own token, and how reserves compare with reported activity and depth. A CEX grade is provisional when its reserve total is unavailable. A DEX without identified collateral uses the median of the measured DEXes.",
+  "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.":
+    "Depth within 0.1% of the mid across the twelve majors, capped at a tenth of each market’s open interest, 2% of the exchange’s daily volume and, where available, 5% of its clean reserves. Breadth measures how many of the twelve hold $100k within 0.1%.",
+  Provisional: "Provisional",
+  "Tracked CEX wallets or DEX protocol collateral":
+    "Tracked CEX wallets or DEX protocol collateral",
+  "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.":
+    "Reserves are checked daily using DefiLlama, with CoinMarketCap as the CEX fallback.",
+  "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.":
+    "The costs are seven-day medians from {venue}’s public order book, sampled every ten minutes.",
 };
