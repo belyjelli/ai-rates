@@ -1,0 +1,133 @@
+# PostgreSQL / CVD cache incident — 2026-12-13
+
+Status: **mitigated, not fully repaired.** The 5-minute CVD refresh job is running again. One
+`taker_flow` week remains detached while its valid rows are rebuilt.
+
+## Symptom
+
+The shared `vaultdeck` PostgreSQL cluster restarted roughly every five minutes. Kernel logs showed a
+`postgres` backend segfault; the postmaster logged:
+
+```
+background worker "User-Defined Action [1015]" was terminated by signal 11
+DETAIL: Failed process was running: CALL public.cvd_refresh_cache()
+```
+
+Job 1015 runs every five minutes and refreshes the `cvd_market_4h` continuous aggregate, then
+publishes the 8/24/96/384/720-hour windows. By the time it was found, the job had 215 failures.
+
+## Root cause
+
+`pg_amcheck` found corrupted heap pages in three `taker_flow` chunks:
+
+| Chunk | Range (UTC) | Corrupt block | Finding |
+|---|---|---|---|
+| `_hyper_15_715_chunk` | 2026-10-29 → 11-05 | 105803 | invalid line pointers / attribute lengths |
+| `_hyper_15_782_chunk` | 2026-11-19 → 11-26 | 74084 | invalid line pointers / attribute lengths |
+| `_hyper_15_807_chunk` | 2026-12-03 → 12-10 | 158533 | three tuples with huge/garbage `venue_id` and `venue_symbol` |
+
+The `_807` page contained rows whose `venue_symbol` was 594 MB and 661 MB, and whose `bucket_start`
+was year 2215. The 96-hour publish grouped those rows and crashed the backend. The `_715` and `_782`
+pages also produced missing `pg_xact` transaction-status errors on scans.
+
+This is storage/page corruption, not a query bug. The host has a history of memory-fault resets, and
+`data_checksums` is off, so the damage was not detected when written.
+
+## Actions taken
+
+1. Disabled TimescaleDB job 1015 (`alter_job(1015, scheduled => false)`) to stop the restart loop.
+2. Confirmed the CAGG refresh itself was healthy; the crash was in `cvd_publish_window`.
+3. On `_807`, marked the three corrupt tuples dead with `pg_surgery.heap_force_kill` and vacuumed
+   the chunk. The 96-hour publish and all five windows then completed.
+4. Detached the two other corrupt chunks with `detach_chunk`, preserving them as standalone tables.
+5. Rebuilt `_782` from every block except the corrupt page (`ctid` TID range scan). The valid copy
+   had 13,345,195 rows. The detached chunk was truncated and reloaded from that copy in one
+   transaction, then re-attached with `attach_chunk` after `pg_amcheck` passed. The 720-hour CVD
+   window was refreshed and the missing week is present again.
+6. Rebuilt `_715` the same way (excluding block 105803): 13,215,939 valid rows, `pg_amcheck`
+   clean, re-attached, and its `cvd_market_4h` range refreshed (305,886 aggregate rows).
+7. Ran `cvd_refresh_cache` manually, then re-enabled job 1015. The first scheduled run at
+   `2026-12-12 21:09:05Z` succeeded in 3.4 s. No segfaults after that run.
+8. Took a fresh encrypted membership backup and restored it in isolation: 12 members, 11 wallets,
+   both snapshot schemas present. Added a launchd job so the daily backup no longer depends on Codex.
+
+## Secrets and backup actions taken the same day
+
+- Moved the contents of `ai-rates/plans/access.md`, `profitlock-member/plans/access.md` and
+  `profitlock-worker/creditiential.txt` into the macOS Keychain and deleted the plaintext files.
+  Retrieval uses `keyring` (the `security` CLI truncates long values at 128 characters).
+- Removed 13 token-bearing `url.*.insteadof` entries from `~/.gitconfig` and replaced the token
+  remotes of `profitlock-worker`, `profitmining` and `vault` with clean HTTPS URLs. All five repos
+  authenticate through `gh` again. The removed tokens still need to be revoked in GitHub if they
+  were not already rotated.
+- Confirmed the payment service has `SWEEPS_ENABLED=0`; the membership Worker has
+  `CHECKOUT_ENABLED=0`.
+- Created a fresh encrypted membership backup and restored it in isolation: 12 members, 11 wallets,
+  both snapshot schemas.
+- Added `net.profitlock.membership-backup` (launchd, daily 03:30 local, Sunday restore check) so the
+  backup no longer depends on the Codex heartbeat. The first run passed.
+
+## Host exposure still to review
+
+Port bindings on hklab:
+
+| Container | Binding |
+|---|---|
+| `postgres_container` | `0.0.0.0:5432` |
+| `timescaledb_container` | `0.0.0.0:5437` |
+| `portainer` | `0.0.0.0:9443` and `0.0.0.0:9023` |
+| `profitlock-members-postgres` | `172.17.0.1:5438` (already restricted) |
+
+A TCP test from the Mac to `hub.msbit.cn:5432` and `:9443` timed out, so the provider firewall may
+already block them. The bindings are still all-interface, and the deploy README says the Postgres
+port is exposed with TLS not enforced. Verify the provider firewall, then rebind these to
+`127.0.0.1`/`172.17.0.1` or restrict them at the edge in a maintenance window. Do not change
+Portainer without an access and rollback plan.
+
+## Payment signer
+
+`sweeps` and `checkout` remain disabled. `payment-service/signer-policy` is still a fail-closed
+placeholder; the offline `transaction-policy.ts` tests pass, but there is no KMS/HSM, no separate
+payment identity and no independent review. This remains blocked on the Turnkey/KMS administrator
+and the controlled mainnet rehearsal.
+
+## Data impact
+
+- `_807` (Dec 3–10): only the corrupt tuples were removed; the rest of the week is intact.
+- `_782` (Nov 19–26): recovered from all valid pages (13,345,195 rows); only the corrupt page's rows
+  are lost.
+- `_715` (Oct 29–Nov 5): recovered from all valid pages (13,215,939 rows); only the corrupt page's
+  rows are lost.
+- The 30-day and 720-hour CVD windows are complete again. The current job run at 21:21 UTC succeeded.
+
+## Remaining work
+
+- Enable `data_checksums` and run `pg_checksums` during a maintenance window.
+- Run memtest/BIOS/DIMM checks on the host; the corruption is consistent with the known memory fault.
+- Establish an off-box encrypted backup (Cloudflare R2 is not enabled on the account yet).
+- Keep `plans/access.md`-style secrets out of disk; they now live in the macOS Keychain.
+- Revoke the GitHub tokens that were removed from `~/.gitconfig` and the three remotes.
+- Watch the `airates_web` connection count: 50 of its 60 allowed sessions were idle/active on the
+  shared database. Review the Hyperdrive origin pool before it reaches the limit.
+
+## Reproduction / verification commands
+
+```sql
+-- Job state
+select job_id, scheduled, schedule_interval from timescaledb_information.jobs where job_id = 1015;
+
+-- Chunk corruption
+select chunk_name, range_start, range_end
+from timescaledb_information.chunks
+where hypertable_name = 'taker_flow'
+order by range_start;
+
+-- CVD publish windows (safe inside a transaction)
+begin;
+select cvd_publish_window(time_bucket('5 minutes', clock_timestamp()), 96);
+rollback;
+```
+
+`pg_amcheck -d vaultdeck --heapallindexed --table=_timescaledb_internal.<chunk>` is the read-only
+check used to find the bad blocks. Do not run `VACUUM FULL`, `REINDEX` or table rewrites on the
+shared cluster without a maintenance window.
