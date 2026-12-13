@@ -169,7 +169,20 @@ count cleanly except one; `verify_heapam` (amcheck is installed) pins the damage
   to bound it, and no repair was attempted. The page is within the site's spot-CVD lookback, so the
   public spot-CVD query fails on it.
 
-The scope of possible repair is one page of one week: either remove and re-collect the 2026-12-03 →
-12-10 chunk (if spot agency feed data is re-fetchable), or freeze/kill the bad tuples with
-`pg_surgery` and accept the loss of that page's rows. Both need the maintenance window this report
-already asks for, together with `pg_checksums` and memtest.
+**Re-collection ruled out (2026-12-13).** Dropping the week and re-reading it is not available:
+
+- `spot_taker_flow` mixes two sources. Binance crypto is read by REST from `/api/v3/klines` and is the
+  only part that is backfillable. Every other venue (mexc, bingx, gate, bitget, okx, kucoin, bybit,
+  coinbase, hyperliquid) arrives on live WebSocket tapes whose history cannot be replayed — the
+  collector notes *"history starts when a tape does: no venue serves its tape back further than a few
+  fills"*. Dropping the week would destroy those venues' spot CVD for 2026-12-03 → 12-10 for good.
+- There is no spot backfill command. `collector takerflow` targets the futures `taker_flow`; the spot
+  REST sweep re-reads only the last two buckets, so nothing would refill even Binance's part.
+- The damage is not confined to this week. `verify_heapam` also reports a torn page in the preceding
+  chunk `_timescaledb_internal._hyper_19_794_chunk` (2026-11-26 → 12-03), block 19380, which surfaces
+  to queries as `compressed pglz data is corrupt`. `count(*)` had missed it because it never reads the
+  text columns.
+
+So the repair is `pg_surgery` (freeze or kill the bad tuples on each torn page) and accepts the loss of
+those pages' rows — plus a full `verify_heapam` sweep across all of the hypertable's chunks, `pg_checksums`
+and memtest, in the one maintenance window this report already asks for.
