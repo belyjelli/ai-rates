@@ -2,6 +2,19 @@ import type { Catalog } from "../../i18n";
 
 /** Simplified Chinese: the Holdings section (web/holdings.ts, holdings-investor.ts, holdings-rank.ts, holdings-charts.ts). */
 export const holdings: Catalog = {
+  // Reported trading accounts.
+  "No public wallet": "无公开钱包",
+  "Reported trading accounts": "已报告的交易账户",
+  "Examples grouped by venue, with reported profit and public account links where available.":
+    "按交易平台分组的示例；在可用时列出报告的盈亏和公开账户链接。",
+  venue: "交易平台",
+  "trader / account": "交易者 / 账户",
+  wallet: "钱包",
+  "reported PnL": "报告盈亏",
+  context: "背景",
+  "User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.":
+    "由用户提供的估计来自 2026 年 12 月初及更早的快照；数据和账户标签未经独立核实或更新。盈亏的期间和计算方法各异，并不代表净资产。部分地址无法识别账户。Kalshi 不提供公开链上钱包。除非跨平台关联得到证实，否则账户会分别列出。过去的结果不能预测未来结果。",
+
   "No tracked investor holds {ticker}.": "没有被追踪的投资者持有 {ticker}。",
   "No investor {slug}.": "没有投资者 {slug}。",
   chair: "董事长",

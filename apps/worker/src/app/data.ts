@@ -3191,7 +3191,10 @@ const wallStats = (sql: postgres.Sql, currency: string) =>
     FROM gamma_wall_stats
     WHERE currency = ${currency}`;
 
-export function createDataSource(connect: () => postgres.Sql): DataSource {
+export function createDataSource(
+  connect: () => postgres.Sql,
+  connectMembership: () => postgres.Sql = connect,
+): DataSource {
   const source: DataSource = {
     bahtSpot() {
       // A daily fallback can be stamped at midnight. Only timed interbank quotes qualify.
@@ -4169,7 +4172,7 @@ export function createDataSource(connect: () => postgres.Sql): DataSource {
     },
 
     async recentCascades(hours) {
-      const sql = connect();
+      const sql = connectMembership();
       // The member site writes these (profitlock-member src/cascades/); this role is granted SELECT on
       // this one table of its schema and nothing else there.
       const rows = await sql<StoredCascade[]>`

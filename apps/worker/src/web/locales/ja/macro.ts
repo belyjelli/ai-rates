@@ -578,8 +578,8 @@ export const macro: Catalog = {
   "Most traded in the last 24 hours": "過去24時間で最も取引された質問",
   "No open question on Polymarket or Kalshi right now.":
     "現在 Polymarket と Kalshi に受付中の質問はありません。",
-  "Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
-    "価格と出来高は Polymarket と Kalshi から {time} に取得。確率は Yes シェアの価格で、参加者が支払っている額であり、当サイトの予測ではありません。",
+  "Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
+    "価格と出来高は Polymarket、Kalshi、Predict.fun から {time} に取得。確率は Yes シェアの価格で、参加者が支払っている額であり、当サイトの予測ではありません。",
   // The homepage section's automatic pin (web/bets.ts, app/pin-finder.ts).
   "Picked automatically until {date}": "{date} まで自動で固定表示",
   "A story across {n} questions": "{n} 件の質問にまたがる話題",

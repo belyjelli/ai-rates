@@ -28,6 +28,12 @@ import { MONTHS } from "./slot-chart";
 
 export const BETS_PATH = "/data/bets";
 
+const VENUE_HOME: Record<BetVenue, string> = {
+  polymarket: "https://polymarket.com/",
+  kalshi: "https://kalshi.com/",
+};
+const VENUE_NAME: Record<BetVenue, string> = { polymarket: "Polymarket", kalshi: "Kalshi" };
+
 const MINUS = "−";
 /** The chart's lines, in the funding chart's order: none is the long or short colour. */
 const COLOURS = ["var(--accent)", "var(--warn)", "var(--em)", "var(--cyan)"];

@@ -59,6 +59,7 @@ import {
   type WhaleZoom,
 } from "../app/params";
 import { PENDING_ROWS, PENDING_ZOOMS, type PendingZoom } from "../app/pending";
+import type { Study } from "../app/settled-insights";
 import { agentBrief, agentTable, share, utcMinute } from "./agent-brief";
 import { CHART_SKELETON_JS, lazyPlaceholder } from "./chart-skeleton";
 import { ageText, esc, formatPrice, formatUsd, LOCK_ICON, since } from "./format";
@@ -71,6 +72,7 @@ import { outlookPanel } from "./outlook";
 import { assetKey, assetName, assetTitle } from "./pages";
 import { PICK_SCRIPT } from "./picker";
 import { ASSET_GROUPS, assetGroup } from "./sectors";
+import { settledCard } from "./settled-insights";
 import { citeMark, plainLabel } from "./share";
 import {
   type SidesSlots,
@@ -2963,6 +2965,7 @@ export function liquidationsAgentBrief(data: LiquidationView & { overview: Overv
 
 export function liquidations(
   data: LiquidationView & {
+    study?: Study | null;
     overview: Overview;
     /** Which tab the server marks active. A hash in the URL still overrides it. */
     active: LiquidationTab;
@@ -3085,6 +3088,7 @@ ${tabBar({
   activeId: active,
 })}
 ${panels}
+${settledCard(data.study, data.addressed ? asset : null)}
 ${mapFootnote({ map, params, now })}
 <p class="notes">${tr("Updated {ago}.", { ago: since(overview.updated_at, now) })}</p>
 <style>${MEMBER_TAB_CSS}

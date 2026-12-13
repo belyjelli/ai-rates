@@ -29,6 +29,7 @@ import { withOldCopyNotice } from "./app/old-copy";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { withSecurityHeaders } from "./app/security-headers";
+import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
@@ -136,6 +137,27 @@ async function handle(
     IncomingRequestCfProperties
   >;
 
+  const insights = await handleInsights(request, {
+    locale: pathLocale ?? requestLocale(request),
+    read: (hash, api) =>
+      readPaidStudy(
+        (
+          (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE ??
+          env.HYPERDRIVE
+        ).connectionString,
+        hash,
+        api,
+        ctx,
+      ),
+    limit: async () =>
+      (
+        await env.BACKTEST_LIMITER.limit({
+          key: `insights:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
+        })
+      ).success,
+  });
+  if (insights) return localizeHtml(insights, pathLocale);
+
   const probe = await handleProbe(request, env);
   if (probe) return probe;
 
@@ -197,9 +219,16 @@ async function handle(
   const live = isLiveRequest(request);
   const member = isMemberPanelRequest(request);
   if (live || member) {
+    const membership = (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE;
     const valid = await livePassValid(
       request.headers.get(LIVE_PASS_HEADER),
-      databaseLookup(env.HYPERDRIVE.connectionString, (promise) => ctx.waitUntil(promise)),
+      databaseLookup(
+        (membership ?? env.HYPERDRIVE).connectionString,
+        (promise) => ctx.waitUntil(promise),
+        !!membership,
+      ),
+      Date.now,
+      !membership,
     ).catch((error) => {
       console.error(
         `live pass not checked: ${error instanceof Error ? error.message : String(error)}`,
@@ -235,35 +264,47 @@ async function handle(
   const render = async (refuseDatabase = false): Promise<Response> => {
     // One connection per render, opened only if a route needs data; Hyperdrive pools the real ones.
     let sql: postgres.Sql | null = null;
-    const data = sharedDataReads(
-      createDataSource(() => {
-        if (refuseDatabase) throw new Error(SHED_REFUSAL);
-        sql ??= postgres(env.HYPERDRIVE.connectionString, {
-          // ONE connection per render. A page runs three to five queries at once, and with `max: 5`
-          // each took a pooled connection of its own. The Hyperdrive config allows only
-          // `origin_connection_limit` of them -- 5 when this was written, the minimum; the plan allows
-          // about 20 -- so one page load could take the whole pool, and the next waited 15 s for a
-          // connection and answered "data center busy". Measured 2026-10-04 with five concurrent
-          // requests and no slow query in sight. Over one connection the queries are pipelined and
-          // run back to back (each is tens of milliseconds now), a failing one still leaves the
-          // others alone (the homepage's fail-soft sections rely on that), and a render costs one
-          // slot of the pool instead of five.
-          max: 1,
-          // Under Hyperdrive's own 15 s: a pool that cannot hand out a connection fails here.
-          connect_timeout: 10,
-          fetch_types: false,
-          prepare: true,
-        });
-        return sql;
-      }),
-      caches.default,
-    );
+    let membershipSql: postgres.Sql | null = null;
+    const getSql = () => {
+      if (refuseDatabase) throw new Error(SHED_REFUSAL);
+      sql ??= postgres(env.HYPERDRIVE.connectionString, {
+        // ONE connection per render. A page runs three to five queries at once, and with `max: 5`
+        // each took a pooled connection of its own. The Hyperdrive config allows only
+        // `origin_connection_limit` of them -- 5 when this was written, the minimum; the plan allows
+        // about 20 -- so one page load could take the whole pool, and the next waited 15 s for a
+        // connection and answered "data center busy". Measured 2026-10-04 with five concurrent
+        // requests and no slow query in sight. Over one connection the queries are pipelined and
+        // run back to back (each is tens of milliseconds now), a failing one still leaves the
+        // others alone (the homepage's fail-soft sections rely on that), and a render costs one
+        // slot of the pool instead of five.
+        max: 1,
+        // Under Hyperdrive's own 15 s: a pool that cannot hand out a connection fails here.
+        connect_timeout: 10,
+        fetch_types: false,
+        prepare: true,
+      });
+      return sql;
+    };
+    const getMembershipSql = () => {
+      if (refuseDatabase) throw new Error(SHED_REFUSAL);
+      const binding = (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE;
+      if (!binding) return getSql();
+      membershipSql ??= postgres(binding.connectionString, {
+        max: 1,
+        connect_timeout: 10,
+        fetch_types: false,
+        prepare: true,
+      });
+      return membershipSql;
+    };
+    const data = sharedDataReads(createDataSource(getSql, getMembershipSql), caches.default);
     try {
       const predict = env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined;
       // The policy is hashed from this render's own inline scripts and cached with it.
       return await withSecurityHeaders(
         await handleApp(request, {
           data,
+          publicStudy: () => readPublicStudy(getMembershipSql()),
           now: Date.now,
           // A shed render's refusals are the plan working, one per shed request: in a scraper's
           // burst they would bury the lines worth reading.
@@ -303,6 +344,8 @@ async function handle(
       // A render that outlived its readers can leave a query running: give it five seconds to
       // finish and then cut the connections, rather than wait on it for as long as it takes.
       if (open) ctx.waitUntil(open.end({ timeout: 5 }));
+      const openMembership = membershipSql as postgres.Sql | null;
+      if (openMembership) ctx.waitUntil(openMembership.end({ timeout: 5 }));
     }
   };
 

@@ -28,14 +28,22 @@ export class PredictFunDO extends DurableObject<Env> {
     if (held && now < held.nextReadAt) return held.market;
 
     let nextReadAt = now + REFRESH_MS;
-    await this.ctx.storage.put<LeaderState>(STORAGE_KEY, { nextReadAt, market: held?.market ?? null });
+    await this.ctx.storage.put<LeaderState>(STORAGE_KEY, {
+      nextReadAt,
+      market: held?.market ?? null,
+    });
     const market = await readPredictMarketLeader(apiKey, (until) => {
       nextReadAt = Math.max(nextReadAt, until);
     }).catch((error: unknown) => {
-      console.error(`Predict.fun market read unavailable: ${error instanceof Error ? error.message : String(error)}`);
+      console.error(
+        `Predict.fun market read unavailable: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return null;
     });
-    await this.ctx.storage.put<LeaderState>(STORAGE_KEY, { nextReadAt, market: market ?? held?.market ?? null });
+    await this.ctx.storage.put<LeaderState>(STORAGE_KEY, {
+      nextReadAt,
+      market: market ?? held?.market ?? null,
+    });
     return market ?? held?.market ?? null;
   }
 }

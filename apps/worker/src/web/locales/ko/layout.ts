@@ -9,6 +9,9 @@
 import type { Catalog } from "../../i18n";
 
 export const layout: Catalog = {
+  "Subscribe to liquidation cascade alerts on Telegram": "Telegram에서 청산 연쇄 알림 구독",
+  "cascade alerts": "청산 연쇄 알림",
+
   // web/format.ts
   "{s}s": "{s}초",
   "{m}m": "{m}분",
@@ -40,6 +43,7 @@ export const layout: Catalog = {
     "UTC, 펀딩비 정산의 기준 시간입니다. 클릭하면 현지 시간으로 바뀝니다.",
   filter: "필터",
   login: "로그인",
+  "farm rates": "파밍 수익률",
   telegram: "텔레그램",
   "Join the airrates group on Telegram: @airratesnet":
     "텔레그램 airrates 그룹에 참여하세요: @airratesnet",

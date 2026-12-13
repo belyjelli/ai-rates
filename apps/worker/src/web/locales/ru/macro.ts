@@ -586,8 +586,8 @@ export const macro: Catalog = {
   "Most traded in the last 24 hours": "Самый торгуемый за последние 24 часа",
   "No open question on Polymarket or Kalshi right now.":
     "Сейчас на Polymarket и Kalshi нет открытых вопросов.",
-  "Prices and volumes from Polymarket and Kalshi, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
-    "Цены и объёмы с Polymarket и Kalshi, прочитаны в {time}. Шанс — это цена доли Yes: столько платит толпа, это не наш прогноз.",
+  "Prices and volumes from Polymarket, Kalshi and Predict.fun, read {time}. A chance is the price of a Yes share; it is what the crowd is paying, not a forecast of ours.":
+    "Цены и объёмы с Polymarket, Kalshi и Predict.fun, прочитаны в {time}. Шанс — это цена доли Yes: столько платит толпа, это не наш прогноз.",
   // The homepage section's automatic pin (web/bets.ts, app/pin-finder.ts).
   "Picked automatically until {date}": "Выбрано автоматически до {date}",
   "A story across {n} questions": "Сюжет, вопросов: {n}",

@@ -19,7 +19,10 @@ import { oauthToken, signupFunnel } from "./ga4-shared";
 
 const args = Bun.argv.slice(2);
 const replayOnly = args.includes("--replay");
-const days = Math.min(Math.max(Math.round(Number(args.find((arg) => /^\d+$/.test(arg)) ?? 28)) || 28, 1), 365);
+const days = Math.min(
+  Math.max(Math.round(Number(args.find((arg) => /^\d+$/.test(arg)) ?? 28)) || 28, 1),
+  365,
+);
 const measurementId = Bun.env.GA4_MEASUREMENT_ID ?? "G-PJNK8JFLTQ";
 if (!/^G-[A-Z0-9]+$/.test(measurementId)) {
   console.error("GA4_MEASUREMENT_ID must be a web stream measurement ID such as G-PJNK8JFLTQ.");
@@ -27,11 +30,15 @@ if (!/^G-[A-Z0-9]+$/.test(measurementId)) {
 }
 
 const token = await oauthToken();
-const authHeaders = new Headers({ authorization: `Bearer ${token}`, "content-type": "application/json" });
+const authHeaders = new Headers({
+  authorization: `Bearer ${token}`,
+  "content-type": "application/json",
+});
 
 async function getGoogleJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { headers: authHeaders });
-  if (!response.ok) throw new Error(`Google Analytics API ${response.status}: ${await response.text()}`);
+  if (!response.ok)
+    throw new Error(`Google Analytics API ${response.status}: ${await response.text()}`);
   return (await response.json()) as T;
 }
 
@@ -44,7 +51,9 @@ async function discoverPropertyId(): Promise<string> {
       accountSummaries?: { propertySummaries?: { property?: string }[] }[];
       nextPageToken?: string;
     }>(`https://analyticsadmin.googleapis.com/v1beta/accountSummaries?${accountQuery}`);
-    const properties = (accounts.accountSummaries ?? []).flatMap((account) => account.propertySummaries ?? []);
+    const properties = (accounts.accountSummaries ?? []).flatMap(
+      (account) => account.propertySummaries ?? [],
+    );
     for (const property of properties) {
       const resource = property.property;
       if (!resource) continue;
@@ -56,7 +65,11 @@ async function discoverPropertyId(): Promise<string> {
           dataStreams?: { webStreamData?: { measurementId?: string } }[];
           nextPageToken?: string;
         }>(`https://analyticsadmin.googleapis.com/v1beta/${resource}/dataStreams?${streamQuery}`);
-        if (streams.dataStreams?.some((stream) => stream.webStreamData?.measurementId === measurementId)) {
+        if (
+          streams.dataStreams?.some(
+            (stream) => stream.webStreamData?.measurementId === measurementId,
+          )
+        ) {
           return resource.replace(/^properties\//, "");
         }
         streamPageToken = streams.nextPageToken;
@@ -64,7 +77,9 @@ async function discoverPropertyId(): Promise<string> {
     }
     accountPageToken = accounts.nextPageToken;
   } while (accountPageToken);
-  throw new Error(`No accessible GA4 property contains web stream ${measurementId}. Check read access and the APIs.`);
+  throw new Error(
+    `No accessible GA4 property contains web stream ${measurementId}. Check read access and the APIs.`,
+  );
 }
 
 const propertyId = await discoverPropertyId();
@@ -91,23 +106,32 @@ async function runReport(
         orderBys: [{ metric: { metricName: metrics[0] }, desc: true }],
         limit,
         keepEmptyRows: false,
-        ...(eventNames ? { dimensionFilter: {
-          filter: { fieldName: "eventName", inListFilter: { values: eventNames } },
-        } } : {}),
+        ...(eventNames
+          ? {
+              dimensionFilter: {
+                filter: { fieldName: "eventName", inListFilter: { values: eventNames } },
+              },
+            }
+          : {}),
       }),
     },
   );
-  if (!response.ok) throw new Error(`GA4 ${name} report ${response.status}: ${await response.text()}`);
+  if (!response.ok)
+    throw new Error(`GA4 ${name} report ${response.status}: ${await response.text()}`);
   const result = (await response.json()) as {
     dimensionHeaders?: { name?: string }[];
     metricHeaders?: { name?: string }[];
     rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[];
   };
-  const dimensionHeaders = result.dimensionHeaders?.map((header) => header.name ?? "dimension") ?? [];
+  const dimensionHeaders =
+    result.dimensionHeaders?.map((header) => header.name ?? "dimension") ?? [];
   const metricHeaders = result.metricHeaders?.map((header) => header.name ?? "metric") ?? [];
   return (result.rows ?? []).map((row) =>
     Object.fromEntries([
-      ...(row.dimensionValues ?? []).map((value, i) => [dimensionHeaders[i] ?? `dimension_${i}`, value.value ?? ""]),
+      ...(row.dimensionValues ?? []).map((value, i) => [
+        dimensionHeaders[i] ?? `dimension_${i}`,
+        value.value ?? "",
+      ]),
       ...(row.metricValues ?? []).map((value, i) => {
         const raw = value.value ?? "0";
         const number = Number(raw);
@@ -118,15 +142,22 @@ async function runReport(
 }
 
 if (replayOnly) {
-  const rows = await runReport("cascade replay", ["date", "eventName"], ["eventCount", "totalUsers"], 5000, [
-    "liquidation_replay_entry",
-    "liquidation_replay_open",
-    "liquidation_replay_second",
-    "liquidation_replay_failed",
-    "liquidation_replay_share",
-  ]);
+  const rows = await runReport(
+    "cascade replay",
+    ["date", "eventName"],
+    ["eventCount", "totalUsers"],
+    5000,
+    [
+      "liquidation_replay_entry",
+      "liquidation_replay_open",
+      "liquidation_replay_second",
+      "liquidation_replay_failed",
+      "liquidation_replay_share",
+    ],
+  );
   console.table(rows);
-  if (rows.length === 0) console.log("GA4 returned no replay events in the selected complete-date ranges.");
+  if (rows.length === 0)
+    console.log("GA4 returned no replay events in the selected complete-date ranges.");
   process.exit(0);
 }
 
@@ -143,12 +174,16 @@ async function runFunnel(): Promise<unknown> {
       }),
     },
   );
-  if (!response.ok) throw new Error(`GA4 campaign funnel ${response.status}: ${await response.text()}`);
+  if (!response.ok)
+    throw new Error(`GA4 campaign funnel ${response.status}: ${await response.text()}`);
   return response.json();
 }
 
 function markdownTable(rows: Record<string, string | number>[], columns: string[]): string {
-  const cell = (value: unknown) => String(value ?? "").replaceAll("|", "\\|").replaceAll("\n", " ");
+  const cell = (value: unknown) =>
+    String(value ?? "")
+      .replaceAll("|", "\\|")
+      .replaceAll("\n", " ");
   return [
     `| ${columns.join(" | ")} |`,
     `| ${columns.map(() => "---").join(" | ")} |`,
@@ -156,29 +191,60 @@ function markdownTable(rows: Record<string, string | number>[], columns: string[
   ].join("\n");
 }
 
-const [campaigns, landingPages, productAreas, pageInterest, interactions, funnel] = await Promise.all([
-  runReport("campaign", ["sessionCampaignName", "sessionSourceMedium"], ["sessions", "totalUsers", "engagedSessions", "engagementRate", "eventCount"]),
-  runReport("landing page", ["sessionCampaignName", "landingPage"], ["sessions", "totalUsers", "engagedSessions", "eventCount"]),
-  runReport("product area", ["contentGroup"], ["activeUsers", "eventCount"]),
-  runReport("market/page interest", ["contentGroup", "pagePath"], ["activeUsers", "screenPageViews"], 1000),
-  runReport("interaction", ["eventName", "contentGroup"], ["eventCount", "activeUsers"]),
-  runFunnel(),
-]);
+const [campaigns, landingPages, productAreas, pageInterest, interactions, funnel] =
+  await Promise.all([
+    runReport(
+      "campaign",
+      ["sessionCampaignName", "sessionSourceMedium"],
+      ["sessions", "totalUsers", "engagedSessions", "engagementRate", "eventCount"],
+    ),
+    runReport(
+      "landing page",
+      ["sessionCampaignName", "landingPage"],
+      ["sessions", "totalUsers", "engagedSessions", "eventCount"],
+    ),
+    runReport("product area", ["contentGroup"], ["activeUsers", "eventCount"]),
+    runReport(
+      "market/page interest",
+      ["contentGroup", "pagePath"],
+      ["activeUsers", "screenPageViews"],
+      1000,
+    ),
+    runReport("interaction", ["eventName", "contentGroup"], ["eventCount", "activeUsers"]),
+    runFunnel(),
+  ]);
 
 const generatedAt = new Date().toISOString();
-const result = { generatedAt, propertyId, comparisonDays: days, ranges, campaigns, landingPages, productAreas, pageInterest, interactions, funnel };
-const funnelTable = (funnel as {
-  funnelTable?: {
-    dimensionHeaders?: { name?: string }[];
-    metricHeaders?: { name?: string }[];
-    rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[];
-  };
-}).funnelTable;
-const funnelDimensions = funnelTable?.dimensionHeaders?.map((header) => header.name ?? "dimension") ?? [];
+const result = {
+  generatedAt,
+  propertyId,
+  comparisonDays: days,
+  ranges,
+  campaigns,
+  landingPages,
+  productAreas,
+  pageInterest,
+  interactions,
+  funnel,
+};
+const funnelTable = (
+  funnel as {
+    funnelTable?: {
+      dimensionHeaders?: { name?: string }[];
+      metricHeaders?: { name?: string }[];
+      rows?: { dimensionValues?: { value?: string }[]; metricValues?: { value?: string }[] }[];
+    };
+  }
+).funnelTable;
+const funnelDimensions =
+  funnelTable?.dimensionHeaders?.map((header) => header.name ?? "dimension") ?? [];
 const funnelMetrics = funnelTable?.metricHeaders?.map((header) => header.name ?? "metric") ?? [];
 const funnelRows = (funnelTable?.rows ?? []).map((row) =>
   Object.fromEntries([
-    ...(row.dimensionValues ?? []).map((value, i) => [funnelDimensions[i] ?? `dimension_${i}`, value.value ?? ""]),
+    ...(row.dimensionValues ?? []).map((value, i) => [
+      funnelDimensions[i] ?? `dimension_${i}`,
+      value.value ?? "",
+    ]),
     ...(row.metricValues ?? []).map((value, i) => {
       const raw = value.value ?? "0";
       const number = Number(raw);
@@ -199,11 +265,28 @@ const markdown = [
   "",
   "## Campaign performance",
   "",
-  markdownTable(campaigns, ["dateRange", "sessionCampaignName", "sessionSourceMedium", "sessions", "totalUsers", "engagedSessions", "engagementRate", "eventCount"]),
+  markdownTable(campaigns, [
+    "dateRange",
+    "sessionCampaignName",
+    "sessionSourceMedium",
+    "sessions",
+    "totalUsers",
+    "engagedSessions",
+    "engagementRate",
+    "eventCount",
+  ]),
   "",
   "## Landing pages by campaign",
   "",
-  markdownTable(landingPages, ["dateRange", "sessionCampaignName", "landingPage", "sessions", "totalUsers", "engagedSessions", "eventCount"]),
+  markdownTable(landingPages, [
+    "dateRange",
+    "sessionCampaignName",
+    "landingPage",
+    "sessions",
+    "totalUsers",
+    "engagedSessions",
+    "eventCount",
+  ]),
   "",
   "## Product areas",
   "",
@@ -213,11 +296,23 @@ const markdown = [
   "",
   "Most-viewed paths, grouped by site section. This is a demand signal from reader behavior, not a market-size estimate.",
   "",
-  markdownTable(pageInterest, ["dateRange", "contentGroup", "pagePath", "activeUsers", "screenPageViews"]),
+  markdownTable(pageInterest, [
+    "dateRange",
+    "contentGroup",
+    "pagePath",
+    "activeUsers",
+    "screenPageViews",
+  ]),
   "",
   "## Interaction events by product area",
   "",
-  markdownTable(interactions, ["dateRange", "eventName", "contentGroup", "eventCount", "activeUsers"]),
+  markdownTable(interactions, [
+    "dateRange",
+    "eventName",
+    "contentGroup",
+    "eventCount",
+    "activeUsers",
+  ]),
   "",
   "## Campaign signup funnel",
   "",

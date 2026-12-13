@@ -482,7 +482,8 @@ const dex: Venue[] = [
     aliasOf: "velio",
     verified: false,
     probes: [],
-    notes: "GMGN's perpetuals are powered by Velio; frontend/partner, not a separate execution venue.",
+    notes:
+      "GMGN's perpetuals are powered by Velio; frontend/partner, not a separate execution venue.",
   },
   {
     id: "apex",

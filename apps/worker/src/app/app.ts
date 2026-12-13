@@ -132,8 +132,10 @@ import {
   WHALE_FLOORS,
   WHALE_INTERVALS,
 } from "./params";
+import type { Study } from "./settled-insights";
 
 export interface AppDeps {
+  publicStudy?: () => Promise<Study | null>;
   data: DataSource;
   now: () => number;
   log?: (message: string) => void;
@@ -1143,7 +1145,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         now,
       };
       if (panel !== null) return page(() => liquidationsPanel(view, panel));
-      return page(() => liquidations({ ...view, overview, active: address ? "price" : "whales" }));
+      const study = await deps.publicStudy?.().catch(() => null);
+      return page(() =>
+        liquidations({ ...view, study, overview, active: address ? "price" : "whales" }),
+      );
     }
 
     // Holdings (web/holdings.ts): the idea grid with its topics, each investor's page and each

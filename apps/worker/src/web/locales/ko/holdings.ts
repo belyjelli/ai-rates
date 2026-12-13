@@ -2,6 +2,19 @@ import type { Catalog } from "../../i18n";
 
 /** Korean: the Holdings section (web/holdings.ts, holdings-investor.ts, holdings-rank.ts, holdings-charts.ts). */
 export const holdings: Catalog = {
+  // Reported trading accounts.
+  "No public wallet": "공개 지갑 없음",
+  "Reported trading accounts": "보고된 거래 계정",
+  "Examples grouped by venue, with reported profit and public account links where available.":
+    "거래소별 예시이며, 제공되는 경우 보고된 손익과 공개 계정 링크를 표시합니다.",
+  venue: "거래소",
+  "trader / account": "트레이더 / 계정",
+  wallet: "지갑",
+  "reported PnL": "보고된 손익",
+  context: "배경",
+  "User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.":
+    "사용자가 제공한 추정치는 2026년 12월 초와 그 이전 스냅샷 기준이며 수치와 계정 표기는 독립적으로 검증되거나 갱신되지 않았습니다. 손익 기간과 계산 방식은 서로 다르며 순자산을 나타내지 않습니다. 일부만 있는 주소로는 계정을 식별할 수 없습니다. Kalshi는 공개 온체인 지갑을 제공하지 않습니다. 거래소 간 연결이 확인되지 않은 계정은 별도로 표시합니다. 과거 성과가 미래 결과를 예측하지는 않습니다.",
+
   "No tracked investor holds {ticker}.": "{ticker}을(를) 보유한 추적 투자자가 없습니다.",
   "No investor {slug}.": "투자자 {slug}이(가) 없습니다.",
   chair: "회장",

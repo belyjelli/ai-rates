@@ -59,6 +59,7 @@ export const MEMBER_URL = "https://member.airrates.net/";
 
 /** The airrates Telegram group, @airratesnet: off-origin like the member area, so a new tab too. */
 export const TELEGRAM_URL = "https://t.me/airratesnet";
+export const CASCADE_ALERTS_URL = "https://t.me/liquidation_warnings";
 
 /** The one origin pages name as their own, so a copy found elsewhere points back here. */
 export const SITE_ORIGIN = "https://airrates.net";
@@ -1585,7 +1586,9 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 <footer class="dock"><div class="wrap dock-bar">
 <a class="dock-item" href="${MEMBER_URL}" target="_blank" rel="noopener">${icon("user")}<span>${tr("login")}</span></a>
 <a class="dock-item" href="${TELEGRAM_URL}" target="_blank" rel="noopener" title="${tr("Join the airrates group on Telegram: @airratesnet")}">${icon("send")}<span>${tr("telegram")}</span></a>
+<a class="dock-item" href="${CASCADE_ALERTS_URL}" target="_blank" rel="noopener" title="${tr("Subscribe to liquidation cascade alerts on Telegram")}"><span>${tr("cascade alerts")}</span></a>
 <p class="dock-note">${coverage}</p>
+<a class="dock-item" href="https://vault.airrates.net/" target="_blank" rel="noopener" aria-label="${tr("farm rates")}">${icon("external")}<span>${tr("farm rates")}</span></a>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false" aria-label="${tr("Language")}" title="${esc(LOCALE_INFO[currentLocale()].name)}">${icon("globe")}</button><nav class="dock-menu" aria-label="${tr("Language")}">${languages}</nav></div>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu" aria-label="${tr("menu")}"><a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a><a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a><a href="/status">${tr("status")}</a><a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a><a href="/about">${tr("about")}</a><a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a><a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a><a href="/probe">${tr("geo-probe")}</a><a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a><a href="/referrals">${tr("referral links")}</a><a href="/legal">${tr("legal &amp; privacy")}</a><a href="/tos">${tr("terms")}</a><p class="dock-menu-note">${disclaimer}</p></nav></div>
 </div></footer>

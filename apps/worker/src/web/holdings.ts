@@ -398,7 +398,9 @@ function traderAccountTable(): string {
     const wallet = address
       ? `<a href="${esc(href)}" rel="noopener" target="_blank" title="${esc(address)}">${esc(venue === "Hyperliquid" ? address : shortAddress(address))}</a>`
       : `<span class="dim">${venue === "Kalshi" ? tr("No public wallet") : "–"}</span>`;
-    return `<tr><td>${esc(venue)}</td><td>${esc(name)}</td><td>${wallet}</td><td>${esc(pnl)}</td><td>${esc(tr(note))}</td></tr>`;
+    // Only this note currently has a translation; the other labels remain as provided.
+    const noteLabel = note === "Prediction markets" ? tr("Prediction markets") : note;
+    return `<tr><td>${esc(venue)}</td><td>${esc(name)}</td><td>${wallet}</td><td>${esc(pnl)}</td><td>${esc(noteLabel)}</td></tr>`;
   }).join("");
   return `<section class="hd-traders"><h2>${tr("Reported trading accounts")}</h2>
 <p class="lede">${tr("Examples grouped by venue, with reported profit and public account links where available.")}</p>

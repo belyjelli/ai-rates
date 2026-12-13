@@ -8,7 +8,8 @@ import type { Catalog } from "../../i18n";
 export const pages: Catalog = {
   "Live market data": "Dados de mercado ao vivo",
   "Compare live funding rates": "Comparar taxas de financiamento ao vivo",
-  "No funding rates match these filters.": "Nenhuma taxa de financiamento corresponde a estes filtros.",
+  "No funding rates match these filters.":
+    "Nenhuma taxa de financiamento corresponde a estes filtros.",
   // shared helpers
   flat: "lateral",
   crypto: "cripto",

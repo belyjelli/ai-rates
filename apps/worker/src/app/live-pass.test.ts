@@ -108,4 +108,12 @@ describe("checking a pass", () => {
     };
     await expect(livePassValid(PASS, down, () => NOW)).rejects.toThrow("database down");
   });
+
+  test("split membership lookups do not cache a pass after it is revoked", async () => {
+    let current = true;
+    const lookup = async () => (current ? NOW + 120_000 : null);
+    expect(await livePassValid(PASS, lookup, () => NOW, false)).toBe(true);
+    current = false;
+    expect(await livePassValid(PASS, lookup, () => NOW, false)).toBe(false);
+  });
 });

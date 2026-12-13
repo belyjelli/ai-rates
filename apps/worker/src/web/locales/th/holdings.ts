@@ -12,6 +12,19 @@ import type { Catalog } from "../../i18n";
  * มาร์เก็ตแคป, P/E, P/B, EPS, Beta.
  */
 export const holdings: Catalog = {
+  // Reported trading accounts.
+  "No public wallet": "ไม่มีกระเป๋าสาธารณะ",
+  "Reported trading accounts": "บัญชีซื้อขายที่มีการรายงาน",
+  "Examples grouped by venue, with reported profit and public account links where available.":
+    "ตัวอย่างแยกตามแพลตฟอร์ม พร้อมกำไรที่รายงานและลิงก์บัญชีสาธารณะเมื่อมีข้อมูล",
+  venue: "แพลตฟอร์ม",
+  "trader / account": "เทรดเดอร์ / บัญชี",
+  wallet: "กระเป๋า",
+  "reported PnL": "PnL ที่รายงาน",
+  context: "บริบท",
+  "User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.":
+    "ตัวเลขประมาณการจากผู้ใช้ อ้างอิงภาพข้อมูลต้นเดือนธันวาคม 2026 และก่อนหน้านั้น โดยตัวเลขและชื่อบัญชียังไม่ได้รับการตรวจสอบหรือปรับปรุงโดยอิสระ ช่วงเวลาและวิธีคำนวณ PnL ต่างกันและไม่ใช่มูลค่าทรัพย์สินสุทธิ ที่อยู่เพียงบางส่วนไม่สามารถระบุบัญชีได้ Kalshi ไม่มีกระเป๋าออนเชนสาธารณะ บัญชีจะแสดงแยกกันเว้นแต่จะยืนยันความเชื่อมโยงข้ามแพลตฟอร์มแล้ว ผลลัพธ์ในอดีตไม่ได้ทำนายผลลัพธ์ในอนาคต",
+
   "No tracked investor holds {ticker}.": "ไม่มีนักลงทุนที่ติดตามถือ {ticker}",
   "No investor {slug}.": "ไม่พบนักลงทุน {slug}",
   chair: "ประธาน",
