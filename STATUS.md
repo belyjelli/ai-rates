@@ -4,6 +4,23 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-13 · English labels and sentences in sentence case (deployed)
+
+Every label in the English UI now starts with a capital: the dock and menu (`Login`/`Account`,
+`Telegram`, `Cascade alerts`, `Farm rates`, `Menu` and its column heads), nav and search labels,
+settings controls, buttons, table headers, glossary headwords and the keyboard page. Standalone
+sentences that still opened lowercase were rewritten, including the masthead status, liquidation
+empty states, the share error, the levels and confluence notes, and the gamma/greeks captions.
+
+Labels are capitalised at render by `trLabel()` (web/i18n.ts) rather than renamed in the catalogs:
+several English words change meaning with case and keep separate translations (`Open` the candle vs
+`open` a result, `Total` the column vs the total in prose), so a capitalised key would merge two
+senses. Brand names (`airrates`, `dYdX`) and hints joined to a `·` readout stay as written.
+
+Deployed as version `b0e09755-92e0-4651-abdd-9cbd1c1d1976`. Live: `/` serves `Login` and `Holdings`
+in sentence case, and `/press-releases` is 200 with the timeline entries. `bun test` (1,009 pass,
+63 skip, 0 fail) and all three typecheck configs passed before the deploy.
+
 ## 2026-12-13 · Press releases page, and the footer menu in columns (deployed)
 
 The About page now carries only a **Mission** and a **Vision**; its release history moved to a new
