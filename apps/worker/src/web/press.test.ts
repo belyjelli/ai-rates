@@ -54,8 +54,15 @@ describe("press", () => {
     const html = press({ overview, now: NOW });
     expect(html).toContain('<h1 class="has-help">Press releases<');
     expect(html).toContain("Recent changes");
-    // Dates are UTC: Binance and the price check went live at 18:41 UTC on the 13th.
-    expect(html).toContain('<p class="eyebrow">Sep 13, 2026</p>');
+    // The history is the activity-log timeline: date on the left, a dot and line, the entry right.
+    expect(html).toContain('<ol class="press-log agent-activity-log-timeline"');
+    expect(html).toContain(
+      '<time class="agent-activity-log-time" datetime="2026-09-13">Sep 13, 2026</time>',
+    );
+    expect(html).toContain("agent-activity-log-dot--latest");
+    expect(html.match(/class="agent-activity-log-item press-entry"/g)).toHaveLength(
+      CHANGELOG.length,
+    );
     expect(html).toContain("Binance, and a price check on every market");
   });
 });

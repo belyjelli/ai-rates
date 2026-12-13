@@ -42,6 +42,7 @@ export const site: Catalog = {
   "This version": "현재 버전",
   "Recent changes": "최근 변경 사항",
   "Press releases": "보도자료",
+  "Press release": "보도자료",
   "The mission and vision behind airrates.": "airrates의 미션과 비전.",
   Mission: "미션",
   Vision: "비전",
@@ -122,7 +123,7 @@ export const site: Catalog = {
   "Link · this exact view": "링크 · 이 화면 그대로",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "이미지를 복사하고 ‘X에 게시’를 누른 뒤 게시글에 붙여 넣으세요. 이미지에는 출처 주소가 찍혀 있고, 링크는 같은 화면을 엽니다. 저희는 방향을 예측하지 않습니다 — 수치는 거래소의 것이고, 판단은 여러분의 몫입니다.",
-  "the image could not be drawn in this browser": "이 브라우저에서는 이미지를 그릴 수 없습니다",
+  "The image could not be drawn in this browser": "이 브라우저에서는 이미지를 그릴 수 없습니다",
   "Copy blocked — download instead": "복사가 차단됨 — 대신 다운로드하세요",
 
   // web/await.ts

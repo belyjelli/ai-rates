@@ -39,6 +39,7 @@ export const site: Catalog = {
   "This version": "Diese Version",
   "Recent changes": "Letzte Änderungen",
   "Press releases": "Pressemitteilungen",
+  "Press release": "Pressemitteilung",
   "The mission and vision behind airrates.": "Die Mission und Vision hinter airrates.",
   Mission: "Mission",
   Vision: "Vision",
@@ -123,7 +124,7 @@ export const site: Catalog = {
   "Link · this exact view": "Link · genau diese Ansicht",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "Kopiere das Bild, tippe auf Auf X posten und füge es in den Post ein. Das Bild trägt die Adresse, von der es stammt; der Link öffnet dieselbe Ansicht. Wir geben nie eine Richtung vor — die Zahlen sind die der Börsen, die Entscheidung ist deine.",
-  "the image could not be drawn in this browser":
+  "The image could not be drawn in this browser":
     "das Bild konnte in diesem Browser nicht gezeichnet werden",
   "Copy blocked — download instead": "Kopieren blockiert — stattdessen herunterladen",
 

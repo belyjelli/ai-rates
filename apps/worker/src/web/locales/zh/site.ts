@@ -38,6 +38,7 @@ export const site: Catalog = {
   "This version": "当前版本",
   "Recent changes": "近期更新",
   "Press releases": "新闻稿",
+  "Press release": "新闻稿",
   "The mission and vision behind airrates.": "airrates 的使命与愿景。",
   Mission: "使命",
   Vision: "愿景",
@@ -116,7 +117,7 @@ export const site: Catalog = {
   "Link · this exact view": "链接 · 指向当前视图",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "复制图片，点击“发布到 X”，然后粘贴到帖子中。图片上印有它的来源地址；链接会打开同一视图。我们从不预测方向——数字来自各交易所，判断由你自己做出。",
-  "the image could not be drawn in this browser": "此浏览器无法绘制该图片",
+  "The image could not be drawn in this browser": "此浏览器无法绘制该图片",
   "Copy blocked — download instead": "复制被阻止——请改为下载",
 
   // web/await.ts

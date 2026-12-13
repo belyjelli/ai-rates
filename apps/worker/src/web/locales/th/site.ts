@@ -39,6 +39,7 @@ export const site: Catalog = {
   "This version": "เวอร์ชันนี้",
   "Recent changes": "การเปลี่ยนแปลงล่าสุด",
   "Press releases": "ข่าวประชาสัมพันธ์",
+  "Press release": "ข่าวประชาสัมพันธ์",
   "The mission and vision behind airrates.": "พันธกิจและวิสัยทัศน์ของ airrates",
   Mission: "พันธกิจ",
   Vision: "วิสัยทัศน์",
@@ -118,7 +119,7 @@ export const site: Catalog = {
   "Link · this exact view": "ลิงก์ · มุมมองเดียวกันนี้",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "คัดลอกภาพ กด “โพสต์บน X” แล้ววางลงในโพสต์ การ์ดมีที่อยู่ของหน้าที่มา ลิงก์เปิดมุมมองเดียวกัน เราไม่เคยชี้ทิศทาง — ตัวเลขมาจากกระดานเทรด การตัดสินใจเป็นของคุณ",
-  "the image could not be drawn in this browser": "เบราว์เซอร์นี้วาดภาพไม่ได้",
+  "The image could not be drawn in this browser": "เบราว์เซอร์นี้วาดภาพไม่ได้",
   "Copy blocked — download instead": "คัดลอกไม่ได้ — ดาวน์โหลดแทน",
 
   // web/await.ts

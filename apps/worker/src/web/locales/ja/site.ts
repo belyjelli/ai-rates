@@ -42,6 +42,7 @@ export const site: Catalog = {
   "This version": "このバージョン",
   "Recent changes": "最近の変更",
   "Press releases": "プレスリリース",
+  "Press release": "プレスリリース",
   "The mission and vision behind airrates.": "airrates のミッションとビジョン。",
   Mission: "ミッション",
   Vision: "ビジョン",
@@ -123,7 +124,7 @@ export const site: Catalog = {
   "Link · this exact view": "リンク · この表示をそのまま",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "画像をコピーし、「X に投稿」を押して投稿に貼り付けてください。画像には取得元のアドレスが入っており、リンクは同じ表示を開きます。方向は予想しません — 数値は取引所のもの、判断はあなたのものです。",
-  "the image could not be drawn in this browser": "このブラウザでは画像を描画できませんでした",
+  "The image could not be drawn in this browser": "このブラウザでは画像を描画できませんでした",
   "Copy blocked — download instead": "コピーがブロックされました — ダウンロードしてください",
 
   // web/await.ts

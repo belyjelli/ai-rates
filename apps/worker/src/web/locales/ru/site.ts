@@ -42,6 +42,7 @@ export const site: Catalog = {
   "This version": "Текущая версия",
   "Recent changes": "Последние изменения",
   "Press releases": "Пресс-релизы",
+  "Press release": "Пресс-релиз",
   "The mission and vision behind airrates.": "Миссия и видение airrates.",
   Mission: "Миссия",
   Vision: "Видение",
@@ -127,7 +128,7 @@ export const site: Catalog = {
   "Link · this exact view": "Ссылка · именно этот вид",
   "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.":
     "Скопируйте картинку, нажмите «Опубликовать в X» и вставьте её в пост. На карточке указан адрес, откуда она взята; ссылка открывает тот же вид. Мы никогда не прогнозируем направление — цифры от бирж, решение за вами.",
-  "the image could not be drawn in this browser":
+  "The image could not be drawn in this browser":
     "в этом браузере не удалось нарисовать изображение",
   "Copy blocked — download instead": "Копирование заблокировано — скачайте файл",
 

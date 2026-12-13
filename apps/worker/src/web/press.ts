@@ -740,6 +740,26 @@ ${build.subject ? `<p class="notes">${esc(build.subject)}</p>` : ""}`;
 }
 
 /**
+ * One release as an activity-log timeline entry: the date on the left, a track of dots down the
+ * middle, and the headline with its changes on the right. The markup and class names are the
+ * mentions panel's timeline (web/mentions.ts, itself the trading app's activity log), so the
+ * release page reads like the site's other event lists. Dates and entries stay English; only the
+ * badge is translated, so the English marking sits on the headline and the list, not the row.
+ */
+function releaseEntry(release: Release, latest: boolean, last: boolean, english: boolean): string {
+  const lang = english ? "" : ' lang="en"';
+  return `<li class="agent-activity-log-item press-entry">
+<time class="agent-activity-log-time" datetime="${release.date}">${day(release.date)}</time>
+<div class="agent-activity-log-track">${last ? "" : '<span class="agent-activity-log-track-line" aria-hidden></span>'}<span class="agent-activity-log-dot${latest ? " agent-activity-log-dot--latest" : ""}" aria-hidden></span></div>
+<div class="agent-activity-log-body">
+<span class="agent-activity-log-badge agent-activity-log-badge--brand">${esc(tr("Press release"))}</span>
+<h2 class="press-entry-title"${lang}>${esc(release.title)}</h2>
+<ul class="press-entry-changes"${lang}>${release.changes.map((change) => `<li>${esc(change)}</li>`).join("")}</ul>
+</div>
+</li>`;
+}
+
+/**
  * The release history: the commit the site is running and every change a reader would notice,
  * newest first. It was the About page's changelog until the two were split (owner, 2026-12-13);
  * About now carries only the mission and vision. `build` is a parameter only so the stamped case
@@ -752,18 +772,12 @@ export function press(data: {
   changelog?: readonly Release[];
 }): string {
   const { overview, now, build = BUILD, changelog = CHANGELOG } = data;
-  const releases = changelog
-    .map(
-      (release) => `<article class="release">
-<p class="eyebrow">${day(release.date)}</p>
-<h2>${esc(release.title)}</h2>
-<ul>${release.changes.map((change) => `<li>${esc(change)}</li>`).join("")}</ul>
-</article>`,
-    )
-    .join("");
   // The entries stay English in every language; a reader in another one is told so, and the log is
   // marked English for screen readers. An English page is unchanged.
   const english = currentLocale() === "en";
+  const releases = changelog
+    .map((release, i) => releaseEntry(release, i === 0, i === changelog.length - 1, english))
+    .join("");
   const logNote = english
     ? ""
     : `<p class="notes">${tr("Release notes are written in English.")}</p>`;
@@ -774,14 +788,34 @@ export function press(data: {
     path: "/press-releases",
     overview,
     now,
-    body: `${helpHeading("h1", tr("Press releases"), "press", `<p>${tr("What airrates is, which version is running, and what has changed recently.")}</p>`)}
+    body: `<style>${PRESS_CSS}</style>
+${helpHeading("h1", tr("Press releases"), "press", `<p>${tr("What airrates is, which version is running, and what has changed recently.")}</p>`)}
 <section>
 <div class="section-head"><h2>${tr("This version")}</h2></div>
 ${version(build)}
 </section>
 <section>
 <div class="section-head"><h2>${tr("Recent changes")}</h2></div>
-${logNote}<div class="about-log"${english ? "" : ' lang="en"'}>${releases}</div>
+${logNote}<ol class="press-log agent-activity-log-timeline" aria-label="${esc(tr("Press releases"))}">${releases}</ol>
 </section>`,
   });
 }
+
+/**
+ * The activity log's timeline (web/mentions.ts) scoped to this page. The component's own colours
+ * are the site's theme variables, so every theme re-colours it; the headline takes the site's h2
+ * type and the changes read as a list under it.
+ */
+export const PRESS_CSS = `.press-log{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;max-width:96ch}
+.press-log .agent-activity-log-item{display:grid;grid-template-columns:auto 20px minmax(0,1fr);gap:8px;padding:12px 4px;align-items:start;position:relative}
+.press-log .agent-activity-log-track{position:relative;display:flex;justify-content:center;align-self:stretch;padding-top:5px}
+.press-log .agent-activity-log-track-line{position:absolute;top:10px;left:50%;width:1px;transform:translateX(-50%);background:rgba(var(--ink-rgb),.5);pointer-events:none;z-index:0;bottom:-34px}
+.press-log .agent-activity-log-dot{position:relative;width:8px;height:8px;border-radius:50%;flex-shrink:0;z-index:1;background:rgba(var(--ink-rgb),.5)}
+.press-log .agent-activity-log-dot--latest{background:var(--accent)}
+.press-log .agent-activity-log-body{min-width:0;display:flex;flex-direction:column;gap:6px}
+.press-log .agent-activity-log-time{font:11px var(--mono);font-variant-numeric:tabular-nums;color:rgba(var(--ink-rgb),.75);white-space:nowrap;text-align:right;justify-self:end;padding-top:2px}
+.press-log .agent-activity-log-badge{display:inline-flex;align-items:center;align-self:flex-start;width:fit-content;max-width:100%;padding:2px 8px;border-radius:6px;font:11px/1.3 var(--mono);border:none;flex-shrink:0;color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+.press-log .press-entry-title{margin:0;font:700 13px/1.35 var(--mono);letter-spacing:.02em}
+.press-log .press-entry-changes{margin:0;padding-left:18px;line-height:1.55;color:rgba(var(--ink-rgb),.78)}
+.press-log .press-entry-changes li+li{margin-top:4px}
+@media (max-width:560px){.press-log .agent-activity-log-item{grid-template-columns:auto 14px minmax(0,1fr);gap:6px}.press-log .agent-activity-log-time{font-size:10px}}`;
