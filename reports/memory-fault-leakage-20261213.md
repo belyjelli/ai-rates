@@ -102,7 +102,7 @@ Two caveats keep this from being a clean bill of health:
   listed, and the script's own check reports "the backup drive is not mounted". Any repair today is
   unrecoverable if it goes wrong.
 
-## 6. What to do, in order
+## 7. What to do, in order
 
 1. **Plug in the backup drive and take a verified backup.** Nothing destructive before this. One
    `bash ~/help/airates-backup.sh` run, which only renames the copy after `pg_verifybackup` passes.
