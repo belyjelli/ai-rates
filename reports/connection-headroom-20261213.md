@@ -5,7 +5,12 @@ collector and the member and strategy Workers share with other tenants.
 
 **The instruction this plan follows:** keep the public site's pool at its width, use timeouts so idle
 sessions cannot stack up, keep room for genuine external connections, and be ready for a large flow of
-visitors. Nothing here has been applied. Every number below was measured on 2026-12-13 as the database
+visitors.
+
+**What has been applied so far (2026-12-13):** part of step B. The role `pl_members_market` exists and
+has passed its check, and nothing uses it yet. Steps A, C and D have not been applied.
+
+Every number below was measured on 2026-12-13 as the database
 superuser (`psql -U root`); a non-superuser session blanks out other sessions' addresses and states,
 which is how an earlier reading of this system was wrong (see the hardening runbook's correction).
 
@@ -117,46 +122,54 @@ that reconnects per request makes this setting chatty. Undo with
 
 ### Step B — give the member and strategy market binding its own role (no restart)
 
-This is where a timeout belongs. The two Workers use the market binding for reads only:
-`memberApi`, `livePassApi` and the every-minute cascade watch in `profitlock-member/src/index.ts`, and
-`runStrategies` in `src/strategy-worker.ts`.
+**Status, 2026-12-13: the role exists and has passed its check. The Hyperdrive configuration has not
+been repointed to it, so the two Workers still log in as `mmdata`.** The repoint waits for approval.
 
-1. Trace those four call sites and list every table and function they read from the market database.
-2. Add `deploy/hklab/member-market-role.sql` to `profitlock-member`, on the pattern of
-   `ai-rates/deploy/hklab/web-role.sql`, for a new role `pl_members_market`:
+This is where a timeout belongs. The binding serves `memberApi`, `livePassApi` and the every-minute
+cascade watch in `profitlock-member/src/index.ts`, and `runStrategies` in `src/strategy-worker.ts`.
+Tracing those call sites showed it is not read-only. The Workers read eleven tables, and they write
+one: `issueLivePass` (`src/db-live.ts`) deletes a member's expired and replaced live passes and
+inserts the new one in `public.live_watch`, on the market database, because the public site checks
+that table. A purely read-only role would have refused the pass, and the Worker would have answered
+503 for every live pass.
 
-   ```sql
-   ALTER ROLE pl_members_market LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION
-     NOBYPASSRLS CONNECTION LIMIT 30;   -- the pool is 20; the rest is Hyperdrive's momentary overshoot
-   ALTER ROLE pl_members_market IN DATABASE vaultdeck SET statement_timeout = '10s';
-   ALTER ROLE pl_members_market IN DATABASE vaultdeck SET lock_timeout = '3s';
-   ALTER ROLE pl_members_market IN DATABASE vaultdeck SET idle_in_transaction_session_timeout = '15s';
-   ALTER ROLE pl_members_market IN DATABASE vaultdeck SET idle_session_timeout = '5min';
-   ALTER ROLE pl_members_market IN DATABASE vaultdeck SET default_transaction_read_only = on;
-   GRANT CONNECT ON DATABASE vaultdeck TO pl_members_market;
-   GRANT USAGE ON SCHEMA public TO pl_members_market;
-   GRANT SELECT ON <the tables from step 1> TO pl_members_market;
-   ```
+1. **The grant list.** Done. It is in `profitlock-member/payment-service/deploy/market-role.sql`, each
+   line tied to the call site that needs it.
+2. **The role, `pl_members_market`.** Created by `payment-service/scripts/market-role.sh create`:
+   `SELECT` on the eleven tables; on `live_watch`, `SELECT` on the three columns its own statements
+   read, `INSERT` on the six it writes, and `DELETE`; `statement_timeout` 10 s, `lock_timeout` 3 s,
+   `idle_in_transaction_session_timeout` 15 s, `idle_session_timeout` 5 min; connection limit 30 for a
+   pool of 20. Its password is in the Keychain as `profitlock/member/market-role`.
+3. **The check.** `payment-service/scripts/market-role.sh check` runs as the role on the market
+   database: every statement shape the Workers send, the live-pass statements in a transaction that is
+   rolled back, and six writes and reads that must be refused. It passed on 2026-12-13. The slowest
+   shape was the universe query at 24 ms over 18,085 fresh markets; the next slowest was 10 ms. The
+   10-second limit is more than 400 times the slowest, and below the 15 s Hyperdrive waits.
 
-3. Add a check script in the pattern of `web-role-check.sql` that reads each of those tables as the
-   new role and tries a write. It must pass before step 4.
-4. Repoint the Hyperdrive configuration. Its id does not change, so neither Worker is redeployed:
+   Unlike the public site's role, this one has no read-only default, because
+   `default_transaction_read_only` would refuse the live pass. The grants are the boundary: the role
+   can write to `live_watch` and to nothing else.
+4. **Repoint the Hyperdrive configuration (not done).** Its id does not change, so neither Worker is
+   redeployed:
 
    ```sh
    bun x --bun wrangler hyperdrive update 1daa762ccb5744ed975b006ee1f622a4 \
-     --origin-user pl_members_market --origin-password "$(cat <password file>)"
+     --origin-user pl_members_market \
+     --origin-password "$(security find-generic-password -s profitlock/member/market-role -a hesdx -w)"
    ```
 
-   Generate the password the same way as the web role's (`openssl rand -hex 24`, file mode 0600,
-   a copy in the password manager, then delete the file).
-5. Verify: one strategy cron run completes, the cascade watch runs for ten minutes without an error
-   in its log, and a live-pass request succeeds.
+   The password comes from the Keychain by command substitution, so it is never typed and does not
+   enter a shell history. It is visible in that process's arguments for the few seconds the command
+   runs, on this machine only.
+5. **Verify after the repoint:** one strategy cron run completes, the cascade watch runs for ten
+   minutes without an error in its log, a live-pass request succeeds, and `pg_stat_activity` shows the
+   member and strategy pool under `pl_members_market` and none under `mmdata`.
 
 Rollback: repoint the configuration to `mmdata` with the collector's password.
 
-After this step the member and strategy Workers no longer use a role that can write, a slow query of
-theirs ends after 10 seconds, and `mmdata` belongs to the collector alone, which makes its cap (step
-C4) safe to set.
+After this step the member and strategy Workers no longer use a role that can write every table, a
+query of theirs ends after 10 seconds, and `mmdata` belongs to the collector alone, which makes its
+cap (step C4) safe to set.
 
 ### Step C — reserve slots and raise the ceiling (one restart)
 
@@ -180,13 +193,14 @@ GRANT pg_use_reserved_connections TO
 
 -- C4. Caps. mmdata only after step B has moved the member and strategy pool off it.
 ALTER ROLE mmdata CONNECTION LIMIT 30;        -- collector pool 10, scheduler 1, host jobs
-ALTER ROLE hkg_kl CONNECTION LIMIT 20;        -- C5: with each tenant's agreement
-ALTER ROLE alphamanager CONNECTION LIMIT 10;
-ALTER ROLE mormexplorer CONNECTION LIMIT 10;
 ```
 
 `ALTER SYSTEM` writes `postgresql.auto.conf` inside the data directory, so the settings survive the
 container being recreated.
+
+The other applications' roles (`hkg_kl`, `alphamanager`, `mormexplorer`) are not capped or timed. That
+is the owner's decision of 2026-12-13: they are not used often. What protects the named roles against
+them is the ten reserved slots, not a cap.
 
 ### Step D — alert on free slots
 
@@ -208,22 +222,24 @@ FROM used;
 
 ## 6. The budget this produces
 
-With `max_connections` 200, `reserved_connections` 10 and `superuser_reserved_connections` 3,
-ordinary roles have 187 slots and the four named roles always have 10 more.
+With `max_connections` 200 (decided 2026-12-13), `reserved_connections` 10 and
+`superuser_reserved_connections` 3, ordinary roles have 187 slots and the four named roles always have
+10 more.
 
 | Role | Cap | Note |
 |---|---|---|
 | `airates_web` | 60 | public site, pool 50 |
 | `pl_members_market` | 30 | member and strategy Workers, pool 20 |
 | `mmdata` | 30 | collector, scheduler, host jobs |
-| `hkg_kl`, `alphamanager`, `mormexplorer` | 20, 10, 10 | tenants |
-| **Sum of caps** | **160** | 27 slots remain even if every role is at its cap |
+| `hkg_kl`, `alphamanager`, `mormexplorer` | none | other applications; left as they are by the owner's decision |
+| **Sum of the three caps** | **120** | the AirRates roles together can take 120 of the 187 ordinary slots |
 
 Memory: the project's own figure is about 42 MB of private memory per web connection
 (`deploy/hklab/README.md`), so 200 connections all busy at once would hold about 8.4 GB against
-15.4 GB available. The caps keep the ordinary roles at 160 connections or fewer whatever happens.
-This host has a history of memory faults (`postgres-cvd-incident-20261213.md`), which is the reason to
-hold the sum of caps below the ceiling rather than rely on the ceiling alone.
+15.4 GB available. The caps hold the three AirRates roles at 120 connections or fewer whatever happens.
+The other applications' roles are unlimited, so the ceiling, and not a sum of caps, is what bounds
+them. This host has a history of memory faults (`postgres-cvd-incident-20261213.md`), which is the
+reason to keep an eye on the memory figure in §8 once the ceiling is raised.
 
 ## 7. Behaviour under a large flow of visitors
 
@@ -255,6 +271,10 @@ WHERE a.backend_type = 'client backend' GROUP BY 1, 2 ORDER BY 3 DESC;
 Then `/v1/health` on the public site answers 200, `collector_runs` gains a new row within ten
 minutes, and the public site, a member login and one strategy cron run all succeed.
 
+Also compare the memory the database container holds before and after the ceiling is raised
+(`docker stats --no-stream timescaledb_container`, and `free -m` on the host), at the same time of day.
+It was 10.9 GB with about 62 connections on 2026-12-13.
+
 ## 9. Rollback
 
 | Change | Undo |
@@ -267,14 +287,14 @@ minutes, and the public site, a member login and one strategy cron run all succe
 
 ## 10. Decisions needed
 
-1. **Step C's ceiling of 200.** It doubles the connections the host may hold. 150 is the lower
-   alternative and leaves the sum of caps 10 below the ceiling; 200 leaves 27.
-2. **Caps on the three tenants' roles (C5).** They are other applications; a cap below an
-   application's real peak refuses its connections. The values above are at least twice the sessions
-   observed today, which is one afternoon's sample and not a measured peak.
-3. **Which roles may use the reserved slots (C3).** The list above is the publisher, analysis, the
+1. ~~Step C's ceiling.~~ **Decided 2026-12-13: 200.**
+2. ~~Caps on the three other applications' roles.~~ **Decided 2026-12-13: none.** They are not used
+   often, so their roles stay unlimited and untimed.
+3. **Repoint the member and strategy market binding to `pl_members_market` (step B4).** The role is
+   ready and checked; this is the change that moves the two Workers onto it.
+4. **Which roles may use the reserved slots (C3).** The proposed list is the publisher, analysis, the
    payment monitor and Grafana. Add a backup login when one exists.
-4. **Who runs the window.** Step C restarts the market database for a few seconds.
+5. **Who runs the window.** Step C restarts the market database for a few seconds.
 
 ## Related correction
 
