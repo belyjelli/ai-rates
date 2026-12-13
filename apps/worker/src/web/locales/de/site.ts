@@ -38,6 +38,12 @@ export const site: Catalog = {
     "airrates ist ein Funding-Rate-Screener für Perpetual Futures. Es liest das Funding jede Minute aus der öffentlichen API jeder Börse und zeigt, wo du mit demselben Asset Long auf einer Börse und Short auf einer anderen die Differenz zwischen ihren Raten kassierst – und was das tatsächlich gebracht hat.",
   "This version": "Diese Version",
   "Recent changes": "Letzte Änderungen",
+  "Press releases": "Pressemitteilungen",
+  "The mission and vision behind airrates.": "Die Mission und Vision hinter airrates.",
+  Mission: "Mission",
+  Vision: "Vision",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "Die Kosten einer Position überall sichtbar zu machen, wo sie anfallen, damit Leser Börsen danach vergleichen können, was tatsächlich abgerechnet wurde – und nicht danach, was ein Bildschirm verspricht.",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

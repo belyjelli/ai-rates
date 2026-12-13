@@ -41,6 +41,12 @@ export const site: Catalog = {
     "airrates は無期限先物の資金調達率スクリーナーです。各取引所の公開 API から資金調達率を毎分読み取り、同じ資産をある取引所でロング、別の取引所でショートして両者のレート差を受け取れる組み合わせと、それが実際にいくら支払われたかを表示します。",
   "This version": "このバージョン",
   "Recent changes": "最近の変更",
+  "Press releases": "プレスリリース",
+  "The mission and vision behind airrates.": "airrates のミッションとビジョン。",
+  Mission: "ミッション",
+  Vision: "ビジョン",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "ポジションを保有するコストが支払われるすべての場所でそれを見えるようにし、画面の約束ではなく実際に精算されたもので取引所を比較できるようにすること。",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

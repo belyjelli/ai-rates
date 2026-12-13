@@ -46,6 +46,7 @@ import {
 } from "../web/narrator";
 import * as pages from "../web/pages";
 import { assetHref } from "../web/pages";
+import { press } from "../web/press";
 import { referralCta } from "../web/referral";
 import { referralLinks } from "../web/referral-links";
 import { sentiment } from "../web/sentiment";
@@ -1330,6 +1331,11 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return page(() => about({ overview, now }));
     }
 
+    if (path === "/press-releases") {
+      const overview = await deps.data.overview();
+      return page(() => press({ overview, now }));
+    }
+
     if (path === "/alerts") return page(() => telegramAlerts(now));
 
     if (path === "/legal") {
@@ -1931,6 +1937,7 @@ const SITEMAP_PATHS = [
   "/markets",
   "/status",
   "/about",
+  "/press-releases",
   "/legal",
   "/tos",
   "/docs",

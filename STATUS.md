@@ -4,6 +4,25 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-13 · Press releases page, and the footer menu in columns (local, not deployed)
+
+The About page now carries only a **Mission** and a **Vision**; its release history moved to a new
+`/press-releases` page, together with the running commit's version stamp. The history itself is
+unchanged: `CHANGELOG` moved from `web/about.ts` to `web/press.ts`, so the entries stay hand-kept and
+English-only, and the page follows the old changelog rule that release notes are not translated
+(the headings and the version labels are).
+
+The footer's ☰ menu is now a three-column grid — **markets** (settings, exchanges, status),
+**company** (about, press releases, telegram alerts, referral links), **resources** (MCP & agents,
+terminology, keyboard, geo-probe) — with legal & privacy and terms on a full-width line under a rule.
+It stacks to one column on phones. `markets`, `company`, `resources`, `Press releases`, `Mission`,
+`Vision` and the vision copy were added to all seven catalogs.
+
+`/press-releases` was added to `SITEMAP_PATHS`; the generic `.md` copy answers at
+`/press-releases.md`. Local checks only: `bun test` (1,177 pass, 63 skip, 0 fail), `typecheck`, and
+Biome (only the two pre-existing non-null-assertion warnings). Not deployed; this note precedes the
+deployed commit.
+
 ## 2026-12-13 · the US option venue is credited, not named (deployed)
 
 No reader-facing surface names the US option books' venue any more. The publisher entry in

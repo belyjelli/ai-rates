@@ -5159,18 +5159,35 @@ describe("pages", () => {
     expect(long).toContain("annualized · daily");
   });
 
-  test("about is linked from every footer and names the project and its version", async () => {
+  test("about states the mission and vision and is linked from every footer", async () => {
     const { data } = fakeData();
     const res = await get("/about", data);
     const html = await res.text();
 
     expect(res.status).toBe(200);
     expect(html).toContain('<h1 class="has-help">About airrates<');
-    expect(html).toContain("Recent changes");
-    expect(html).toContain(`commit <b>${BUILD.commit?.slice(0, 7) ?? "not recorded"}</b>`);
+    expect(html).toContain("Mission");
+    expect(html).toContain("Vision");
+    // The release history moved to /press-releases; About is only the mission and vision.
+    expect(html).not.toContain("Recent changes");
     expect(html).toContain("4,286 markets");
     // Every page's footer links it, so it is reachable from anywhere.
     expect(await (await get("/", data)).text()).toContain('<a href="/about">about</a>');
+  });
+
+  test("press carries the version stamp and the release history, and is linked from every footer", async () => {
+    const { data } = fakeData();
+    const res = await get("/press-releases", data);
+    const html = await res.text();
+
+    expect(res.status).toBe(200);
+    expect(html).toContain('<h1 class="has-help">Press releases<');
+    expect(html).toContain("Recent changes");
+    expect(html).toContain(`commit <b>${BUILD.commit?.slice(0, 7) ?? "not recorded"}</b>`);
+    expect(html).toContain("4,286 markets");
+    expect(await (await get("/", data)).text()).toContain(
+      '<a href="/press-releases">Press releases</a>',
+    );
   });
 
   test("the keyboard page draws every shortcut and is linked from every footer", async () => {
@@ -7556,6 +7573,7 @@ describe("api", () => {
     expect(body).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(body).toContain("<loc>https://airrates.net/</loc>");
     expect(body).toContain("<loc>https://airrates.net/about</loc>");
+    expect(body).toContain("<loc>https://airrates.net/press-releases</loc>");
     expect(body).not.toContain("/markets/asset/");
     const cell = (venue_id: string) => ({
       asset_class: "crypto" as const,

@@ -41,6 +41,12 @@ export const site: Catalog = {
     "airrates — скринер ставок финансирования бессрочных фьючерсов. Каждую минуту он читает фандинг из публичного API каждой биржи и показывает, где лонг по активу на одной бирже и шорт по тому же активу на другой собирают разницу их ставок, — и сколько это реально принесло.",
   "This version": "Текущая версия",
   "Recent changes": "Последние изменения",
+  "Press releases": "Пресс-релизы",
+  "The mission and vision behind airrates.": "Миссия и видение airrates.",
+  Mission: "Миссия",
+  Vision: "Видение",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "Сделать стоимость удержания позиции видимой везде, где она уплачивается, чтобы читатель сравнивал площадки по тому, что действительно рассчитано, а не по тому, что обещает экран.",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

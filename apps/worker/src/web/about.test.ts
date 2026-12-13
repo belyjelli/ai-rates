@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Overview } from "../app/data";
-import { about, CHANGELOG } from "./about";
+import { about } from "./about";
 
 const NOW = Date.parse("2026-09-14T12:00:00Z");
 const overview: Overview = {
@@ -14,48 +14,17 @@ const overview: Overview = {
 };
 
 describe("about", () => {
-  test("a stamped build names its commit as plain text, and escapes the subject", () => {
-    const html = about({
-      overview,
-      now: NOW,
-      build: {
-        commit: "59c71fe0123456789abcdef0123456789abcdef0",
-        subject: "Pair page: <b>range</b> & a link",
-        committedAt: "2026-09-14T00:40:00+07:00",
-        builtAt: "2026-09-13T17:43:10.000Z",
-      },
-    });
-
-    expect(html).toContain("commit <b>59c71fe</b>");
-    expect(html).not.toContain("/commit/");
-    expect(html).toContain("Pair page: &lt;b&gt;range&lt;/b&gt; &amp; a link");
-    // Times are shown in UTC, whatever offset the commit carried.
-    expect(html).toContain("committed <b>Sep 13, 2026 17:40 UTC</b>");
-    expect(html).toContain("deployed <b>Sep 13, 2026 17:43 UTC</b>");
-  });
-
-  test("an unstamped build says so rather than naming a commit it cannot know", () => {
-    const html = about({
-      overview,
-      now: NOW,
-      build: { commit: null, subject: null, committedAt: null, builtAt: null },
-    });
-    expect(html).toContain("commit <b>not recorded</b>");
-    expect(html).not.toContain("/commit/");
-  });
-
-  test("the changelog is newest first, every entry has a date and at least one change", () => {
-    const dates = CHANGELOG.map((release) => release.date);
-    expect(dates).toEqual([...dates].sort().reverse());
-    for (const release of CHANGELOG) {
-      expect(release.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(release.changes.length).toBeGreaterThan(0);
-    }
+  test("states the mission and the vision, and no longer carries the release history", () => {
     const html = about({ overview, now: NOW });
+
     expect(html).toContain('<h1 class="has-help">About airrates<');
-    // Dates are UTC: Binance and the price check went live at 18:41 UTC on the 13th.
-    expect(html).toContain('<p class="eyebrow">Sep 13, 2026</p>');
-    expect(html).toContain("Binance, and a price check on every market");
+    expect(html).toContain("Mission");
+    expect(html).toContain("airrates is a funding-rate screener for perpetual futures.");
+    expect(html).toContain("Vision");
+    expect(html).toContain("compare venues on what actually settled");
+    // The changelog moved to /press-releases, so About is only the mission and vision now.
+    expect(html).not.toContain("Recent changes");
+    expect(html).not.toContain('class="about-log"');
   });
 
   // The header's fear/greed badge is layout.ts's, exercised here since about() is a plain call into

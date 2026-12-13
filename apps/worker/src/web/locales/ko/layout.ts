@@ -32,6 +32,9 @@ export const layout: Catalog = {
   arbitrage: "차익거래",
   liquidations: "청산",
   exchanges: "거래소",
+  markets: "시장",
+  company: "회사",
+  resources: "리소스",
   "{markets} markets · {venues} venues": "종목 {markets}개 · 거래소 {venues}곳",
   "{markets} markets · {venues} venues · updated {ago}":
     "종목 {markets}개 · 거래소 {venues}곳 · {ago} 업데이트",

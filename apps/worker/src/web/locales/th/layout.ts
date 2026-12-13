@@ -31,6 +31,9 @@ export const layout: Catalog = {
   arbitrage: "อาร์บิทราจ",
   liquidations: "ล้างพอร์ต",
   exchanges: "กระดานเทรด",
+  markets: "ตลาด",
+  company: "บริษัท",
+  resources: "แหล่งข้อมูล",
   "{markets} markets · {venues} venues": "{markets} ตลาด · {venues} กระดานเทรด",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} ตลาด · {venues} กระดานเทรด · อัปเดต {ago}",

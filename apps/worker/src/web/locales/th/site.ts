@@ -38,6 +38,12 @@ export const site: Catalog = {
     "airrates คือสกรีนเนอร์ Funding Rate สำหรับสัญญา Perpetual Futures ดึงข้อมูล Funding จาก API สาธารณะของแต่ละกระดานเทรดทุกนาที แล้วแสดงว่าการถือสินทรัพย์ตัวเดียวกันแบบ Long ที่กระดานเทรดหนึ่งและ Short ที่อีกกระดานเทรดหนึ่งจะเก็บส่วนต่างของอัตราได้ที่ไหน และที่ผ่านมาจ่ายจริงเท่าไร",
   "This version": "เวอร์ชันนี้",
   "Recent changes": "การเปลี่ยนแปลงล่าสุด",
+  "Press releases": "ข่าวประชาสัมพันธ์",
+  "The mission and vision behind airrates.": "พันธกิจและวิสัยทัศน์ของ airrates",
+  Mission: "พันธกิจ",
+  Vision: "วิสัยทัศน์",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "ทำให้ต้นทุนของการถือโพซิชันมองเห็นได้ในทุกที่ที่ต้องจ่าย เพื่อให้ผู้อ่านเปรียบเทียบกระดานเทรดจากสิ่งที่จ่ายจริง ไม่ใช่จากสิ่งที่หน้าจอสัญญา",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

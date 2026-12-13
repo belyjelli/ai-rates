@@ -1499,6 +1499,17 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 /* On a phone the dock keeps its icons and drops the words, and the disclaimer sits in the menu. */
 @media (max-width:560px){.dock-item span{display:none}.dock-item{padding:0 14px}}
 @media (min-width:561px){.dock-menu p.dock-menu-note{display:none}}
+/* The ☰ menu holds every standing page in columns, one per group, with the legal pair on its own
+   line under a rule. It is the same popover as the language list; only the open state is a grid.
+   A column's head is a label, not a note, so it drops the notes' rule and measure. */
+.dock-menu-cols{width:min(560px,calc(100vw - 20px));min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 24px;padding:12px 14px 10px}
+.dock-pop.open>.dock-menu.dock-menu-cols,.dock-pop:focus-within>.dock-menu.dock-menu-cols{display:grid}
+@media (hover:hover){.dock-pop:hover>.dock-menu.dock-menu-cols{display:grid}}
+.dock-col{display:flex;flex-direction:column;min-width:0}
+.dock-menu .dock-head{margin:0 0 4px;padding:2px 14px 4px;border:0;font-size:10px;letter-spacing:.09em;line-height:1.4;color:var(--dim);text-transform:lowercase}
+.dock-legal{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:8px;padding-top:4px;border-top:1px solid var(--rule)}
+.dock-menu .dock-menu-note{grid-column:1/-1}
+@media (max-width:560px){.dock-menu-cols{grid-template-columns:1fr}.dock-legal{flex-direction:column;gap:0}}
 /* About page: the changelog reads as prose, so it gets a measure and some line height. */
 .about-log{display:grid;gap:16px;max-width:96ch;margin-top:6px}
 .about-log h2{margin:0 0 6px}
@@ -1603,7 +1614,30 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 <p class="dock-note">${coverage}</p>
 <a class="dock-item" href="https://vault.airrates.net/" target="_blank" rel="noopener" aria-label="${tr("farm rates")}">${icon("external")}<span>${tr("farm rates")}</span></a>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false" aria-label="${tr("Language")}" title="${esc(LOCALE_INFO[currentLocale()].name)}">${icon("globe")}</button><nav class="dock-menu" aria-label="${tr("Language")}">${languages}</nav></div>
-<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu" aria-label="${tr("menu")}"><a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a><a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a><a href="/status">${tr("status")}</a><a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a><a href="/about">${tr("about")}</a><a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a><a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a><a href="/probe">${tr("geo-probe")}</a><a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a><a href="/referrals">${tr("referral links")}</a><a href="/legal">${tr("legal &amp; privacy")}</a><a href="/tos">${tr("terms")}</a><p class="dock-menu-note">${disclaimer}</p></nav></div>
+<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu dock-menu-cols" aria-label="${tr("menu")}">
+<div class="dock-col">
+<p class="dock-head">${tr("markets")}</p>
+<a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a>
+<a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a>
+<a href="/status"${path === "/status" ? ' aria-current="page"' : ""}>${tr("status")}</a>
+</div>
+<div class="dock-col">
+<p class="dock-head">${tr("company")}</p>
+<a href="/about"${path === "/about" ? ' aria-current="page"' : ""}>${tr("about")}</a>
+<a href="/press-releases"${path === "/press-releases" ? ' aria-current="page"' : ""}>${tr("Press releases")}</a>
+<a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a>
+<a href="/referrals"${path === "/referrals" ? ' aria-current="page"' : ""}>${tr("referral links")}</a>
+</div>
+<div class="dock-col">
+<p class="dock-head">${tr("resources")}</p>
+<a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a>
+<a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a>
+<a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a>
+<a href="/probe">${tr("geo-probe")}</a>
+</div>
+<div class="dock-legal"><a href="/legal"${path === "/legal" ? ' aria-current="page"' : ""}>${tr("legal &amp; privacy")}</a><a href="/tos"${path === "/tos" ? ' aria-current="page"' : ""}>${tr("terms")}</a></div>
+<p class="dock-menu-note">${disclaimer}</p>
+</nav></div>
 </div></footer>
 ${searchDialog()}
 <script>${pageScript()}</script>

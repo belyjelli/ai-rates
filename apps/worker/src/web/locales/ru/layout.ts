@@ -33,6 +33,9 @@ export const layout: Catalog = {
   arbitrage: "арбитраж",
   liquidations: "ликвидации",
   exchanges: "биржи",
+  markets: "рынки",
+  company: "компания",
+  resources: "ресурсы",
   "{markets} markets · {venues} venues": "рынков: {markets} · бирж: {venues}",
   "{markets} markets · {venues} venues · updated {ago}":
     "рынков: {markets} · бирж: {venues} · обновлено {ago}",

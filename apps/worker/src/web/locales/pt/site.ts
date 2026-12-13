@@ -38,6 +38,12 @@ export const site: Catalog = {
     "O airrates é um screener de taxas de financiamento para futuros perpétuos. Ele lê o financiamento da API pública de cada corretora a cada minuto e mostra onde ficar long em um ativo numa corretora e short no mesmo ativo em outra captura a diferença entre as taxas, e quanto isso realmente pagou.",
   "This version": "Esta versão",
   "Recent changes": "Mudanças recentes",
+  "Press releases": "Comunicados de imprensa",
+  "The mission and vision behind airrates.": "A missão e a visão por trás do airrates.",
+  Mission: "Missão",
+  Vision: "Visão",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "Tornar o custo de manter uma posição visível onde quer que ele seja pago, para que o leitor compare as corretoras pelo que de fato foi liquidado, e não pelo que uma tela promete.",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

@@ -41,6 +41,12 @@ export const site: Catalog = {
     "airrates는 무기한 선물의 펀딩비 스크리너입니다. 매분 각 거래소의 공개 API에서 펀딩비를 읽어, 같은 자산을 한 거래소에서 롱, 다른 거래소에서 숏으로 보유해 두 요율의 차이를 받을 수 있는 곳과 그 포지션이 실제로 얼마를 벌었는지를 보여 줍니다.",
   "This version": "현재 버전",
   "Recent changes": "최근 변경 사항",
+  "Press releases": "보도자료",
+  "The mission and vision behind airrates.": "airrates의 미션과 비전.",
+  Mission: "미션",
+  Vision: "비전",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "포지션을 보유하는 비용이 지불되는 모든 곳에서 이를 보이게 하여, 독자가 화면이 약속하는 것이 아니라 실제로 정산된 것을 기준으로 거래소를 비교할 수 있게 하는 것.",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":

@@ -37,6 +37,12 @@ export const site: Catalog = {
     "airrates 是一个永续合约资金费率筛选器。它每分钟从各交易所的公开 API 读取资金费率，展示在一家交易所做多、同时在另一家交易所做空同一资产时，能赚取两者费率之差的机会，以及这样的配对实际赚到了多少。",
   "This version": "当前版本",
   "Recent changes": "近期更新",
+  "Press releases": "新闻稿",
+  "The mission and vision behind airrates.": "airrates 的使命与愿景。",
+  Mission: "使命",
+  Vision: "愿景",
+  "To make the cost of holding a position visible wherever it is paid, so a reader can compare venues on what actually settled rather than on what a screen promises.":
+    "让持有仓位的成本在其支付的每个环节都清晰可见，使读者能依据实际结算的结果而非屏幕上的承诺来比较交易所。",
 
   // web/legal.ts, web/tos.ts
   "This page is available in English only. The English text is the binding version.":
