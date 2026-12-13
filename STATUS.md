@@ -4,6 +4,22 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-13 · the US option venue is credited, not named (deployed)
+
+No reader-facing surface names the US option books' venue any more. The publisher entry in
+`apps/worker/src/web/gamma.ts` gained a `credit` line and shows the book as **Institutional Partner**;
+every footnote reads **Options via a credited institutional partner**, and the shared `deadNote` /
+`staleNote` helpers drop the name from late and unreadable books. The Gamma, Greeks, IV Walls and
+Ceiling & Floor help copy, and the About changelog, say "the partner" or "the 1-day VIX". All seven
+catalogs carry the translated credit line and notices (`locales/*/gamma.ts`).
+
+Committed as `62814cd` and deployed as version `784e26de-98cd-4deb-9d5c-9cc6b47d0009`. Live checks:
+`/rates?panel=gamma&gex=SPX` carries "Options via a credited institutional partner" and
+"Institutional Partner · …" in the picker, with zero occurrences of the venue's name; the Thai copy
+renders the localized credit line. `bun test` (1,229), `typecheck` and Biome pass. Internal `source`
+keys and code comments still say `cboe`; they are not rendered. This note is the only commit after the
+deployed one.
+
 ## 2026-12-13 · mentions on the Chart page (deployed, locked until a grant exists)
 
 A paid member's posts about the charted asset are marked on its price line, with a dropdown at the
