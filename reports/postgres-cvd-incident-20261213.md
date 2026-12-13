@@ -183,6 +183,22 @@ count cleanly except one; `verify_heapam` (amcheck is installed) pins the damage
   to queries as `compressed pglz data is corrupt`. `count(*)` had missed it because it never reads the
   text columns.
 
-So the repair is `pg_surgery` (freeze or kill the bad tuples on each torn page) and accepts the loss of
-those pages' rows — plus a full `verify_heapam` sweep across all of the hypertable's chunks, `pg_checksums`
-and memtest, in the one maintenance window this report already asks for.
+**Full sweep of all nine chunks (`verify_heapam`, 2026-12-13): exactly two torn pages, nothing else.**
+
+| chunk | week | bad pages | `verify_heapam` issues |
+|---|---|---|---|
+| `_hyper_19_712_chunk` | 10-15 → 10-22 | 0 | 0 |
+| `_hyper_19_711_chunk` | 10-22 → 10-29 | 0 | 0 |
+| `_hyper_19_719_chunk` | 10-29 → 11-05 | 0 | 0 |
+| `_hyper_19_740_chunk` | 11-05 → 11-12 | 0 | 0 |
+| `_hyper_19_762_chunk` | 11-12 → 11-19 | 0 | 0 |
+| `_hyper_19_784_chunk` | 11-19 → 11-26 | 0 | 0 |
+| `_hyper_19_794_chunk` | 11-26 → 12-03 | **1** (block 19380) | 27 |
+| `_hyper_19_810_chunk` | 12-03 → 12-10 | **1** (block 70671) | 43 |
+| `_hyper_19_855_chunk` | 12-10 → 12-17 | 0 | 0 |
+
+So the scope is two adjacent weeks, one torn page each. Repair is `pg_surgery` on those two pages
+(which means the site's spot-CVD lookback can pass again), accepting the loss of those pages' rows, in
+the one maintenance window that also runs `pg_checksums` and memtest. Note `verify_heapam` is
+page-structural: it does not scan index, TOAST or VM forks, so the two pages account for the two
+reported symptoms but the `pg_checksums` run is what will catch any remaining data-level damage.
