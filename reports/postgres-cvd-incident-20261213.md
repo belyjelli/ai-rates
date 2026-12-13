@@ -154,7 +154,22 @@ Nothing was changed on the database in response.
   first names `spot_taker_flow`; the tables of the other two were not identified.
 - **Not from a restart.** The database has run since 2026-12-10 20:14 UTC.
 
-The rows that hold that id have not been located, and no repair has been attempted. `pg_amcheck`
-with `--heapallindexed` (above) is the read-only way to start. The handoff record for this incident
-notes an earlier `xmax` warning on `whale_orders`; whether that and this are the same fault was not
-checked.
+**Located (2026-12-13, ~08:30 UTC).** Everything reads `spot_taker_flow`, whose nine chunks all
+count cleanly except one; `verify_heapam` (amcheck is installed) pins the damage to a single page.
+
+- Chunk `_timescaledb_internal._hyper_19_810_chunk`, the week **2026-12-03 → 2026-12-10**.
+- **One bad page: block 70671.** 43 anomalies, all on that page: 8 tuples whose attribute-length
+  field reads `4294967295` (`0xFFFFFFFF`) with offsets running past the tuple, 29 misdirected or
+  re-pointed line pointers, and header offsets that do not match an 11-attribute tuple.
+- The bogus transaction id is decoded from that page's torn headers, not a real id: the missing
+  `pg_xact/09E6` file (segment 2534) simply does not exist because this database's counter is at
+  segment 55. It is a symptom, and so are the "attribute length 4294967295" values — page-level
+  corruption, the same class as the `taker_flow` pages that this report's main body describes.
+- Confirmed read-only and localised: `pageinspect` was used once to confirm the page, `verify_heapam`
+  to bound it, and no repair was attempted. The page is within the site's spot-CVD lookback, so the
+  public spot-CVD query fails on it.
+
+The scope of possible repair is one page of one week: either remove and re-collect the 2026-12-03 →
+12-10 chunk (if spot agency feed data is re-fetchable), or freeze/kill the bad tuples with
+`pg_surgery` and accept the loss of that page's rows. Both need the maintenance window this report
+already asks for, together with `pg_checksums` and memtest.
