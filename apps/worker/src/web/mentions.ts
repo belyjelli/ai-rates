@@ -41,7 +41,7 @@ export function mentionsPanel(asset: string, assetClass: AssetClass): string {
   const src = `${MENTIONS_PATH}?asset=${encodeURIComponent(asset)}&class=${assetClass}`;
   const members = `${MEMBER_URL}member`;
   return `<details class="cvd-mentions" data-mentions="${esc(src)}">
-<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset}, marked on its chart. For paid members.", { asset }))}">${LOCK_ICON}<b>${tr("Mentions")}${icon("caret")}</b></summary>
+<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset}, marked on its chart. For paid members.", { asset }))}">${icon("bubble")}<b>${tr("Mentions")}</b>${icon("caret")}</summary>
 <div class="cvd-mentions-panel" role="region" aria-label="${esc(tr("Mentions"))}">
 <p class="notes cvd-mentions-note" data-state="loading">${tr("Loading mentions…")}</p>
 <div class="member-lock" data-state="login" hidden>
@@ -212,11 +212,14 @@ export const MENTIONS_SCRIPT = `(() => {
 
 /** The dropdown's own styles, and the activity log's timeline as the panel draws it. */
 export const MENTIONS_CSS = `.wh-controls:has(.cvd-mentions){position:relative}
+/* At the right end of the chart's controls row, in the space the interval strip leaves: the row is
+   the asset picker, Fund flow, Detail, the intervals, then this. */
 .cvd-mentions{margin-left:auto;flex:0 0 auto}
 .cvd-mentions-btn{min-width:0;align-items:center}
-.cvd-mentions-btn .tf-lock{opacity:.8}
-.cvd-mentions-btn b{display:inline-flex;align-items:center;gap:4px;font-size:13px}
+.cvd-mentions-btn .ico{color:var(--muted)}
+.cvd-mentions-btn b{font-size:13px}
 .cvd-mentions[open] .cvd-mentions-btn{border-color:var(--muted)}
+@media (max-width:640px){.cvd-mentions{flex:1 1 100%;margin-left:0}}
 .cvd-mentions-panel{position:absolute;z-index:20;top:calc(100% + 4px);right:0;width:min(420px,calc(100vw - 20px));max-height:min(70vh,640px);overflow:auto;padding:10px 12px;border:1px solid var(--muted);background:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.6)}
 .cvd-mentions-note{margin:6px 0}
 .cvd-mentions-panel .member-lock{border:0;background:none;padding:4px 0;margin:0;max-width:none}

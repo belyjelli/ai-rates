@@ -55,6 +55,9 @@ const PATHS = {
   zap: '<path fill="currentColor" stroke="none" d="M13.5 2L4 13.5h6.5L9.5 22 20 9.5h-6.5z"/>',
   /** The Chart page's spot ETF flow pins: a map pin, its point at the bottom. */
   pin: '<path fill="currentColor" d="M12 22s-6.5-6-6.5-12a6.5 6.5 0 0 1 13 0c0 6-6.5 12-6.5 12z"/><circle cx="12" cy="10" r="2.4" stroke="none" style="fill:var(--bg)"/>',
+  /** The Chart page's mentions: someone saying something, a speech bubble. */
+  bubble:
+    '<path d="M20.5 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 3v-6A7.5 7.5 0 0 1 11 8.5h2a7.5 7.5 0 0 1 7.5 7.5z"/><path d="M8.5 11.5h7M8.5 15h4"/>',
 } as const;
 
 export type IconName = keyof typeof PATHS;
