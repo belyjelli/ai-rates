@@ -183,6 +183,23 @@ count cleanly except one; `verify_heapam` (amcheck is installed) pins the damage
   to queries as `compressed pglz data is corrupt`. `count(*)` had missed it because it never reads the
   text columns.
 
+**Repair is possible but not attempted.** `pg_surgery` 1.0 is installed, and the exact targets are
+mapped below. It was not run, for the reasons in the *repair plan* note at the end.
+
+The two pages fail in different ways (read with `pageinspect`'s `heap_page_items`, then removed):
+
+- `_hyper_19_810_chunk` block 70671: a scrambled line-pointer array. 19 misaligned normal line
+  pointers (offsets not a multiple of 8, index 71–79 and 81–90) read as garbage tuples and are the
+  likely source of the bogus xid error; 12 further tuples (index 94, 95, 96, 97, 99, 100, 102, 103,
+  104, 117, 118, 123) have valid headers but corrupt data (`verify_heapam` attribute-length
+  `4294967295`); and a few redirect line pointers point beyond the page (offsets 231/234/131) or into
+  redirect chains. The page also holds about 130 sound, readable tuples. It is a heavily
+  HOT-updated page (this table is upserted every scan), which is why redirect and dead pointers are
+  everywhere.
+- `_hyper_19_794_chunk` block 19380: a different mode — four tuples (index 71, 72, 76, 82) have valid
+  headers but corrupt data (the `compressed pglz data is corrupt` source), and `verify_heapam` also
+  reported phantom misaligned line pointers at offsets beyond the array `heap_page_items` reads.
+
 **Full sweep of all nine chunks (`verify_heapam`, 2026-12-13): exactly two torn pages, nothing else.**
 
 | chunk | week | bad pages | `verify_heapam` issues |
@@ -197,8 +214,24 @@ count cleanly except one; `verify_heapam` (amcheck is installed) pins the damage
 | `_hyper_19_810_chunk` | 12-03 → 12-10 | **1** (block 70671) | 43 |
 | `_hyper_19_855_chunk` | 12-10 → 12-17 | 0 | 0 |
 
-So the scope is two adjacent weeks, one torn page each. Repair is `pg_surgery` on those two pages
-(which means the site's spot-CVD lookback can pass again), accepting the loss of those pages' rows, in
-the one maintenance window that also runs `pg_checksums` and memtest. Note `verify_heapam` is
-page-structural: it does not scan index, TOAST or VM forks, so the two pages account for the two
-reported symptoms but the `pg_checksums` run is what will catch any remaining data-level damage.
+So the scope is two adjacent weeks, one torn page each. Trial of the repair:
+
+1. `heap_force_kill('_timescaledb_internal._hyper_19_810_chunk', tids)` on the misaligned and
+   data-corrupt line pointers listed above (indices 71–79, 81–90, 94–100, 102–104, 117, 118, 123),
+   as an array of `'(70671,n)'::tid`. Each is a `LP_NORMAL` item and `heap_force_kill` marks it
+   `LP_UNUSED` without reading the tuple at the bad offset, so the misaligned ones are safe to kill.
+   The off-page redirects (offsets 231/234/131) are handled separately: do not dereference the target,
+   only mark the redirect item unused (or leave them, since killing their roots already orphanes
+   them), and re-run `verify_heapam` after to confirm.
+2. `heap_force_kill('_timescaledb_internal._hyper_19_794_chunk', tids)` on index 71, 72, 76, 82, then
+   re-run `verify_heapam` to see whether the phantom line pointers have settled to a fixed max offset.
+3. After both, `SELECT count(*)` and a `GROUP BY venue_id` on each chunk must return, and the public
+   spot-CVD query (`/data/cvd`) and the collector's `LatestTakerFlowByMarket` must stop raising
+   `could not access status of transaction` and `compressed pglz data is corrupt`.
+
+That work is deliberately left for the maintenance window: the host's memory fault is the root cause
+and `data_checksums` is off, so any repair written now is written over unreliable memory with no
+backup to fall back to, and the two pages need different, careful handling. The window sequence is
+memtest/DIMM → take a backup → `pg_checksums` → the `pg_surgery` steps above → re-check with
+`verify_heapam`. `verify_heapam` is page-structural and does not scan index, TOAST or VM forks, so
+`pg_checksums` is what will catch any other data-level damage.
