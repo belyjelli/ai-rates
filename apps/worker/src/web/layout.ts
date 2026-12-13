@@ -707,6 +707,7 @@ html:not([data-whgex=split]) .whx-split,html:not([data-whgex=net]):not([data-whg
 .kc-mention-tip{display:none;position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:5;width:max-content;max-width:260px;padding:6px 9px;background:var(--bg);border:1px solid var(--muted);color:var(--muted);font:11px/1.55 var(--mono);text-transform:none;letter-spacing:normal;white-space:normal;text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none}
 .kc-mention-right .kc-mention-tip{left:auto;right:0;transform:none}
 .kc-mention-left .kc-mention-tip{left:0;transform:none}
+.kc-mention-up .kc-mention-tip{top:auto;bottom:calc(100% + 4px)}
 .kc-mention-ico:hover .kc-mention-tip,.kc-mention-ico:focus-visible .kc-mention-tip{display:block}
 .kc-mention-name{display:block;color:var(--ink);font-weight:600;margin-bottom:3px}
 .kc-mention-text{display:block;white-space:pre-line;overflow-wrap:anywhere}

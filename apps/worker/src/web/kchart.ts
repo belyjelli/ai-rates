@@ -469,6 +469,8 @@ export const KCHART_SCRIPT = `(() => {
       m.el.style.transform = "translate(" + Math.round(x - ICON_SIZE / 2) + "px," + Math.round(y) + "px)";
       m.el.classList.toggle("kc-mention-right", x > width * 0.65);
       m.el.classList.toggle("kc-mention-left", x < width * 0.35);
+      // Below the icon by default; above it when the plot leaves no room under it.
+      m.el.classList.toggle("kc-mention-up", y > 130);
     }
   };
 
