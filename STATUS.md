@@ -75,7 +75,9 @@ styles brought over in `MENTIONS_CSS` against the site's theme variables. Merged
    (`profitlock_members`) as `profitlock_admin`, granted to `pl_members_insight_reader`. Verified:
    the reader may execute it, the web role may not, an unknown pass answers false, and the reader
    still cannot read `members.insight_grants` directly.
-2. `MENTIONS_CSV_URL` set as a Worker secret on `airates`.
+2. `MENTIONS_CSV_URL` must be set in the collector's `deploy/.env`; the collector's "mentions" job
+   (migration 067) then reads the sheet every few minutes and stores the posts in `mentions`. The
+   Worker reads that table for `/data/mentions`; the link is no longer a Worker secret.
 3. Live checks: `/v1/health` and `/insights` 200; `/data/mentions` 401 with no pass and 403 with a
    well-formed pass nobody holds, which is the function answering, not failing; the public `/chart`
    carries the button and no post, handler, link or marker.

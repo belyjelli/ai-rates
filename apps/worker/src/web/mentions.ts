@@ -61,8 +61,8 @@ export function mentionsPanel(asset: string, assetClass: AssetClass): string {
 }
 
 /**
- * The sheet appends a note to each post, "(Posted …; airrates key moment: …)". Shown apart from
- * the post and in a muted tone: it is the sheet's, not the poster's.
+ * The collector stores the sheet's note on each post, "(Posted …; airrates key moment: …)". Shown
+ * apart from the post and in a muted tone: it is the sheet's, not the poster's.
  */
 function splitNote(content: string): [post: string, note: string] {
   const at = content.lastIndexOf("\n(Posted ");
@@ -72,7 +72,7 @@ function splitNote(content: string): [post: string, note: string] {
 /** The most of a post the chart's hover box shows, so a long post cannot cover the candles. */
 const MENTION_PREVIEW_CHARS = 200;
 
-/** A post's text for the chart's hover box: the sheet's note left out, at most 200 characters. */
+/** A post's text for the chart's hover box: the stored note left out, at most 200 characters. */
 export function mentionPreview(content: string): string {
   const [post] = splitNote(content);
   return post.length > MENTION_PREVIEW_CHARS

@@ -27,6 +27,7 @@ import {
 } from "./app/load-shed";
 import { handleMentions, readMentionAccess, readMentions } from "./app/mentions";
 import { withOldCopyNotice } from "./app/old-copy";
+import { MENTIONS_DAYS } from "./app/params";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
@@ -182,12 +183,7 @@ async function handle(
           key: `mentions:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
         })
       ).success,
-    events: () =>
-      readMentions((env as Env & { MENTIONS_CSV_URL?: string }).MENTIONS_CSV_URL, {
-        fetch: (input, init) => fetch(input, init),
-        now: Date.now,
-        log: console.error,
-      }),
+    events: () => readMentions(env.HYPERDRIVE.connectionString, MENTIONS_DAYS * 24, ctx),
     etf: (asset) => readEtfFlows(env.HYPERDRIVE.connectionString, asset, ctx),
     now: Date.now,
   });
