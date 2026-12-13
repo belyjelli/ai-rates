@@ -131,3 +131,30 @@ rollback;
 `pg_amcheck -d vaultdeck --heapallindexed --table=_timescaledb_internal.<chunk>` is the read-only
 check used to find the bad blocks. Do not run `VACUUM FULL`, `REINDEX` or table rewrites on the
 shared cluster without a maintenance window.
+
+## Addendum, 2026-12-13 (08:00 UTC): a transaction id the database cannot account for is failing queries
+
+Observed while verifying an unrelated change, the member and strategy Workers' own database role
+(`connection-headroom-20261213.md`). That change did not cause it: the first occurrence in the
+retained log is about six hours earlier, and none of the failing statements comes from the new role.
+Nothing was changed on the database in response.
+
+- **The error.** In the hours 02 to 07 UTC the log holds 5, 22, 21, 20, 27 and 41 copies of
+  `ERROR: could not access status of transaction 2658069311`, each with
+  `DETAIL: Could not open file "pg_xact/09E6": No such file or directory.`
+- **The id is not one this database issued.** Its transaction counter stood at about 57.9 million at
+  08:00 UTC, and the commit-status files present run from `0000` to `0037`. The id being asked about
+  is about 2.6 billion ahead of the counter. So this is not an old transaction whose status file was
+  cleaned away: it is a value that should not be stored in a row. Whether it was damaged in storage
+  here, or arrived with data copied physically from another database, was not determined.
+- **What fails.** Three statements, in the last three hours of log: 58 times a statement beginning
+  `SELECT symbol, max(bucket_start) FROM spot_taker_flow`, 20 times one beginning
+  `WITH w AS (SELECT unnest(string_to_array($1, ','))::int AS hours)`, and 12 times one beginning
+  `WITH flow AS (`. The sessions that raised them were logged in as `airates_web` and `mmdata`. The
+  first names `spot_taker_flow`; the tables of the other two were not identified.
+- **Not from a restart.** The database has run since 2026-12-10 20:14 UTC.
+
+The rows that hold that id have not been located, and no repair has been attempted. `pg_amcheck`
+with `--heapallindexed` (above) is the read-only way to start. The handoff record for this incident
+notes an earlier `xmax` warning on `whale_orders`; whether that and this are the same fault was not
+checked.
