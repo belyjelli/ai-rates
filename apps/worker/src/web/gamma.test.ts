@@ -335,7 +335,7 @@ describe("panel", () => {
 
   test("no flip within reach, and no put wall, read as such", () => {
     const html = panel(gammaData({ exposure: exposure({ flip_price: null, put_wall: null }) }));
-    expect(html).toContain("net gamma keeps one sign within ±30% of the spot");
+    expect(html).toContain("Net gamma keeps one sign within ±30% of the spot");
     expect(html).not.toContain('class="gx-flip"');
     expect(html).toContain('<span class="dim">–</span></p>');
   });

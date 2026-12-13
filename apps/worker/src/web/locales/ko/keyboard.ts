@@ -71,7 +71,7 @@ export const keyboard: Catalog = {
   "{action} has no key now.": "{action}: 이제 지정된 키가 없습니다.",
   "Press a key for {action}. Esc stops; or click a key above.":
     "{action}에 쓸 키를 누르세요. Esc를 누르면 멈추며, 위의 키를 클릭해도 됩니다.",
-  "press a key": "키를 누르세요",
+  "Press a key": "키를 누르세요",
   "{key}: {action}": "{key}: {action}",
   "{key}: {action}, opens {href}": "{key}: {action}, {href} 열기",
   "{key} does nothing yet.": "{key}: 아직 기능이 없습니다.",

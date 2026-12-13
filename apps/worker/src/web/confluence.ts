@@ -256,7 +256,7 @@ function sideCard(input: {
     }</p>`;
   } else {
     head = `<p class="cz-zone cz-none">${side === 1 ? tr("No zone above") : tr("No zone below")}</p><p class="dim">${
-      side === 1 ? tr("no IV wall lines up with a ceiling") : tr("no IV wall lines up with a floor")
+      side === 1 ? tr("No IV wall lines up with a ceiling") : tr("No IV wall lines up with a floor")
     }</p>`;
   }
   const list = mine
@@ -328,7 +328,7 @@ function rail(
       ? `<span><i class="cz-k-90"></i>${tr("between the 90% walls")}</span>`
       : "",
     zones.length ? `<span><i class="cz-k-hot"></i>${tr("reaction zone, today")}</span>` : "",
-    `<span>${tr("each line's mark is beside its name below")}</span>`,
+    `<span>${tr("Each line's mark is beside its name below")}</span>`,
   ].join("")}</p>`;
 }
 

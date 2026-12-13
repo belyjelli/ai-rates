@@ -12,7 +12,7 @@ import {
 import { TRADER_WINDOWS, type TraderWindow } from "../app/params";
 import { esc, formatPrice, formatUsd, since } from "./format";
 import { timeTicks } from "./funding-chart";
-import { msg, tr, trMsg } from "./i18n";
+import { msg, tr, trMsg, trLabel } from "./i18n";
 import { timeTag } from "./localtime";
 
 /**
@@ -331,7 +331,7 @@ ${rank && rank.place > 0 ? `<p class="dim">${tr("#{place} on Hyperliquid's leade
             const lev =
               p.leverage === null
                 ? "–"
-                : `${p.leverage}x <span class="dim">${p.leverageType === "isolated" ? tr("isolated") : tr("cross")}</span>`;
+                : `${p.leverage}x <span class="dim">${p.leverageType === "isolated" ? tr("isolated") : trLabel("cross")}</span>`;
             return `<tr><td><span class="${long ? "lq-ink-l" : "lq-ink-s"}">${long ? tr("Long {coin}", { coin: esc(p.coin) }) : tr("Short {coin}", { coin: esc(p.coin) })}</span></td><td class="num">${units(p.size)}</td><td class="num"><b>${formatUsd(p.value)}</b></td><td class="num">${p.entry === null ? "–" : formatPrice(p.entry)}</td><td class="num">${p.mark === null ? "–" : formatPrice(p.mark)}</td><td class="num ${tone(p.upnl)}">${signedUsd(p.upnl)}</td><td class="num ${p.roe === null ? "" : tone(p.roe)}">${p.roe === null ? "–" : signedPct(p.roe)}</td><td class="num">${lev}</td><td class="num">${p.liquidation === null ? `<span class="dim">${tr("none")}</span>` : formatPrice(p.liquidation)}</td><td class="num dim">${p.fundingSinceOpen === null ? "–" : signedUsd(p.fundingSinceOpen)}</td></tr>`;
           })
           .join("")}</tbody></table></div>`

@@ -21,7 +21,7 @@ import { expectedMoves } from "./expected-move";
 import { ageText, esc, formatPrice, formatUsd, since } from "./format";
 import { freshness, gammaZones, publisher, signedUsd, unitSymbol } from "./gamma";
 import { helpButton, helpHeading, helpPanel } from "./help";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { layout } from "./layout";
 import { timeTag, timeTitle, zoneTag } from "./localtime";
@@ -187,7 +187,7 @@ export function gexFits(gamma: GammaData, last: number | null, now: number): boo
 
 function gexSwitch(): string {
   const words: Record<(typeof GEX_MODES)[number], [string, string]> = {
-    off: [tr("off"), tr("Hide the options book")],
+    off: [trLabel("off"), tr("Hide the options book")],
     split: [tr("calls/puts"), tr("Each strike's call and put gamma, as bars at the right edge")],
     net: [tr("net"), tr("One bar per strike: its calls and puts added")],
     zones: [
@@ -257,7 +257,7 @@ function gexOverlay(
   const zones = gammaZones(gamma.curve, lo, hi)
     .map(
       (z) =>
-        `<rect class="${z.short ? "whx-zs" : "whx-zl"}" x="0" width="1000" y="${y(z.to).toFixed(2)}" height="${(y(z.from) - y(z.to)).toFixed(2)}"><title>${esc(z.short ? tr("short gamma") : tr("long gamma"))}</title></rect>`,
+        `<rect class="${z.short ? "whx-zs" : "whx-zl"}" x="0" width="1000" y="${y(z.to).toFixed(2)}" height="${(y(z.from) - y(z.to)).toFixed(2)}"><title>${esc(z.short ? trLabel("short gamma") : trLabel("long gamma"))}</title></rect>`,
     )
     .join("");
   // The expected move a day ahead (expected-move.ts), as bands across: the 1σ range shaded over the
@@ -326,7 +326,7 @@ function gexOverlay(
     })
     .join("");
   const level = (price: number | null) => (price === null ? "–" : formatPrice(price));
-  const keys = `<span class="whx whx-split"><i class="whx-key-call"></i>${tr("call gamma")}</span><span class="whx whx-split"><i class="whx-key-put"></i>${tr("put gamma")}</span><span class="whx whx-net"><i class="whx-key-call"></i>${tr("Net long")}</span><span class="whx whx-net"><i class="whx-key-put"></i>${tr("Net short")}</span><span class="whx whx-zone"><i class="whx-key-zs"></i>${tr("short gamma")}</span><span class="whx whx-zone"><i class="whx-key-zl"></i>${tr("long gamma")}</span>${day ? `<span class="whx whx-move"><i class="whx-key-em"></i>${tr("expected move, 1σ and 2σ, {horizon}", { horizon: tr("1 day ahead") })} · IV ${(day.iv * 100).toFixed(1)}%</span>` : ""}<span class="whx whx-on dim">${tr("{source} options, all expiries, {age}", { source: esc(publisher(e.source).name), age: ageText(e.computed_at, now) })} · ${tr("flip {flip} · call wall {call} · put wall {put}", { flip: level(e.flip_price), call: level(e.call_wall), put: level(e.put_wall) })}</span>`;
+  const keys = `<span class="whx whx-split"><i class="whx-key-call"></i>${tr("call gamma")}</span><span class="whx whx-split"><i class="whx-key-put"></i>${tr("put gamma")}</span><span class="whx whx-net"><i class="whx-key-call"></i>${tr("Net long")}</span><span class="whx whx-net"><i class="whx-key-put"></i>${tr("Net short")}</span><span class="whx whx-zone"><i class="whx-key-zs"></i>${trLabel("short gamma")}</span><span class="whx whx-zone"><i class="whx-key-zl"></i>${trLabel("long gamma")}</span>${day ? `<span class="whx whx-move"><i class="whx-key-em"></i>${tr("expected move, 1σ and 2σ, {horizon}", { horizon: tr("1 day ahead") })} · IV ${(day.iv * 100).toFixed(1)}%</span>` : ""}<span class="whx whx-on dim">${tr("{source} options, all expiries, {age}", { source: esc(publisher(e.source).name), age: ageText(e.computed_at, now) })} · ${tr("flip {flip} · call wall {call} · put wall {put}", { flip: level(e.flip_price), call: level(e.call_wall), put: level(e.put_wall) })}</span>`;
   return {
     under: `<g class="whx whx-zone">${zones}</g><g class="whx whx-move">${moveDrawn}</g>`,
     over: `<g class="whx whx-split">${split.join("")}</g><g class="whx whx-net">${net.join("")}</g><g class="whx whx-on">${markLines}</g>`,
@@ -652,7 +652,7 @@ function marketPicker(data: {
   };
   const book = (m: WhaleMarket) => {
     const total = m.bid_walls_usd + m.ask_walls_usd;
-    if (total === 0) return `<span class="wh-pick-book dim">${tr("no walls")}</span>`;
+    if (total === 0) return `<span class="wh-pick-book dim">${tr("No walls")}</span>`;
     const bidShare = (m.bid_walls_usd / total) * 100;
     return `<span class="wh-pick-book"><span class="wh-pick-bar" title="${esc(tr("{bid} bid · {ask} ask", { bid: formatUsd(m.bid_walls_usd), ask: formatUsd(m.ask_walls_usd) }))}"><i class="wh-pick-bid" style="width:${bidShare.toFixed(1)}%"></i><i class="wh-pick-ask" style="width:${(100 - bidShare).toFixed(1)}%"></i></span><span class="wh-pick-sum"><span class="cvd-up">${formatUsd(m.bid_walls_usd)}</span> / <span class="cvd-down">${formatUsd(m.ask_walls_usd)}</span></span></span>`;
   };
@@ -849,7 +849,7 @@ export function whales(data: {
         const r = sides.find((item) => item.side === side);
         if (!row.healthy) return '<td class="num dim">–</td>';
         if (!r || r.price === null || r.current_usd === null || !r.first_seen)
-          return `<td class="num dim">${tr("no walls")}</td>`;
+          return `<td class="num dim">${tr("No walls")}</td>`;
         const w = { side, price: r.price, first_seen: r.first_seen };
         const distance = r.mid ? signedPct((wallY(w, r.price_step) / r.mid - 1) * 100) : "–";
         return `<td class="num"><a class="${side === "bid" ? "cvd-up" : "cvd-down"}" href="${replayLink(w, v)}">${formatUsd(r.current_usd)} · ${wallPrice(w, r.price_step)}</a><br><small class="dim">${distance} · ${since(r.first_seen, now)}</small></td>`;
@@ -914,7 +914,7 @@ export function whales(data: {
         : `<a href="${href}">${key}</a>`;
     },
   ).join("")}</nav>`;
-  const pulledToggle = `<a class="wh-toggle${params.pulled ? " on" : ""}" href="${esc(selfPath + whaleToQuery({ ...params, pulled: !params.pulled }))}">${params.pulled ? tr("hide pulled walls") : tr("show pulled walls")}</a>`;
+  const pulledToggle = `<a class="wh-toggle${params.pulled ? " on" : ""}" href="${esc(selfPath + whaleToQuery({ ...params, pulled: !params.pulled }))}">${params.pulled ? trLabel("hide pulled walls") : trLabel("show pulled walls")}</a>`;
 
   // --- tiles --------------------------------------------------------------------------------------
   const open = book.walls.filter((w) => w.status === "open");
@@ -934,7 +934,7 @@ export function whales(data: {
   const tiles = `<div class="cvd-tiles wh-tiles" data-live="wh-tiles">
 <div class="cvd-tile"><p class="eyebrow">${tr("Bid walls resting")}</p><p class="cvd-big cvd-up"><span data-u="bids">${formatUsd(sum(bids))}</span></p><p class="dim">${tr("{n} buy walls below the price", { n: bids.length })}</p></div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Ask walls resting")}</p><p class="cvd-big cvd-down"><span data-u="asks">${formatUsd(sum(asks))}</span></p><p class="dim">${tr("{n} sell walls above the price", { n: asks.length })}</p></div>
-<div class="cvd-tile"><p class="eyebrow">${tr("Largest wall")}</p><p class="cvd-big${largest ? (largest.side === "bid" ? " cvd-up" : " cvd-down") : ""}"><span data-u="largest">${largest ? formatUsd(largest.current_usd) : "–"}</span></p><p class="dim">${largest ? tr("{side} at {price}", { side: sideLabel(largest.side), price: wallPrice(largest, step) }) : tr("none resting")}</p></div>
+<div class="cvd-tile"><p class="eyebrow">${tr("Largest wall")}</p><p class="cvd-big${largest ? (largest.side === "bid" ? " cvd-up" : " cvd-down") : ""}"><span data-u="largest">${largest ? formatUsd(largest.current_usd) : "–"}</span></p><p class="dim">${largest ? tr("{side} at {price}", { side: sideLabel(largest.side), price: wallPrice(largest, step) }) : tr("None resting")}</p></div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Large buys in {window}", { window })}</p><p class="cvd-big cvd-up"><span data-u="buys">${formatUsd(tally.buy_usd)}</span></p><p class="dim">${tr("{n} taker bursts of {floor} or more", { n: tally.buys, floor })}</p></div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Large sells in {window}", { window })}</p><p class="cvd-big cvd-down"><span data-u="sells">${formatUsd(tally.sell_usd)}</span></p><p class="dim">${tr("{n} taker bursts of {floor} or more", { n: tally.sells, floor })}</p></div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Pulled in {window}", { window })}</p><p class="cvd-big"><span data-u="pulled">${tally.pulled}</span></p><p class="dim">${tr("cancelled before the price reached them; {n} filled", { n: tally.filled })}</p></div>

@@ -8,7 +8,7 @@ import {
 import { CHART_SKELETON_JS } from "./chart-skeleton";
 import { esc, formatUsd } from "./format";
 import { dayText, evidenceLabel, portfolioHref } from "./holdings";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 
 /**
@@ -270,7 +270,7 @@ function chainSwitch(active: RichChain): string {
     (c) =>
       `<a href="${richHref(c)}" data-rl-swap="${c}"${c === active ? ' aria-current="page"' : ""}>${esc(CHAIN_LABEL[c])}</a>`,
   ).join("");
-  return `<nav class="seg rl-chains" aria-label="${esc(tr("chain"))}" data-loading="${esc(tr("Loading {asset}…"))}">${links}</nav>`;
+  return `<nav class="seg rl-chains" aria-label="${esc(trLabel("chain"))}" data-loading="${esc(tr("Loading {asset}…"))}">${links}</nav>`;
 }
 
 /** The Rich list topic for one chain. */
@@ -338,11 +338,11 @@ export function richListPanel(list: RichList): string {
     .join("");
   const head = [
     '<th class="num">#</th>',
-    `<th>${tr("address")}</th>`,
-    `<th>${tr("name")}</th>`,
+    `<th>${trLabel("address")}</th>`,
+    `<th>${trLabel("name")}</th>`,
     `<th class="num">${coin}</th>`,
-    `<th class="num">${tr("value")}</th>`,
-    supply ? `<th class="num rl-sup">${tr("of supply")}</th>` : "",
+    `<th class="num">${trLabel("value")}</th>`,
+    supply ? `<th class="num rl-sup">${trLabel("of supply")}</th>` : "",
     has7 ? `<th class="num">${tr("7 days")}</th>` : "",
     has30 ? `<th class="num rl-30">${tr("30 days")}</th>` : "",
   ].join("");

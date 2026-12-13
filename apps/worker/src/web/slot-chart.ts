@@ -25,7 +25,7 @@
  * SLOT_FORMAT, the browser's through the payload `slotData` writes, so both read in one language.
  */
 
-import { msg, tr, trMsg } from "./i18n";
+import { msg, tr, trMsg, trLabel } from "./i18n";
 
 /** Month names for every chart's date labels, marked once so each language translates them once. */
 export const MONTHS = [
@@ -763,7 +763,7 @@ export const SLOT_HAIR = `<line class="slot-hair off" x1="0" x2="1000" y1="0" y2
  * script, so it is hidden until the script shows it; the choice is the reader's, kept in their browser.
  */
 export function slotCursorSwitch(): string {
-  return `<div class="slot-modes" role="group" aria-label="${tr("Cursor")}" hidden><span>${tr("cursor")}</span><button type="button" class="slot-mode" data-cursor="bar" aria-pressed="false" title="${tr("Light up the bar under the pointer")}">${tr("bar")}</button><button type="button" class="slot-mode" data-cursor="cross" aria-pressed="true" title="${tr("Dashed crosshair at the pointer, with the value there on each axis")}">${tr("cross")}</button></div>`;
+  return `<div class="slot-modes" role="group" aria-label="${tr("Cursor")}" hidden><span>${tr("cursor")}</span><button type="button" class="slot-mode" data-cursor="bar" aria-pressed="false" title="${tr("Light up the bar under the pointer")}">${trLabel("bar")}</button><button type="button" class="slot-mode" data-cursor="cross" aria-pressed="true" title="${tr("Dashed crosshair at the pointer, with the value there on each axis")}">${trLabel("cross")}</button></div>`;
 }
 
 /**

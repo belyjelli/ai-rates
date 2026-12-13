@@ -54,7 +54,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "この列はまだ集計中です",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · 清算 {events} 件 · {markets} 銘柄",
-  "no liquidations in this window": "この期間に清算はありません",
+  "No liquidations in this window": "この期間に清算はありません",
   "other markets": "その他の銘柄",
   total: "合計",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -74,7 +74,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · 清算 {events} 件 · ロング {long} / ショート {short}",
-  "nothing force-closed here in this window": "この期間、ここで強制清算はありません",
+  "Nothing force-closed here in this window": "この期間、ここで強制清算はありません",
   "Fill price": "約定価格",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "{asset} のマーク価格を公開している稼働中の銘柄がないため、清算を価格帯に分ける基準価格がありません。",
@@ -283,7 +283,7 @@ export const liquidations: Catalog = {
   "There are {n} of $100k or more: switch to $100k+.":
     "$100k 以上のポジションは {n} 件あります。$100k+ に切り替えてください。",
   "nearest at {price} ({pct})": "最も近いのは {price}（{pct}）",
-  "none with a liquidation price": "清算価格のあるものはなし",
+  "None with a liquidation price": "清算価格のあるものはなし",
   "Whale longs": "クジラのロング",
   "{n} positions": "{n} ポジション",
   "Whale shorts": "クジラのショート",

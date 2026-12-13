@@ -39,7 +39,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "рынков: {markets} · бирж: {venues}",
   "{markets} markets · {venues} venues · updated {ago}":
     "рынков: {markets} · бирж: {venues} · обновлено {ago}",
-  "no venue has reported in five minutes": "за пять минут нет данных ни от одной биржи",
+  "No venue has reported in five minutes": "за пять минут нет данных ни от одной биржи",
   "Fear &amp; greed: click for the chart": "Страх и жадность: нажмите, чтобы открыть график",
   "What settled. Not what might.": "Что выплачено. Не что могло бы.",
   "Your local time ({zone}). Click for UTC.": "Ваше местное время ({zone}). Нажмите для UTC.",
@@ -47,6 +47,7 @@ export const layout: Catalog = {
     "UTC — по нему выплачивается фандинг. Нажмите для местного времени.",
   filter: "фильтр",
   login: "вход",
+  account: "аккаунт",
   "farm rates": "доходность фарминга",
   telegram: "телеграм",
   "Join the airrates group on Telegram: @airratesnet":

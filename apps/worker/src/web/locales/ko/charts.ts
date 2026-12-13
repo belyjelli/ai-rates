@@ -187,7 +187,7 @@ export const charts: Catalog = {
   "Fear & greed: {score}, {label}": "공포와 탐욕: {score}, {label}",
   "Fear and greed score reaches {score} ({label})": "공포와 탐욕 점수 {score} ({label}) 도달",
   "{n} readings, every 30 minutes · {age} to now": "측정값 {n}개, 30분마다 · {age}부터 현재까지",
-  "no data in window": "기간 내 데이터 없음",
+  "No data in window": "기간 내 데이터 없음",
   "Fear &amp; greed · updated {ago}": "공포와 탐욕 · {ago} 업데이트",
   "Fear &amp; greed": "공포와 탐욕",
   component: "구성 요소",
@@ -220,7 +220,7 @@ export const charts: Catalog = {
     "더 이전 데이터 없음: 테이커 흐름은 {days}일간 보관됩니다.",
   "Older bars did not load. Drag again to retry.":
     "이전 봉을 불러오지 못했습니다. 다시 드래그하면 재시도합니다.",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "드래그해서 과거 보기 · 휠 또는 핀치로 확대 · 캔들에 마우스를 올려 값 확인",
   "Futures CVD": "선물 CVD",
   "Spot CVD": "현물 CVD",

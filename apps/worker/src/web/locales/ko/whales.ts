@@ -51,7 +51,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "가격 위 매도벽 {n}개",
   "Largest wall": "가장 큰 벽",
   "{side} at {price}": "{side}, {price}",
-  "none resting": "대기 중인 벽 없음",
+  "None resting": "대기 중인 벽 없음",
   "Pulled in {window}": "{window} 동안 취소",
   "cancelled before the price reached them; {n} filled": "가격이 닿기 전에 취소됨, 체결 {n}개",
   "No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.":
@@ -109,7 +109,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "최근 {window} 최대 거래",
   "taker {address}": "테이커 {address}",
   "{size} in {n} orders, one at least {proven}": "{size}, 주문 {n}개, 그중 하나는 최소 {proven}",
-  "no walls": "벽 없음",
+  "No walls": "벽 없음",
   "{bid} bid · {ask} ask": "매수 {bid} · 매도 {ask}",
   "Pick a market": "종목 선택",
   "{n} markets": "{n}개 종목",

@@ -49,7 +49,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "此列仍在累计中",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · {events} 笔爆仓 · {markets} 个市场",
-  "no liquidations in this window": "此时间窗口内没有爆仓",
+  "No liquidations in this window": "此时间窗口内没有爆仓",
   "other markets": "其他市场",
   total: "合计",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -68,7 +68,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · {events} 笔爆仓 · 多头 {long} / 空头 {short}",
-  "nothing force-closed here in this window": "此时间窗口内这里没有强制平仓",
+  "Nothing force-closed here in this window": "此时间窗口内这里没有强制平仓",
   "Fill price": "成交价格",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "{asset} 目前没有发布标记价格的在线市场，因此没有可用于划分爆仓价格区间的基准价。",
@@ -271,7 +271,7 @@ export const liquidations: Catalog = {
   "There are {n} of $100k or more: switch to $100k+.":
     "有 {n} 个 $100k 及以上的仓位：可切换到 $100k+。",
   "nearest at {price} ({pct})": "最近的在 {price}（{pct}）",
-  "none with a liquidation price": "均无强平价格",
+  "None with a liquidation price": "均无强平价格",
   "Whale longs": "巨鲸多头",
   "{n} positions": "{n} 个仓位",
   "Whale shorts": "巨鲸空头",

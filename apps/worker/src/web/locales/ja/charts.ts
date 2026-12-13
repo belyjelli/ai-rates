@@ -189,7 +189,7 @@ export const charts: Catalog = {
   "Fear & greed: {score}, {label}": "恐怖と強欲：{score}、{label}",
   "Fear and greed score reaches {score} ({label})": "恐怖と強欲スコアが {score} に到達（{label}）",
   "{n} readings, every 30 minutes · {age} to now": "測定値{n}件、30分ごと · {age}から現在まで",
-  "no data in window": "期間内のデータなし",
+  "No data in window": "期間内のデータなし",
   "Fear &amp; greed · updated {ago}": "恐怖と強欲 · {ago}に更新",
   "Fear &amp; greed": "恐怖と強欲",
   component: "指標",
@@ -222,7 +222,7 @@ export const charts: Catalog = {
     "これより古いデータはありません：テイカーフローの保存期間は{days}日です。",
   "Older bars did not load. Drag again to retry.":
     "過去の足を読み込めませんでした。もう一度ドラッグすると再試行します。",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "ドラッグで過去へ · ホイールまたはピンチでズーム · ローソク足にカーソルを合わせて値を表示",
   "Futures CVD": "先物 CVD",
   "Spot CVD": "現物 CVD",

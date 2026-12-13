@@ -348,7 +348,7 @@ ${openInterestTile(e)}
       : `<p class="cvd-big dim">–</p>`;
   return `<div class="cvd-tiles gk-tiles" data-live="greek-tiles">
 <div class="cvd-tile"><p class="eyebrow">${tr("Theta")}</p><p class="cvd-big lq-ink-s"><span data-u="net">${formatUsd(net, sym)}</span></p><p class="dim">${tr("a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers")}</p></div>
-<div class="cvd-tile"><p class="eyebrow">${tr("Calls / puts")}</p>${sides}<p class="dim">${tr("every option loses value as expiry nears, faster the closer it is")}</p></div>
+<div class="cvd-tile"><p class="eyebrow">${tr("Calls / puts")}</p>${sides}<p class="dim">${tr("Every option loses value as expiry nears, faster the closer it is")}</p></div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Most theta")}</p>${most}</div>
 <div class="cvd-tile"><p class="eyebrow">${tr("Decay rate")}</p>${rate}</div>
 </div>`;

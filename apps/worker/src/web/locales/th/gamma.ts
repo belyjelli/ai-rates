@@ -57,7 +57,7 @@ export const gamma: Catalog = {
   "{currency} strike bands; arrow keys read one at a time":
     "ช่วง Strike ของ {currency} ใช้ปุ่มลูกศรอ่านทีละช่วง",
   "{currency} options gamma exposure by strike": "Gamma Exposure ของออปชัน {currency} ตาม Strike",
-  "net gamma keeps one sign within ±30% of the spot":
+  "Net gamma keeps one sign within ±30% of the spot":
     "Net Gamma ไม่เปลี่ยนเครื่องหมายภายใน ±30% ของ Spot",
   "{pct} from spot; net gamma changes sign here": "ห่างจาก Spot {pct} Net Gamma เปลี่ยนเครื่องหมายที่นี่",
   "Net gamma exposure": "Net Gamma Exposure",
@@ -445,7 +445,7 @@ export const gamma: Catalog = {
   Theta: "Theta",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "ต่อวัน: มูลค่าที่ออปชันที่เปิดอยู่เสียไปตามเวลาเมื่อราคาและ IV ไม่เปลี่ยน ผู้ซื้อจ่ายให้ผู้ขาย",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "ออปชันทุกตัวเสียมูลค่าเมื่อใกล้หมดอายุ ยิ่งใกล้ยิ่งเร็ว",
   "Most theta": "Theta มากที่สุด",
   "Decay rate": "อัตราการเสื่อมค่า",
@@ -516,8 +516,8 @@ export const gamma: Catalog = {
     "ห่าง {points} ({pct}) เท่ากับ {sigmas} ของการเคลื่อนไหวรายวัน",
   "No zone above": "ไม่มีโซนด้านบน",
   "No zone below": "ไม่มีโซนด้านล่าง",
-  "no IV wall lines up with a ceiling": "ไม่มีกำแพง IV ที่ตรงกับเพดาน",
-  "no IV wall lines up with a floor": "ไม่มีกำแพง IV ที่ตรงกับพื้น",
+  "No IV wall lines up with a ceiling": "ไม่มีกำแพง IV ที่ตรงกับเพดาน",
+  "No IV wall lines up with a floor": "ไม่มีกำแพง IV ที่ตรงกับพื้น",
   "Above the spot": "เหนือ Spot",
   "Below the spot": "ใต้ Spot",
   zone: "โซน",
@@ -536,7 +536,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ คือ{unit} {move}",
   "between the IV walls": "ระหว่างกำแพง IV",
   "between the 90% walls": "ระหว่างกำแพง 90%",
-  "each line's mark is beside its name below": "สัญลักษณ์ของแต่ละเส้นอยู่ข้างชื่อด้านล่าง",
+  "Each line's mark is beside its name below": "สัญลักษณ์ของแต่ละเส้นอยู่ข้างชื่อด้านล่าง",
   "Each expiry's delta: calls above zero, puts below":
     "Delta ของแต่ละวันหมดอายุ: Call อยู่เหนือศูนย์ Put อยู่ใต้ศูนย์",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
@@ -551,7 +551,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "ดีลเลอร์ Short Gamma",
   delta: "Delta",
   "delta {calls} / {puts}, net {net}": "Delta {calls} / {puts} สุทธิ {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "แต่ละวันที่จบแล้วจะบันทึกว่าราคาแตะโซนและปิดกลับฝั่งใกล้หรือไม่",
   "no zone above": "ไม่มีโซนด้านบน",
   "no zone below": "ไม่มีโซนด้านล่าง",
@@ -560,7 +560,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "Spot อยู่ในโซน {range}",
   theta: "Theta",
   "theta {calls} / {puts} a day, total {net}": "Theta {calls} / {puts} ต่อวัน รวม {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "ไม่ได้เก็บข้อมูลรายวันของ Book นี้ โซนจึงไม่มีสถิติ",
   vega: "Vega",
   "vega {calls} / {puts}, total {net}": "Vega {calls} / {puts} รวม {net}",

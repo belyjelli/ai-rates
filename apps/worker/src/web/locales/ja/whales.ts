@@ -52,7 +52,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "価格の上に売り壁 {n} 件",
   "Largest wall": "最大の壁",
   "{side} at {price}": "{side} {price}",
-  "none resting": "板上になし",
+  "None resting": "板上になし",
   "Pulled in {window}": "{window} の取消",
   "cancelled before the price reached them; {n} filled": "価格が届く前に取り消し。約定は {n} 件",
   "No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.":
@@ -109,7 +109,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "直近 {window} の最大の約定",
   "taker {address}": "テイカー {address}",
   "{size} in {n} orders, one at least {proven}": "{size}（注文 {n} 件、うち 1 件は {proven} 以上）",
-  "no walls": "壁なし",
+  "No walls": "壁なし",
   "{bid} bid · {ask} ask": "買い {bid} · 売り {ask}",
   "Pick a market": "銘柄を選択",
   "{n} markets": "{n} 銘柄",

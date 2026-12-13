@@ -52,7 +52,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "Diese Spalte füllt sich noch",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · {events} Liquidationen · {markets} Märkte",
-  "no liquidations in this window": "keine Liquidationen in diesem Zeitraum",
+  "No liquidations in this window": "keine Liquidationen in diesem Zeitraum",
   "other markets": "andere Märkte",
   total: "gesamt",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -72,7 +72,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · {events} Liquidationen · {long} Long / {short} Short",
-  "nothing force-closed here in this window": "hier in diesem Zeitraum nichts liquidiert",
+  "Nothing force-closed here in this window": "hier in diesem Zeitraum nichts liquidiert",
   "Fill price": "Ausführungspreis",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "Kein aktiver Markt für {asset} veröffentlicht einen Mark-Preis, daher gibt es keinen Preis, um Liquidationen in Bänder einzuteilen.",
@@ -284,7 +284,7 @@ export const liquidations: Catalog = {
     "Keine Position ab {floor} in {asset} unter den beobachteten Konten.",
   "There are {n} of $100k or more: switch to $100k+.": "Es gibt {n} ab $100k: wechsle zu $100k+.",
   "nearest at {price} ({pct})": "nächste bei {price} ({pct})",
-  "none with a liquidation price": "keine mit Liquidationspreis",
+  "None with a liquidation price": "keine mit Liquidationspreis",
   "Whale longs": "Wal-Longs",
   "{n} positions": "Positionen: {n}",
   "Whale shorts": "Wal-Shorts",

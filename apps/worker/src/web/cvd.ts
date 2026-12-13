@@ -35,7 +35,7 @@ import { CHART_SKELETON_JS } from "./chart-skeleton";
 import { ageText, aprTone, esc, formatApr, formatPrice, formatUsd, LOCK_ICON } from "./format";
 import { FUND_CSS, FUND_SCRIPT, fundPanel } from "./fund-flow";
 import { helpHeading } from "./help";
-import { msg, tr, trMsg } from "./i18n";
+import { msg, tr, trMsg, trLabel } from "./i18n";
 import { icon } from "./icons";
 import {
   KC_HOST,
@@ -1134,7 +1134,7 @@ ${topTile}${oiTile}${fundingTile}${capTile}
         `<tr data-k="${esc(v.venue_id)}">${exchange(v.venue_id)}${flowCells(v)}<td class="num dim">${spotTotal > 0 ? `${((volume(v) / spotTotal) * 100).toFixed(1)}%` : "–"}</td></tr>`,
     )
     .join("");
-  const flowHeads = `<th class="num">${tr("taker buys")}</th><th class="num">${tr("taker sells")}</th><th class="num">${tr("Net")}</th><th class="num">${tr("CVD / volume")}</th>`;
+  const flowHeads = `<th class="num">${trLabel("taker buys")}</th><th class="num">${trLabel("taker sells")}</th><th class="num">${tr("Net")}</th><th class="num">${tr("CVD / volume")}</th>`;
   const futuresTable = detail.futures.length
     ? `<div class="sheet-wrap"><table class="sheet cvd-dt-table">
 <thead><tr><th>${tr("Exchange")}</th><th>${tr("Market")}</th><th class="num">${tr("Price")}</th><th class="num">${tr("Funding APR")}</th><th class="num">${tr("Open interest")}</th>${flowHeads}</tr></thead>

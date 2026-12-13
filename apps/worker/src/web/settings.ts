@@ -2,7 +2,7 @@ import type { Overview } from "../app/data";
 import { esc } from "./format";
 import { helpHeading } from "./help";
 import { keyboardIcon } from "./hotkeys";
-import { currentLocale, LOCALE_INFO, LOCALES, switchHref, tr, trMsg } from "./i18n";
+import { currentLocale, LOCALE_INFO, LOCALES, switchHref, tr, trMsg, trLabel } from "./i18n";
 import { layout } from "./layout";
 import { SYSTEM_THEME, THEMES } from "./themes";
 
@@ -70,12 +70,12 @@ ${helpHeading("h1", tr("Settings"), "settings", `<p>${tr("Each choice is kept in
 <div class="set-list">
 <section class="set-row"><h2>${tr("Theme")}</h2><p>${tr("The colours of every page. Charts take the new colours from the next page you open.")}</p><div class="set-themes">${themes}</div></section>
 <section class="set-row"><h2>${tr("Clock")}</h2><p>${tr("The clock in the header, and the times on charts and tables.")}</p><div class="set-choice"><button type="button" data-clock="local" aria-pressed="false">${tr("Local time")}</button><button type="button" data-clock="utc" aria-pressed="false">UTC</button></div></section>
-<section class="set-row"><h2>${tr("Chart cursor")}</h2><p>${tr("What follows the pointer on a chart: a crosshair with the value on each axis, or the whole bar lit.")}</p><div class="set-choice"><button type="button" data-cursor-mode="cross" aria-pressed="false">${tr("cross")}</button><button type="button" data-cursor-mode="bar" aria-pressed="false">${tr("bar")}</button></div></section>
-<section class="set-row"><h2>${tr("Market narrator")}</h2><p>${tr("The running commentary between the header and the menu: where price sits against the gamma flip and the walls of the BTC and ETH option books, written as they move. Open, folded to one line, or off.")}</p><div class="set-choice"><button type="button" data-narr-set="expanded" aria-pressed="false">${tr("expanded")}</button><button type="button" data-narr-set="collapsed" aria-pressed="false">${tr("collapsed")}</button><button type="button" data-narr-set="off" aria-pressed="false">${tr("off")}</button></div></section>
-<section class="set-row"><h2>${tr("Narrator typing")}</h2><p>${tr("Each new line types itself out. Off shows it whole at once.")}</p><div class="set-choice"><button type="button" data-narr-typing="on" aria-pressed="false">${tr("on")}</button><button type="button" data-narr-typing="off" aria-pressed="false">${tr("off")}</button></div></section>
+<section class="set-row"><h2>${tr("Chart cursor")}</h2><p>${tr("What follows the pointer on a chart: a crosshair with the value on each axis, or the whole bar lit.")}</p><div class="set-choice"><button type="button" data-cursor-mode="cross" aria-pressed="false">${trLabel("cross")}</button><button type="button" data-cursor-mode="bar" aria-pressed="false">${trLabel("bar")}</button></div></section>
+<section class="set-row"><h2>${tr("Market narrator")}</h2><p>${tr("The running commentary between the header and the menu: where price sits against the gamma flip and the walls of the BTC and ETH option books, written as they move. Open, folded to one line, or off.")}</p><div class="set-choice"><button type="button" data-narr-set="expanded" aria-pressed="false">${trLabel("expanded")}</button><button type="button" data-narr-set="collapsed" aria-pressed="false">${trLabel("collapsed")}</button><button type="button" data-narr-set="off" aria-pressed="false">${trLabel("off")}</button></div></section>
+<section class="set-row"><h2>${tr("Narrator typing")}</h2><p>${tr("Each new line types itself out. Off shows it whole at once.")}</p><div class="set-choice"><button type="button" data-narr-typing="on" aria-pressed="false">${trLabel("on")}</button><button type="button" data-narr-typing="off" aria-pressed="false">${trLabel("off")}</button></div></section>
 <section class="set-row"><h2>${tr("Language")}</h2><p>${tr("The site's language, kept for this browser.")}</p><div class="set-choice">${languages}</div></section>
-<section class="set-row"><h2>${tr("Keyboard")}</h2><p>${tr("Every shortcut on the site. Members remap them into profiles kept on their account.")}</p><div class="set-choice"><a href="/keys">${keyboardIcon()} ${tr("keyboard shortcuts")}</a></div></section>
-<section class="set-row"><h2>${tr("Reset")}</h2><p>${tr("Back to the defaults: Night, local time, the crosshair, the narrator open and typing, and every chart's own view.")}</p><div class="set-choice"><button type="button" id="set-reset">${tr("reset settings")}</button></div></section>
+<section class="set-row"><h2>${tr("Keyboard")}</h2><p>${tr("Every shortcut on the site. Members remap them into profiles kept on their account.")}</p><div class="set-choice"><a href="/keys">${keyboardIcon()} ${trLabel("keyboard shortcuts")}</a></div></section>
+<section class="set-row"><h2>${tr("Reset")}</h2><p>${tr("Back to the defaults: Night, local time, the crosshair, the narrator open and typing, and every chart's own view.")}</p><div class="set-choice"><button type="button" id="set-reset">${trLabel("reset settings")}</button></div></section>
 </div>
 <p class="set-msg" id="set-msg" aria-live="polite" data-saved="${esc(tr("Saved in this browser."))}" data-reset="${esc(tr("Back to the defaults."))}"></p>
 <script>${SCRIPT}</script>`,

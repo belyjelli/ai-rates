@@ -85,7 +85,7 @@ import {
 } from "./gamma";
 import { GREEKS, greekPanelHref, greekPanelId, greekPlaceholder } from "./greeks";
 import { helpButton, helpHeading, helpPanel } from "./help";
-import { msg, tr, trMsg, withLocale } from "./i18n";
+import { msg, tr, trMsg, withLocale, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { INDEX_PANEL, INDEXES_CSS, IX_VIEW_SCRIPT, indexesPlaceholder, indexTabs } from "./indexes";
 import { layout } from "./layout";
@@ -1006,7 +1006,7 @@ export function heatmap(data: {
       : link({ tf }, tf === "now" ? tr("now") : tf),
   ).join("");
 
-  const header = `<tr><th class="asset">${tr("asset")}</th><th>${tr("open interest")}</th><th>${tr("spread")}</th>${venueIds
+  const header = `<tr><th class="asset">${trLabel("asset")}</th><th>${trLabel("open interest")}</th><th>${trLabel("spread")}</th>${venueIds
     .map((id) => `<th>${esc(venueName(id))}</th>`)
     .join("")}</tr>`;
 
@@ -1069,11 +1069,11 @@ export function heatmap(data: {
 
   const pager = `<div class="pager" data-live="pager">${link(
     { offset: Math.max(0, params.offset - params.limit) },
-    `${icon("left")} ${tr("previous")}`,
+    `${icon("left")} ${trLabel("previous")}`,
     params.offset > 0,
   )}<span class="dim">${tr("assets {from}–{to}", { from: params.offset + 1, to: params.offset + rows.length })}</span>${link(
     { offset: params.offset + params.limit },
-    `${tr("next")} ${icon("right")}`,
+    `${trLabel("next")} ${icon("right")}`,
     rows.length >= params.limit,
   )}</div>`;
 
@@ -1272,11 +1272,11 @@ ${side("sell", r.sell_venue_id, r.sell_symbol, r.sell_price, r.sell_inverted, { 
 
   const pager = `<div class="pager" data-live="arb-pager">${link(
     { offset: Math.max(0, params.offset - params.limit) },
-    `${icon("left")} ${tr("previous")}`,
+    `${icon("left")} ${trLabel("previous")}`,
     params.offset > 0,
   )}<span class="dim">${tr("assets {from}–{to}", { from: params.offset + 1, to: params.offset + rows.length })}</span>${link(
     { offset: params.offset + params.limit },
-    `${tr("next")} ${icon("right")}`,
+    `${trLabel("next")} ${icon("right")}`,
     rows.length >= params.limit,
   )}</div>`;
 

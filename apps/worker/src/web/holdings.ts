@@ -15,7 +15,7 @@ import { esc, formatUsd } from "./format";
 import { HOLDINGS_CHART_CSS, sparkline } from "./holdings-charts";
 import { signedPct, signedUsd } from "./holdings-rank";
 import { RICH_LIST_CSS, RICH_SWAP_SCRIPT, richListPanel, richPanelHref } from "./holdings-richlist";
-import { msg, tr, trMsg } from "./i18n";
+import { msg, tr, trMsg, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { layout } from "./layout";
 import { MONTHS } from "./slot-chart";
@@ -81,7 +81,7 @@ const STYLE_LABELS: Readonly<Record<string, string>> = {
 };
 const styleLabel = (style: string) => {
   const key = STYLE_LABELS[style];
-  return key ? trMsg(key) : style;
+  return key ? trLabel(key) : style;
 };
 
 /** What a position did over the period, as a word and the dollars moved. */
@@ -140,7 +140,7 @@ export function investorsPanel(cards: readonly PortfolioCard[]): string {
   const styles = [...new Set(cards.map((c) => c.style).filter((s) => /^[a-z0-9-]{1,24}$/.test(s)))];
   const radios =
     styles.length > 1
-      ? `<div class="seg hd-styles" role="radiogroup" aria-label="${tr("Style")}"><label><input type="radio" name="hd-style" id="hd-style-all" checked><span>${tr("all")}</span></label>${styles
+      ? `<div class="seg hd-styles" role="radiogroup" aria-label="${tr("Style")}"><label><input type="radio" name="hd-style" id="hd-style-all" checked><span>${trLabel("all")}</span></label>${styles
           .map(
             (s) =>
               `<label><input type="radio" name="hd-style" id="hd-style-${esc(s)}"><span>${esc(styleLabel(s))}</span></label>`,
@@ -160,11 +160,11 @@ export function stocksPanel(rows: readonly HeldStock[]): string {
   const body = rows
     .map((r, i) => {
       const chart = chartHref(r.site_base, r.site_class);
-      return `<tr><td class="num dim">${i + 1}</td><td><a href="${stockHref(r.ticker)}">${esc(r.ticker)}</a></td><td class="hd-name">${esc(r.name)}</td><td class="num">${r.holders}</td><td class="num">${r.buyers || '<span class="dim">0</span>'}</td><td class="num">${r.sellers || '<span class="dim">0</span>'}</td><td class="num">${formatUsd(r.value_usd)}</td><td class="num">${r.net_change_usd ? `<span class="${r.net_change_usd > 0 ? "hd-up" : "hd-down"}">${signedUsd(r.net_change_usd)}</span>` : '<span class="dim">–</span>'}</td><td>${chart ? `<a href="${chart}">${tr("chart")}</a>` : ""}</td></tr>`;
+      return `<tr><td class="num dim">${i + 1}</td><td><a href="${stockHref(r.ticker)}">${esc(r.ticker)}</a></td><td class="hd-name">${esc(r.name)}</td><td class="num">${r.holders}</td><td class="num">${r.buyers || '<span class="dim">0</span>'}</td><td class="num">${r.sellers || '<span class="dim">0</span>'}</td><td class="num">${formatUsd(r.value_usd)}</td><td class="num">${r.net_change_usd ? `<span class="${r.net_change_usd > 0 ? "hd-up" : "hd-down"}">${signedUsd(r.net_change_usd)}</span>` : '<span class="dim">–</span>'}</td><td>${chart ? `<a href="${chart}">${trLabel("chart")}</a>` : ""}</td></tr>`;
     })
     .join("");
   return `<p class="lede">${tr("What the tracked investors hold most, by how many hold it, from each one's latest filing. A stock's page shows who holds it.")}</p>
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th class="num">#</th><th>${tr("ticker")}</th><th class="hd-name">${tr("name")}</th><th class="num">${tr("held by")}</th><th class="num">${tr("buyers")}</th><th class="num">${tr("sellers")}</th><th class="num">${tr("value held")}</th><th class="num">${tr("net bought")}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th class="num">#</th><th>${trLabel("ticker")}</th><th class="hd-name">${trLabel("name")}</th><th class="num">${trLabel("held by")}</th><th class="num">${trLabel("buyers")}</th><th class="num">${trLabel("sellers")}</th><th class="num">${trLabel("value held")}</th><th class="num">${trLabel("net bought")}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** The Moves topic: the newest filings. */
@@ -181,7 +181,7 @@ export function movesPanel(rows: readonly PortfolioMove[]): string {
     )
     .join("");
   return `<p class="lede">${tr("Each 13F as it lands, newest first, with the quarter's biggest buy and sell in dollars.")}</p>
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("filed")}</th><th>${tr("investor")}</th><th>${tr("quarter")}</th><th class="num">${tr("value")}</th><th class="num">${tr("QoQ")}</th><th class="num">${tr("turnover")}</th><th>${tr("biggest buy")}</th><th>${tr("biggest sell")}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("filed")}</th><th>${trLabel("investor")}</th><th>${trLabel("quarter")}</th><th class="num">${trLabel("value")}</th><th class="num">${tr("QoQ")}</th><th class="num">${trLabel("turnover")}</th><th>${trLabel("biggest buy")}</th><th>${trLabel("biggest sell")}</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** What each kind of evidence is called on the page. */
@@ -270,7 +270,7 @@ export function walletTable(wallets: readonly PortfolioWallet[]): string {
       return `<tr><td>${esc(chainName(w.chain))}</td><td>${where}</td><td>${esc(w.label)}</td><td><a href="${esc(w.evidence_url)}" rel="noopener" target="_blank">${esc(evidenceLabel(w.evidence))}</a></td><td>${esc(confidenceLabel(w.confidence))}</td><td class="num">${formatUsd(w.value_usd)}</td><td class="hd-coins">${coins || '<span class="dim">–</span>'}</td></tr>`;
     })
     .join("");
-  return `<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("chain")}</th><th>${tr("address")}</th><th>${tr("label")}</th><th>${tr("evidence")}</th><th>${tr("confidence")}</th><th class="num">${tr("value")}</th><th>${tr("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("chain")}</th><th>${trLabel("address")}</th><th>${trLabel("label")}</th><th>${trLabel("evidence")}</th><th>${trLabel("confidence")}</th><th class="num">${trLabel("value")}</th><th>${trLabel("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 export function confidenceLabel(confidence: string): string {
@@ -404,7 +404,7 @@ function traderAccountTable(): string {
   }).join("");
   return `<section class="hd-traders"><h2>${tr("Reported trading accounts")}</h2>
 <p class="lede">${tr("Examples grouped by venue, with reported profit and public account links where available.")}</p>
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("venue")}</th><th>${tr("trader / account")}</th><th>${tr("wallet")}</th><th>${tr("reported PnL")}</th><th>${tr("context")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("venue")}</th><th>${trLabel("trader / account")}</th><th>${trLabel("wallet")}</th><th>${trLabel("reported PnL")}</th><th>${trLabel("context")}</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="notes">${tr("User-supplied estimates from early December 2026 and older snapshots; figures and account labels have not been independently verified or updated. PnL periods and methods differ and do not represent net worth. Partial addresses cannot identify an account. Kalshi does not provide public on-chain wallets. Accounts are listed separately unless a cross-venue connection is verified. Past results do not predict future results.")}</p></section>`;
 }
 
@@ -427,7 +427,7 @@ export function onchainPanel(rows: readonly OnchainHolder[]): string {
     })
     .join("");
   return `<p class="lede">${tr("Holders whose wallets are known from public evidence, with what those wallets hold now. Each holder's page lists every address with its source.")}</p>
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("holder")}</th><th class="num">${tr("addresses")}</th><th>${tr("chains")}</th><th>${tr("evidence")}</th><th class="num">${tr("value")}</th><th>${tr("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("holder")}</th><th class="num">${trLabel("addresses")}</th><th>${trLabel("chains")}</th><th>${trLabel("evidence")}</th><th class="num">${trLabel("value")}</th><th>${trLabel("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>
 <p class="notes">${addressRule()}</p>${traderAccountTable()}`;
 }
 
@@ -595,7 +595,7 @@ export function stockPageView(options: {
       .map((x) => esc(x as string))
       .join(" · ")}</p>
 <p class="facts">${facts}</p>
-${stock.holders.length ? `<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("investor")}</th><th>${tr("portfolio")}</th><th>${tr("quarter")}</th><th class="num">${tr("shares")}</th><th class="num">${tr("value")}</th><th class="num">${tr("weight")}</th><th>${tr("last quarter")}</th></tr></thead><tbody>${body}</tbody></table></div>` : `<p class="empty">${tr("No tracked investor holds it now.")}</p>`}
+${stock.holders.length ? `<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("investor")}</th><th>${trLabel("portfolio")}</th><th>${trLabel("quarter")}</th><th class="num">${trLabel("shares")}</th><th class="num">${trLabel("value")}</th><th class="num">${trLabel("weight")}</th><th>${trLabel("last quarter")}</th></tr></thead><tbody>${body}</tbody></table></div>` : `<p class="empty">${tr("No tracked investor holds it now.")}</p>`}
 ${chart ? `<p class="hd-more"><a href="${chart}">${tr("Its chart and order flow (CVD)")}</a></p>` : ""}
 <p class="notes">${tr("From each investor's latest 13F; a position sold out of in the quarter still shows, with no shares.")}</p>
 <style>${HOLDINGS_CSS}</style>`,

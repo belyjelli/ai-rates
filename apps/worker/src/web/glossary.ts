@@ -1,6 +1,6 @@
 import type { Overview } from "../app/data";
 import { helpHeading } from "./help";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { layout } from "./layout";
 
 /**
@@ -43,7 +43,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "cvd",
           name: "CVD",
-          long: tr("cumulative volume delta"),
+          long: trLabel("cumulative volume delta"),
           text: tr("Delta added up through the session."),
           see: tr(
             'Shown on the <a href="/chart">Chart</a> page, spot and futures apart, summed across exchanges.',
@@ -92,7 +92,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "vpoc",
           name: "VPOC",
-          long: tr("volume point of control"),
+          long: trLabel("volume point of control"),
           text: tr("The price with the most volume."),
           see: "",
         },
@@ -106,7 +106,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "lvn",
           name: "LVN",
-          long: tr("low-volume node"),
+          long: trLabel("low-volume node"),
           text: tr("A thin price the market moved through fast."),
           see: "",
         },
@@ -126,7 +126,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "gex",
           name: "GEX",
-          long: tr("gamma exposure"),
+          long: trLabel("gamma exposure"),
           text: tr("How much dealers must buy or sell for each 1% move."),
           see: tr(
             'Shown on the <a href="/rates#gamma">Rates</a> page’s Gamma Exposure tab, and told as it moves by the market narrator at the top of every page.',
@@ -185,7 +185,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "iv",
           name: "IV",
-          long: tr("implied volatility"),
+          long: trLabel("implied volatility"),
           text: tr("The size of move the option prices expect, per year."),
           see: tr('Drawn as walls on the <a href="/rates#ivwalls">Rates</a> page’s IV Walls tab.'),
         },
@@ -232,7 +232,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "apr",
           name: "APR",
-          long: tr("annual percentage rate"),
+          long: trLabel("annual percentage rate"),
           text: tr("A funding rate scaled to a year, so different settlement intervals compare."),
           see: tr('The unit the <a href="/screener">Screener</a> shows by default.'),
         },
@@ -255,7 +255,7 @@ function groups(): { id: string; title: string; terms: Term[] }[] {
         {
           id: "oi",
           name: "OI",
-          long: tr("open interest"),
+          long: trLabel("open interest"),
           text: tr("Contracts still open: money in the market, not traded volume."),
           see: tr(
             'In each leg of a <a href="/screener">Screener</a> row, and per asset on the <a href="/chart">Chart</a> page.',

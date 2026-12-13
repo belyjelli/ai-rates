@@ -186,7 +186,7 @@ export const charts: Catalog = {
     "Índice de medo e ganância chega a {score} ({label})",
   "{n} readings, every 30 minutes · {age} to now":
     "{n} leituras, a cada 30 minutos · de {age} até agora",
-  "no data in window": "sem dados na janela",
+  "No data in window": "sem dados na janela",
   "Fear &amp; greed · updated {ago}": "Medo e ganância · atualizado {ago}",
   "Fear &amp; greed": "Medo e ganância",
   component: "componente",
@@ -219,7 +219,7 @@ export const charts: Catalog = {
     "Nada mais antigo: o fluxo taker é guardado por {days} dias.",
   "Older bars did not load. Drag again to retry.":
     "As barras mais antigas não carregaram. Arraste de novo para tentar.",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "arraste para voltar no tempo · roda ou pinça para zoom · passe o mouse num candle para ver os valores",
   "Futures CVD": "CVD de futuros",
   "Spot CVD": "CVD spot",

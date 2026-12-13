@@ -54,7 +54,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "คอลัมน์นี้ยังสะสมอยู่",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · ล้างพอร์ต {events} ครั้ง · {markets} ตลาด",
-  "no liquidations in this window": "ไม่มีการล้างพอร์ตในช่วงเวลานี้",
+  "No liquidations in this window": "ไม่มีการล้างพอร์ตในช่วงเวลานี้",
   "other markets": "ตลาดอื่น",
   total: "รวม",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -74,7 +74,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · ล้างพอร์ต {events} ครั้ง · Long {long} / Short {short}",
-  "nothing force-closed here in this window": "ไม่มีอะไรถูกบังคับปิดตรงนี้ในช่วงเวลานี้",
+  "Nothing force-closed here in this window": "ไม่มีอะไรถูกบังคับปิดตรงนี้ในช่วงเวลานี้",
   "Fill price": "ราคาที่จับคู่",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "ไม่มีตลาด {asset} ที่เปิดอยู่ประกาศราคา Mark จึงไม่มีราคาให้แบ่งช่วงการล้างพอร์ต",
@@ -278,7 +278,7 @@ export const liquidations: Catalog = {
     "ไม่มีโพซิชัน {asset} ขนาด {floor} ขึ้นไปในบัญชีที่เฝ้าดู",
   "There are {n} of $100k or more: switch to $100k+.": "มี {n} โพซิชันขนาด $100k ขึ้นไป: สลับเป็น $100k+",
   "nearest at {price} ({pct})": "ใกล้สุดที่ {price} ({pct})",
-  "none with a liquidation price": "ไม่มีโพซิชันที่มีราคาล้างพอร์ต",
+  "None with a liquidation price": "ไม่มีโพซิชันที่มีราคาล้างพอร์ต",
   "Whale longs": "Long ของวาฬ",
   "{n} positions": "{n} โพซิชัน",
   "Whale shorts": "Short ของวาฬ",

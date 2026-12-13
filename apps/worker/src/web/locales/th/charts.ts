@@ -181,7 +181,7 @@ export const charts: Catalog = {
   "Fear & greed: {score}, {label}": "ความกลัวและความโลภ: {score} {label}",
   "Fear and greed score reaches {score} ({label})": "คะแนนความกลัวและความโลภแตะ {score} ({label})",
   "{n} readings, every 30 minutes · {age} to now": "{n} ค่า ทุก 30 นาที · ตั้งแต่{age}ถึงตอนนี้",
-  "no data in window": "ไม่มีข้อมูลในช่วงเวลานี้",
+  "No data in window": "ไม่มีข้อมูลในช่วงเวลานี้",
   "Fear &amp; greed · updated {ago}": "ความกลัวและความโลภ · อัปเดต{ago}",
   "Fear &amp; greed": "ความกลัวและความโลภ",
   component: "องค์ประกอบ",
@@ -213,7 +213,7 @@ export const charts: Catalog = {
   "Nothing older: taker flow is kept for {days} days.":
     "ไม่มีข้อมูลเก่ากว่านี้: โฟลว์ Taker เก็บไว้ {days} วัน",
   "Older bars did not load. Drag again to retry.": "โหลดแท่งที่เก่ากว่าไม่สำเร็จ ลากอีกครั้งเพื่อลองใหม่",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "ลากเพื่อดูย้อนหลัง · หมุนล้อหรือถ่างนิ้วเพื่อซูม · ชี้ที่แท่งเทียนเพื่ออ่านค่า",
   "Futures CVD": "CVD Futures",
   "Spot CVD": "CVD Spot",

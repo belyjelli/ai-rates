@@ -1,6 +1,6 @@
 import type { CvdBar } from "../app/data";
 import { KC_PAGE_BARS, TAKER_FLOW_DAYS } from "../app/params";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { LWC_SOURCE, LWC_VERSION } from "./lwc.generated";
 import { slotPct, slotPrice, slotUsd, slotWhen, slotWords } from "./slot-chart";
@@ -180,7 +180,7 @@ export function kchartData(payload: KChartPayload): string {
     older: tr("Loading older bars…"),
     oldest: tr("Nothing older: taker flow is kept for {days} days.", { days: TAKER_FLOW_DAYS }),
     failed: tr("Older bars did not load. Drag again to retry."),
-    hint: tr("drag to look back · wheel or pinch to zoom · hover a candle to read it"),
+    hint: tr("Drag to look back · wheel or pinch to zoom · hover a candle to read it"),
     paneFutures: tr("Futures CVD"),
     paneSpot: tr("Spot CVD"),
     paneDelta: tr("Delta"),
@@ -188,8 +188,8 @@ export function kchartData(payload: KChartPayload): string {
     tipHigh: tr("High"),
     tipLow: tr("Low"),
     tipClose: tr("Close"),
-    tipBuys: tr("taker buys"),
-    tipSells: tr("taker sells"),
+    tipBuys: trLabel("taker buys"),
+    tipSells: trLabel("taker sells"),
     tipNet: tr("Net"),
     tipFutures: tr("Futures"),
     tipSpot: tr("Spot (Binance)"),

@@ -56,7 +56,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "Этот столбец ещё заполняется",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · ликвидаций: {events} · рынков: {markets}",
-  "no liquidations in this window": "за этот период ликвидаций нет",
+  "No liquidations in this window": "за этот период ликвидаций нет",
   "other markets": "другие рынки",
   total: "итого",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -76,7 +76,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · ликвидаций: {events} · лонги {long} / шорты {short}",
-  "nothing force-closed here in this window": "за этот период здесь ничего не ликвидировано",
+  "Nothing force-closed here in this window": "за этот период здесь ничего не ликвидировано",
   "Fill price": "Цена исполнения",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "Ни один активный рынок {asset} не публикует цену маркировки, поэтому не от чего строить ценовые диапазоны ликвидаций.",
@@ -285,7 +285,7 @@ export const liquidations: Catalog = {
   "There are {n} of $100k or more: switch to $100k+.":
     "Позиций от $100k: {n} — переключитесь на $100k+.",
   "nearest at {price} ({pct})": "ближайшая: {price} ({pct})",
-  "none with a liquidation price": "ни у одной нет цены ликвидации",
+  "None with a liquidation price": "ни у одной нет цены ликвидации",
   "Whale longs": "Лонги китов",
   "{n} positions": "позиций: {n}",
   "Whale shorts": "Шорты китов",

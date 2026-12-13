@@ -37,7 +37,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "{markets} ตลาด · {venues} กระดานเทรด",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} ตลาด · {venues} กระดานเทรด · อัปเดต {ago}",
-  "no venue has reported in five minutes": "ไม่มีกระดานเทรดใดส่งข้อมูลมาใน 5 นาที",
+  "No venue has reported in five minutes": "ไม่มีกระดานเทรดใดส่งข้อมูลมาใน 5 นาที",
   "Fear &amp; greed: click for the chart": "ความกลัวและความโลภ: คลิกเพื่อดูกราฟ",
   "What settled. Not what might.": "สิ่งที่จ่ายจริง ไม่ใช่สิ่งที่อาจจะเกิด",
   "Your local time ({zone}). Click for UTC.": "เวลาท้องถิ่นของคุณ ({zone}) คลิกเพื่อดู UTC",
@@ -45,6 +45,7 @@ export const layout: Catalog = {
     "UTC เวลาที่ใช้ในรอบจ่าย Funding คลิกเพื่อดูเวลาท้องถิ่น",
   filter: "กรอง",
   login: "เข้าสู่ระบบ",
+  account: "บัญชี",
   "farm rates": "ผลตอบแทนฟาร์ม",
   telegram: "telegram",
   "Join the airrates group on Telegram: @airratesnet": "เข้ากลุ่ม airrates บน Telegram: @airratesnet",

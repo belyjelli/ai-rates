@@ -71,7 +71,7 @@ export const keyboard: Catalog = {
   "{action} has no key now.": "{action} にはキーが割り当てられていません。",
   "Press a key for {action}. Esc stops; or click a key above.":
     "{action} に使うキーを押してください。Esc で中止、または上のキーをクリックしてください。",
-  "press a key": "キーを押してください",
+  "Press a key": "キーを押してください",
   "{key}: {action}": "{key}：{action}",
   "{key}: {action}, opens {href}": "{key}：{action}、{href} を開きます",
   "{key} does nothing yet.": "{key} にはまだ機能がありません。",

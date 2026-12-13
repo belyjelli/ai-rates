@@ -178,7 +178,7 @@ export const charts: Catalog = {
   "Fear & greed: {score}, {label}": "恐惧与贪婪：{score}，{label}",
   "Fear and greed score reaches {score} ({label})": "恐惧与贪婪指数达到 {score}（{label}）",
   "{n} readings, every 30 minutes · {age} to now": "{n} 个读数，每 30 分钟一次 · 从{age}至今",
-  "no data in window": "窗口内无数据",
+  "No data in window": "窗口内无数据",
   "Fear &amp; greed · updated {ago}": "恐惧与贪婪 · {ago}更新",
   "Fear &amp; greed": "恐惧与贪婪",
   component: "指标",
@@ -210,7 +210,7 @@ export const charts: Catalog = {
   "Nothing older: taker flow is kept for {days} days.":
     "没有更早的数据：主动成交数据保留 {days} 天。",
   "Older bars did not load. Drag again to retry.": "更早的 K 线未能加载，再拖动一次可重试。",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "拖动查看历史 · 滚轮或双指缩放 · 悬停 K 线查看数值",
   "Futures CVD": "合约 CVD",
   "Spot CVD": "现货 CVD",

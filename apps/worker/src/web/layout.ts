@@ -1,6 +1,6 @@
 import type { Overview } from "../app/data";
 import { BUILD } from "../build-info";
-import { GA_TAG, INTERACTION_SCRIPT, MARKET_ANALYTICS_SCRIPT } from "./analytics";
+import { GA_TAG, INTERACTION_SCRIPT, MARKET_ANALYTICS_SCRIPT, MEMBER_COOKIE } from "./analytics";
 import { awaitScript } from "./await";
 import { SEARCH_CSS, searchButton, searchDialog, searchScript } from "./command";
 import { durationStrings, esc, sentimentLabel, sentimentTone, since } from "./format";
@@ -16,6 +16,7 @@ import {
   scriptStrings,
   switchHref,
   tr,
+  trLabel,
   trMsg,
 } from "./i18n";
 import { ICON_CSS, icon, iconMask } from "./icons";
@@ -50,10 +51,13 @@ const NAV = [
 /**
  * The member area, which lives on its own subdomain and is not served by this Worker.
  *
- * Labelled "login" in the footer because that is where it actually lands: measured 2026-09-16,
- * `member.airrates.net/` answers 303 to `/member` and settles on `/member/login`. It is off-origin,
- * so it opens in a new tab with rel="noopener" — a reader who is mid-screener keeps their filters
- * rather than losing them to an auth redirect.
+ * Labelled "login" in the footer, and "account" in a browser that carries the member site's marker
+ * (airrates_member, see analytics.ts). That cookie is only a hint that a login happened on this
+ * browser, never the session itself, so the page script swaps the label and a cached page serves
+ * visitors and members alike. The address is the same either way: measured 2026-09-16,
+ * `member.airrates.net/` answers 303 to `/member`, the member console, and a lapsed session lands
+ * on its login. It is off-origin, so it opens in a new tab with rel="noopener" — a reader who is
+ * mid-screener keeps their filters rather than losing them to an auth redirect.
  */
 export const MEMBER_URL = "https://member.airrates.net/";
 
@@ -1524,11 +1528,13 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 // duration words come from format.ts in the page's language, so a ticking age reads as the server
 // wrote it. The language links get the page's query string, so switching keeps a screener's filters.
 // The footer dock's two menus open on a tap as well as on hover, and close on a tap elsewhere or Escape.
+// Its member link reads "account" rather than "login" when the browser carries the member site's marker
+// (airrates_member): a hint, not a session, so the label is swapped here and the page stays cacheable.
 // The clock reads the visitor's own time zone, which only the browser knows (the page is cached for
 // everyone); a click flips it to UTC, the clock funding settles by, and the choice is remembered.
 // The click also tells localtime.ts, whose script redraws every chart time in the same zone.
 const pageScript = () =>
-  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
+  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const ac=document.querySelector("[data-account-label]");if(ac&&document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1")){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
 
 /** The clock's tooltips, for the page script: the zone is the browser's, filled in there. */
 const clockStrings = () => ({
@@ -1548,7 +1554,7 @@ export function layout(options: {
   const { title, description, path, body, overview, now } = options;
   const nav = NAV.map((item) => {
     const key = navKeyCap(item.href);
-    return `<a href="${item.href}"${item.match(path) ? ' aria-current="page"' : ""}${key.attr}>${key.cap}${trMsg(item.label)}</a>`;
+    return `<a href="${item.href}"${item.match(path) ? ' aria-current="page"' : ""}${key.attr}>${key.cap}${trLabel(item.label)}</a>`;
   }).join("");
   // A page that reads no database (the geo-probe, the error pages) passes no overview: it has no
   // status to report, which is not the same as "no venue has reported".
@@ -1561,7 +1567,7 @@ export function layout(options: {
             venues: overview.venues,
             ago: since(overview.updated_at, now),
           })
-        : tr("no venue has reported in five minutes");
+        : tr("No venue has reported in five minutes");
   const sentimentBadge =
     overview && overview.sentiment_score !== null
       ? `<a class="sent-badge sent-${sentimentTone(overview.sentiment_score)}" href="/sentiment" title="${tr("Fear &amp; greed: click for the chart")}">${overview.sentiment_score.toFixed(0)} ${sentimentLabel(overview.sentiment_label)}</a>`
@@ -1608,34 +1614,34 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 </header>
 <main class="wrap" data-loading="${esc(tr("Loading…"))}">${body}</main>
 <footer class="dock"><div class="wrap dock-bar">
-<a class="dock-item" href="${MEMBER_URL}" target="_blank" rel="noopener">${icon("user")}<span>${tr("login")}</span></a>
-<a class="dock-item" href="${TELEGRAM_URL}" target="_blank" rel="noopener" title="${tr("Join the airrates group on Telegram: @airratesnet")}">${icon("send")}<span>${tr("telegram")}</span></a>
-<a class="dock-item" href="${CASCADE_ALERTS_URL}" target="_blank" rel="noopener" title="${tr("Subscribe to liquidation cascade alerts on Telegram")}"><span>${tr("cascade alerts")}</span></a>
+<a class="dock-item" href="${MEMBER_URL}" target="_blank" rel="noopener" aria-label="${trLabel("login")}" data-account-label="${trLabel("account")}">${icon("user")}<span>${trLabel("login")}</span></a>
+<a class="dock-item" href="${TELEGRAM_URL}" target="_blank" rel="noopener" title="${tr("Join the airrates group on Telegram: @airratesnet")}">${icon("send")}<span>${trLabel("telegram")}</span></a>
+<a class="dock-item" href="${CASCADE_ALERTS_URL}" target="_blank" rel="noopener" title="${tr("Subscribe to liquidation cascade alerts on Telegram")}"><span>${trLabel("cascade alerts")}</span></a>
 <p class="dock-note">${coverage}</p>
-<a class="dock-item" href="https://vault.airrates.net/" target="_blank" rel="noopener" aria-label="${tr("farm rates")}">${icon("external")}<span>${tr("farm rates")}</span></a>
+<a class="dock-item" href="https://vault.airrates.net/" target="_blank" rel="noopener" aria-label="${trLabel("farm rates")}">${icon("external")}<span>${trLabel("farm rates")}</span></a>
 <div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false" aria-label="${tr("Language")}" title="${esc(LOCALE_INFO[currentLocale()].name)}">${icon("globe")}</button><nav class="dock-menu" aria-label="${tr("Language")}">${languages}</nav></div>
-<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${tr("menu")}</span></button><nav class="dock-menu dock-menu-cols" aria-label="${tr("menu")}">
+<div class="dock-pop"><button type="button" class="dock-item" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span>${trLabel("menu")}</span></button><nav class="dock-menu dock-menu-cols" aria-label="${trLabel("menu")}">
 <div class="dock-col">
-<p class="dock-head">${tr("markets")}</p>
-<a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${tr("settings")}</a>
-<a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${tr("exchanges")}</a>
-<a href="/status"${path === "/status" ? ' aria-current="page"' : ""}>${tr("status")}</a>
+<p class="dock-head">${trLabel("markets")}</p>
+<a href="/settings"${path === "/settings" ? ' aria-current="page"' : ""}>${icon("sliders")}${trLabel("settings")}</a>
+<a href="/markets"${path.startsWith("/markets") ? ' aria-current="page"' : ""}>${trLabel("exchanges")}</a>
+<a href="/status"${path === "/status" ? ' aria-current="page"' : ""}>${trLabel("status")}</a>
 </div>
 <div class="dock-col">
-<p class="dock-head">${tr("company")}</p>
-<a href="/about"${path === "/about" ? ' aria-current="page"' : ""}>${tr("about")}</a>
+<p class="dock-head">${trLabel("company")}</p>
+<a href="/about"${path === "/about" ? ' aria-current="page"' : ""}>${trLabel("about")}</a>
 <a href="/press-releases"${path === "/press-releases" ? ' aria-current="page"' : ""}>${tr("Press releases")}</a>
 <a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a>
-<a href="/referrals"${path === "/referrals" ? ' aria-current="page"' : ""}>${tr("referral links")}</a>
+<a href="/referrals"${path === "/referrals" ? ' aria-current="page"' : ""}>${trLabel("referral links")}</a>
 </div>
 <div class="dock-col">
-<p class="dock-head">${tr("resources")}</p>
+<p class="dock-head">${trLabel("resources")}</p>
 <a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a>
-<a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${tr("terminology")}</a>
-<a class="kb-link" href="/keys">${keyboardIcon()}${tr("keyboard")}</a>
-<a href="/probe">${tr("geo-probe")}</a>
+<a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${trLabel("terminology")}</a>
+<a class="kb-link" href="/keys">${keyboardIcon()}${trLabel("keyboard")}</a>
+<a href="/probe">${trLabel("geo-probe")}</a>
 </div>
-<div class="dock-legal"><a href="/legal"${path === "/legal" ? ' aria-current="page"' : ""}>${tr("legal &amp; privacy")}</a><a href="/tos"${path === "/tos" ? ' aria-current="page"' : ""}>${tr("terms")}</a></div>
+<div class="dock-legal"><a href="/legal"${path === "/legal" ? ' aria-current="page"' : ""}>${trLabel("legal &amp; privacy")}</a><a href="/tos"${path === "/tos" ? ' aria-current="page"' : ""}>${trLabel("terms")}</a></div>
 <p class="dock-menu-note">${disclaimer}</p>
 </nav></div>
 </div></footer>

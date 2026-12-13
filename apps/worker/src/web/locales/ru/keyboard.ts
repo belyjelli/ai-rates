@@ -72,7 +72,7 @@ export const keyboard: Catalog = {
   "{action} has no key now.": "У действия «{action}» теперь нет клавиши.",
   "Press a key for {action}. Esc stops; or click a key above.":
     "Нажмите клавишу для действия «{action}». Esc — отмена; или щёлкните клавишу выше.",
-  "press a key": "нажмите клавишу",
+  "Press a key": "нажмите клавишу",
   "{key}: {action}": "{key}: {action}",
   "{key}: {action}, opens {href}": "{key}: {action}, открывает {href}",
   "{key} does nothing yet.": "{key} пока ничего не делает.",

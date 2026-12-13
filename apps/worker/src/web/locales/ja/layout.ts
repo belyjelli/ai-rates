@@ -38,7 +38,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "{markets}銘柄 · {venues}取引所",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets}銘柄 · {venues}取引所 · {ago}に更新",
-  "no venue has reported in five minutes": "5分間どの取引所からもデータがありません",
+  "No venue has reported in five minutes": "5分間どの取引所からもデータがありません",
   "Fear &amp; greed: click for the chart": "恐怖と強欲：クリックでチャートを表示",
   "What settled. Not what might.": "精算済みの数字だけ。皮算用はしない。",
   "Your local time ({zone}). Click for UTC.": "ローカル時刻（{zone}）。クリックで UTC に切り替え。",
@@ -46,6 +46,7 @@ export const layout: Catalog = {
     "UTC（資金調達料の精算に使われる時刻）。クリックでローカル時刻に切り替え。",
   filter: "フィルター",
   login: "ログイン",
+  account: "アカウント",
   "farm rates": "ファーミング利回り",
   telegram: "Telegram",
   "Join the airrates group on Telegram: @airratesnet":

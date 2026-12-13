@@ -52,7 +52,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "{n} muralhas de venda acima do preço",
   "Largest wall": "Maior muralha",
   "{side} at {price}": "{side} a {price}",
-  "none resting": "nenhuma no livro",
+  "None resting": "nenhuma no livro",
   "Pulled in {window}": "Canceladas em {window}",
   "cancelled before the price reached them; {n} filled":
     "canceladas antes de o preço chegar nelas; {n} executadas",
@@ -111,7 +111,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "Maiores negócios em {window}",
   "taker {address}": "taker {address}",
   "{size} in {n} orders, one at least {proven}": "{size} em {n} ordens, uma de pelo menos {proven}",
-  "no walls": "sem muralhas",
+  "No walls": "sem muralhas",
   "{bid} bid · {ask} ask": "{bid} compra · {ask} venda",
   "Pick a market": "Escolha um mercado",
   "{n} markets": "mercados: {n}",

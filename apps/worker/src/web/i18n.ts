@@ -107,6 +107,22 @@ export function trMsg(english: string, values?: Readonly<Record<string, string |
   return values ? fill(text, values) : text;
 }
 
+/**
+ * A UI label, translated and with its first letter in capitals: the footer's login, a table header, a
+ * button.
+ *
+ * The key itself stays lowercase. Some English words mean different things in another case and are
+ * translated differently -- "Open" the candle's open against "open" a search result, "Total" the
+ * column against the sum in a sentence, "About" the page against "about" in prose -- so capitalising
+ * the key would merge two senses onto one translation. Capitalising at the label keeps one key to
+ * one meaning while the interface reads as written English.
+ */
+export function trLabel(english: string, values?: Readonly<Record<string, string | number>>): string {
+  return trMsg(english, values).replace(/^(\s*)(\p{Ll})/u, (_whole, space: string, letter: string) =>
+    space + letter.toUpperCase(),
+  );
+}
+
 function fill(text: string, values: Readonly<Record<string, string | number>>): string {
   return text.replace(/\{(\w+)\}/g, (whole, name: string) =>
     Object.hasOwn(values, name) ? String(values[name]) : whole,

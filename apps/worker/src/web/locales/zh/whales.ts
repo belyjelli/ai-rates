@@ -51,7 +51,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "价格上方 {n} 道卖单墙",
   "Largest wall": "最大挂单墙",
   "{side} at {price}": "{side}，价格 {price}",
-  "none resting": "暂无挂单",
+  "None resting": "暂无挂单",
   "Pulled in {window}": "{window} 内撤单",
   "cancelled before the price reached them; {n} filled": "在价格触及前撤销；{n} 道已成交",
   "No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.":
@@ -108,7 +108,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "过去 {window} 内最大的成交",
   "taker {address}": "吃单方 {address}",
   "{size} in {n} orders, one at least {proven}": "{size}，共 {n} 笔挂单，其中一笔不低于 {proven}",
-  "no walls": "暂无挂单墙",
+  "No walls": "暂无挂单墙",
   "{bid} bid · {ask} ask": "买单 {bid} · 卖单 {ask}",
   "Pick a market": "选择市场",
   "{n} markets": "{n} 个市场",

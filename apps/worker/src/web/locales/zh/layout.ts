@@ -36,7 +36,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "{markets} 个市场 · {venues} 家交易所",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} 个市场 · {venues} 家交易所 · {ago}更新",
-  "no venue has reported in five minutes": "五分钟内没有交易所上报数据",
+  "No venue has reported in five minutes": "五分钟内没有交易所上报数据",
   "Fear &amp; greed: click for the chart": "恐惧与贪婪：点击查看图表",
   "What settled. Not what might.": "只看已结算，不猜可能。",
   "Your local time ({zone}). Click for UTC.": "你的本地时间（{zone}）。点击切换为 UTC。",
@@ -44,6 +44,7 @@ export const layout: Catalog = {
     "UTC，资金费率按此时间结算。点击切换为本地时间。",
   filter: "筛选",
   login: "登录",
+  account: "账户",
   "farm rates": "挖矿收益率",
   telegram: "电报群",
   "Join the airrates group on Telegram: @airratesnet": "加入 airrates 的 Telegram 群：@airratesnet",

@@ -38,7 +38,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "종목 {markets}개 · 거래소 {venues}곳",
   "{markets} markets · {venues} venues · updated {ago}":
     "종목 {markets}개 · 거래소 {venues}곳 · {ago} 업데이트",
-  "no venue has reported in five minutes": "5분 동안 데이터를 보낸 거래소가 없습니다",
+  "No venue has reported in five minutes": "5분 동안 데이터를 보낸 거래소가 없습니다",
   "Fear &amp; greed: click for the chart": "공포와 탐욕: 클릭하면 차트를 봅니다",
   "What settled. Not what might.": "정산된 것만. 예상이 아니라.",
   "Your local time ({zone}). Click for UTC.": "현지 시간({zone})입니다. 클릭하면 UTC로 바뀝니다.",
@@ -46,6 +46,7 @@ export const layout: Catalog = {
     "UTC, 펀딩비 정산의 기준 시간입니다. 클릭하면 현지 시간으로 바뀝니다.",
   filter: "필터",
   login: "로그인",
+  account: "계정",
   "farm rates": "파밍 수익률",
   telegram: "텔레그램",
   "Join the airrates group on Telegram: @airratesnet":

@@ -10,7 +10,7 @@ import {
   scriptActions,
   scriptJson,
 } from "./hotkeys";
-import { msg, scriptStrings, tr, trMsg } from "./i18n";
+import { msg, scriptStrings, tr, trMsg, trLabel } from "./i18n";
 import { layout, MEMBER_URL } from "./layout";
 
 /**
@@ -143,7 +143,7 @@ function capHtml(cap: Cap): string {
   const legend = cap.shift
     ? `<i>${esc(cap.shift)}</i><i>${esc(cap.key)}</i>`
     : esc(keyCap(cap.key));
-  return `<button type="button" class="cap${tone ? ` t-${tone}` : ""}${cap.shift ? " two" : ""}" style="${area(cap)}" data-k="${esc(cap.key)}"${cap.shift ? ` data-s="${esc(cap.shift)}"` : ""} aria-label="${esc(keyCap(cap.key))}"><span class="cap-key">${legend}</span><span class="cap-sact">${shifted ? `⇧ ${esc(trMsg(shifted.label))}` : ""}</span><span class="cap-act">${base ? esc(trMsg(base.label)) : ""}</span></button>`;
+  return `<button type="button" class="cap${tone ? ` t-${tone}` : ""}${cap.shift ? " two" : ""}" style="${area(cap)}" data-k="${esc(cap.key)}"${cap.shift ? ` data-s="${esc(cap.shift)}"` : ""} aria-label="${esc(keyCap(cap.key))}"><span class="cap-key">${legend}</span><span class="cap-sact">${shifted ? `⇧ ${esc(trLabel(shifted.label))}` : ""}</span><span class="cap-act">${base ? esc(trLabel(base.label)) : ""}</span></button>`;
 }
 
 /** Marked here, translated at render: a module-level `tr` would run before any language is set. */
@@ -162,10 +162,10 @@ function actionRows(): string {
       const rows = ACTIONS.filter((action) => action.group === group)
         .map(
           (action) =>
-            `<tr class="t-${group}" data-act="${action.id}"><td><kbd class="kb-chip">${action.key ? esc(keyCap(action.key)) : "—"}</kbd></td><td>${esc(trMsg(action.label))}</td><td class="dim">${action.href ? esc(action.href) : ""}</td><td class="kb-row-btns"><button type="button" class="kb-ghost" data-change><span class="kb-padlock">${LOCK_ICON}</span><span class="lbl">${tr("change")}</span></button> <button type="button" class="kb-ghost" data-clear><span class="kb-padlock">${LOCK_ICON}</span>${tr("clear")}</button></td></tr>`,
+            `<tr class="t-${group}" data-act="${action.id}"><td><kbd class="kb-chip">${action.key ? esc(keyCap(action.key)) : "—"}</kbd></td><td>${esc(trLabel(action.label))}</td><td class="dim">${action.href ? esc(action.href) : ""}</td><td class="kb-row-btns"><button type="button" class="kb-ghost" data-change><span class="kb-padlock">${LOCK_ICON}</span><span class="lbl">${tr("change")}</span></button> <button type="button" class="kb-ghost" data-clear><span class="kb-padlock">${LOCK_ICON}</span>${trLabel("clear")}</button></td></tr>`,
         )
         .join("");
-      return `<tbody><tr class="kb-group"><th colspan="4">${trMsg(GROUP_HEADS[group])}</th></tr>${rows}</tbody>`;
+      return `<tbody><tr class="kb-group"><th colspan="4">${trLabel(GROUP_HEADS[group])}</th></tr>${rows}</tbody>`;
     })
     .join("");
 }
@@ -252,7 +252,7 @@ function scriptText(): Record<string, string> {
     taken: tr("{key} now: {action}, taken from {other}."),
     cleared: tr("{action} has no key now."),
     listen: tr("Press a key for {action}. Esc stops; or click a key above."),
-    press: tr("press a key"),
+    press: tr("Press a key"),
     change: tr("change"),
     does: tr("{key}: {action}"),
     opens: tr("{key}: {action}, opens {href}"),
@@ -643,17 +643,17 @@ export function keyboard(data: { overview: Overview; now: number }): string {
     body: `<style>${CSS}</style>
 <div id="kb-page">
 ${helpHeading("h1", tr("Keyboard"), "keys", `<p>${tr("Every shortcut on the site, drawn on the layout of a Bloomberg terminal keyboard. A lit key does something: green goes to a page, amber acts on the page you are on, red leaves a text field, blue opens this map. Press any key here to see what it does.")}</p><p>${tr("Members can remap them: click a key to choose what it does, or press change beside an action and then the key you want. Profiles are kept on your account, so they follow you to every browser you log in on. Ctrl, Alt and Cmd combinations always stay the browser's, and a letter typed in a text field is always typing.")}</p><p>${tr("The dashed top row is Bloomberg's own keys, which a standard keyboard does not have.")}</p>`)}
-<div class="kb-lock" id="kb-lock">${LOCK_ICON}<p><b>${tr("Your own keys need a login.")}</b> ${tr("Members remap any key and keep their profiles on their account. Everyone gets the keys below.")}</p><a class="btn" href="${MEMBER_LOGIN}" target="_blank" rel="noopener">${tr("log in")}</a></div>
+<div class="kb-lock" id="kb-lock">${LOCK_ICON}<p><b>${tr("Your own keys need a login.")}</b> ${tr("Members remap any key and keep their profiles on their account. Everyone gets the keys below.")}</p><a class="btn" href="${MEMBER_LOGIN}" target="_blank" rel="noopener">${trLabel("log in")}</a></div>
 <div class="kb-head" id="kb-head" hidden>
-<label class="field">${tr("profile")}<select id="kb-profile"><option value="">${tr("Default")}</option></select></label>
-<label class="field">${tr("name")}<input id="kb-name" maxlength="24" placeholder="${tr("for a new profile")}" autocomplete="off"></label>
-<div class="actions"><button type="button" id="kb-new">${tr("save as new")}</button><button type="button" class="kb-ghost" id="kb-rename" data-needs-profile disabled>${tr("rename")}</button><button type="button" class="kb-ghost" id="kb-reset" data-needs-profile disabled>${tr("reset keys")}</button><button type="button" class="kb-ghost" id="kb-delete" data-needs-profile disabled>${tr("delete")}</button></div>
+<label class="field">${trLabel("profile")}<select id="kb-profile"><option value="">${tr("Default")}</option></select></label>
+<label class="field">${trLabel("name")}<input id="kb-name" maxlength="24" placeholder="${trLabel("for a new profile")}" autocomplete="off"></label>
+<div class="actions"><button type="button" id="kb-new">${trLabel("save as new")}</button><button type="button" class="kb-ghost" id="kb-rename" data-needs-profile disabled>${trLabel("rename")}</button><button type="button" class="kb-ghost" id="kb-reset" data-needs-profile disabled>${trLabel("reset keys")}</button><button type="button" class="kb-ghost" id="kb-delete" data-needs-profile disabled>${trLabel("delete")}</button></div>
 </div>
 <p class="kb-msg" id="kb-msg" aria-live="polite"></p>
 <div class="kb-scroll"><div class="kb" id="kb">${WIRE}<div class="kb-grid">${keys}</div></div></div>
 <p class="kb-read" id="kb-read" aria-live="polite">${tr("Press a key, or click one, to see what it does.")}</p>
 <div class="kb-edit" id="kb-edit" hidden></div>
-<p class="kb-tones"><span><i class="t-go"></i>${tr("go to a page")}</span><span><i class="t-page"></i>${tr("act on the page")}</span><span><i class="t-cancel"></i>${tr("leave a text field")}</span><span><i class="t-map"></i>${tr("this map")}</span><span><i class="t-bbg"></i>${tr("Bloomberg-only")}</span></p>
+<p class="kb-tones"><span><i class="t-go"></i>${trLabel("go to a page")}</span><span><i class="t-page"></i>${trLabel("act on the page")}</span><span><i class="t-cancel"></i>${trLabel("leave a text field")}</span><span><i class="t-map"></i>${trLabel("this map")}</span><span><i class="t-bbg"></i>${tr("Bloomberg-only")}</span></p>
 <table class="kb-acts">${actionRows()}</table>
 <p class="notes">${tr('Layout after <a href="https://commons.wikimedia.org/wiki/File:Bloomberg_Terminal_Keyboard.svg" rel="noopener">Bloomberg Terminal Keyboard</a> by Swapnil1101, CC BY-SA 4.0. Not affiliated with Bloomberg.')}</p>
 </div>

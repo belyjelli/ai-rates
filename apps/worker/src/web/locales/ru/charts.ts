@@ -189,7 +189,7 @@ export const charts: Catalog = {
     "Индекс страха и жадности достигает {score} ({label})",
   "{n} readings, every 30 minutes · {age} to now":
     "показаний: {n}, раз в 30 минут · первое — {age}",
-  "no data in window": "нет данных в окне",
+  "No data in window": "нет данных в окне",
   "Fear &amp; greed · updated {ago}": "Страх и жадность · обновлено {ago}",
   "Fear &amp; greed": "Страх и жадность",
   component: "компонент",
@@ -222,7 +222,7 @@ export const charts: Catalog = {
     "Раньше ничего нет: поток тейкеров хранится {days} дн.",
   "Older bars did not load. Drag again to retry.":
     "Более ранние бары не загрузились. Потяните ещё раз, чтобы повторить.",
-  "drag to look back · wheel or pinch to zoom · hover a candle to read it":
+  "Drag to look back · wheel or pinch to zoom · hover a candle to read it":
     "тяните, чтобы смотреть назад · колесо или щипок — масштаб · наведите на свечу, чтобы прочитать",
   "Futures CVD": "CVD фьючерсов",
   "Spot CVD": "CVD спота",

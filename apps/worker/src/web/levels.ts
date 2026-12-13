@@ -1267,10 +1267,10 @@ ${record}
 /** The Ceiling & Floor tab's record tile: how often the zones held, against the IV walls alone. */
 function recordTile(r: ZoneRecord | null): string {
   if (r === null) {
-    return `<p class="cvd-big dim">–</p><p class="dim">${tr("this book's days are not kept, so its zones have no record")}</p>`;
+    return `<p class="cvd-big dim">–</p><p class="dim">${tr("This book's days are not kept, so its zones have no record")}</p>`;
   }
   if (r.days === 0) {
-    return `<p class="cvd-big dim">${r.period === "week" ? tr("starts this week") : tr("starts today")}</p><p class="dim">${tr("each finished day adds whether price reached a zone and closed back on its near side")}</p>`;
+    return `<p class="cvd-big dim">${r.period === "week" ? tr("starts this week") : tr("starts today")}</p><p class="dim">${tr("Each finished day adds whether price reached a zone and closed back on its near side")}</p>`;
   }
   const words = { days: r.days, wallHeld: r.wallHeld, wallReached: r.wallReached };
   return `<p class="cvd-big lv-span"><span class="lv-ink-on">${r.held}</span> / ${r.reached}</p><p class="dim">${

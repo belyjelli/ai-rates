@@ -24,7 +24,7 @@ import {
   UPSIDE_VIEWS,
   upsideBins,
 } from "./holdings-rank";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { layout } from "./layout";
 
 /**
@@ -202,7 +202,7 @@ function performanceSection(p: PortfolioPage): string {
     )
     .join("");
   return `<section class="hd-sec"><h2>${tr("Price performance history")}</h2>
-<div class="sheet-wrap hd-narrow"><table class="sheet"><thead><tr><th></th><th class="num">${tr("portfolio")}</th><th class="num">${tr("S&amp;P 500")}</th><th class="num">${tr("ratio")}</th><th>${tr("from – to")}</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="sheet-wrap hd-narrow"><table class="sheet"><thead><tr><th></th><th class="num">${trLabel("portfolio")}</th><th class="num">${tr("S&amp;P 500")}</th><th class="num">${trLabel("ratio")}</th><th>${trLabel("from – to")}</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="notes">${tr("The portfolio is its holdings as filed, rebalanced on each quarter's last day and held to the next. The ratio is how far it beat the S&amp;P 500 (above 0) or trailed it: (1 + portfolio) / (1 + S&amp;P 500) − 1.")}</p></section>`;
 }
 
@@ -240,7 +240,7 @@ function rankPane(p: PortfolioPage, sort: RankSort): string {
       : "";
   return `<div class="hd-rank-pane" data-rank="${sort.id}"><h3 class="hd-h3">${sort.label()}</h3>
 ${chart}
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th class="num">#</th><th>${tr("ticker")}</th><th class="hd-name">${tr("name")}</th><th class="num">${tr("weight")}</th><th class="num">${tr("value")}</th>${changes ? `<th>${tr("last quarter")}</th>` : ""}${figureColumn ? `<th class="num">${esc(sort.figure())}</th>` : ""}</tr></thead><tbody>${body}</tbody></table></div>${more}</div>`;
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th class="num">#</th><th>${trLabel("ticker")}</th><th class="hd-name">${trLabel("name")}</th><th class="num">${trLabel("weight")}</th><th class="num">${trLabel("value")}</th>${changes ? `<th>${trLabel("last quarter")}</th>` : ""}${figureColumn ? `<th class="num">${esc(sort.figure())}</th>` : ""}</tr></thead><tbody>${body}</tbody></table></div>${more}</div>`;
 }
 
 function rankingSection(p: PortfolioPage): string {
@@ -330,7 +330,7 @@ function historySection(history: readonly PortfolioPeriod[]): string {
     })
     .join("");
   return `<section class="hd-sec"><h2>${tr("Filing history")}</h2>
-<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${tr("quarter")}</th><th>${tr("filed")}</th><th>${tr("SEC documents")}</th><th class="num">${tr("value")}</th><th class="num">${tr("QoQ")}</th><th class="num">${tr("turnover")}</th><th class="num">${tr("positions")}</th><th class="num">${tr("opened")}</th><th class="num">${tr("closed")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("quarter")}</th><th>${trLabel("filed")}</th><th>${tr("SEC documents")}</th><th class="num">${trLabel("value")}</th><th class="num">${tr("QoQ")}</th><th class="num">${trLabel("turnover")}</th><th class="num">${trLabel("positions")}</th><th class="num">${trLabel("opened")}</th><th class="num">${trLabel("closed")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
 /** The page. */

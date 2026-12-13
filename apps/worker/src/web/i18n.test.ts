@@ -69,6 +69,12 @@ function extract(): { keys: Map<string, string>; dynamic: string[] } {
       const key = literal[0].startsWith("'") ? unquote(raw.replaceAll('"', '\\"')) : unquote(raw);
       if (!keys.has(key)) keys.set(key, where(call.index));
     }
+    // Labels are translated with trLabel, whose key is still a catalog key. Its argument is always a
+    // literal (the function takes an English key, as tr does), so there is nothing to check for there.
+    for (const call of text.matchAll(/\btrLabel\(\s*"((?:[^"\\\n]|\\.)*)"/g)) {
+      const key = unquote(call[1] ?? "");
+      if (!keys.has(key)) keys.set(key, where(call.index));
+    }
   }
   return { keys, dynamic };
 }

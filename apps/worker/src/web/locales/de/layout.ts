@@ -37,7 +37,7 @@ export const layout: Catalog = {
   "{markets} markets · {venues} venues": "{markets} Märkte · {venues} Börsen",
   "{markets} markets · {venues} venues · updated {ago}":
     "{markets} Märkte · {venues} Börsen · aktualisiert {ago}",
-  "no venue has reported in five minutes": "seit fünf Minuten hat keine Börse Daten gemeldet",
+  "No venue has reported in five minutes": "seit fünf Minuten hat keine Börse Daten gemeldet",
   "Fear &amp; greed: click for the chart": "Angst und Gier: klicken für den Chart",
   "What settled. Not what might.": "Was abgerechnet wurde. Nicht, was sein könnte.",
   "Your local time ({zone}). Click for UTC.": "Deine Ortszeit ({zone}). Klicken für UTC.",
@@ -45,6 +45,7 @@ export const layout: Catalog = {
     "UTC, die Uhr, nach der Funding abgerechnet wird. Klicken für deine Ortszeit.",
   filter: "filtern",
   login: "anmelden",
+  account: "konto",
   "farm rates": "Farming-Renditen",
   telegram: "telegram",
   "Join the airrates group on Telegram: @airratesnet":

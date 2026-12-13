@@ -473,7 +473,7 @@ ${helpPanel(
           price: formatPrice(x.p.liquidation_price),
           pct: signedPct(x.distance as number),
         })
-      : tr("none with a liquidation price");
+      : tr("None with a liquidation price");
   const accounts = new Set(shown.map((p) => `${p.venue_id}|${p.address}`)).size;
   const ages = shown.map((p) => now - p.read_at.getTime()).sort((a, b) => a - b);
   const medianRead = new Date(now - (ages[Math.floor(ages.length / 2)] ?? 0));

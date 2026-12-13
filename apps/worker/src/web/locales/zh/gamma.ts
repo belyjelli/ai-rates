@@ -52,7 +52,7 @@ export const gamma: Catalog = {
   Spot: "现货价",
   "{currency} strike bands; arrow keys read one at a time": "{currency} 行权价区间；方向键逐个查看",
   "{currency} options gamma exposure by strike": "{currency} 期权按行权价的 Gamma 敞口",
-  "net gamma keeps one sign within ±30% of the spot": "现货价 ±30% 内净 Gamma 不变号",
+  "Net gamma keeps one sign within ±30% of the spot": "现货价 ±30% 内净 Gamma 不变号",
   "{pct} from spot; net gamma changes sign here": "距现货价 {pct}；净 Gamma 在此变号",
   "Net gamma exposure": "净 Gamma 敞口",
   "per 1% move · dealers long gamma: their hedging damps moves":
@@ -436,7 +436,7 @@ export const gamma: Catalog = {
   Theta: "Theta",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "每天：价格与 IV 不变时，未平仓期权因时间流逝损失的价值，由买方付给卖方",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "每个期权都随到期临近而贬值，越临近越快",
   "Most theta": "Theta 最多",
   "Decay rate": "衰减率",
@@ -507,8 +507,8 @@ export const gamma: Catalog = {
     "距离 {points}（{pct}），当日波动的 {sigmas}",
   "No zone above": "上方无反应区",
   "No zone below": "下方无反应区",
-  "no IV wall lines up with a ceiling": "没有 IV 墙与天花板重合",
-  "no IV wall lines up with a floor": "没有 IV 墙与地板重合",
+  "No IV wall lines up with a ceiling": "没有 IV 墙与天花板重合",
+  "No IV wall lines up with a floor": "没有 IV 墙与地板重合",
   "Above the spot": "现货价上方",
   "Below the spot": "现货价下方",
   zone: "反应区",
@@ -527,7 +527,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ 为{unit}，{move}",
   "between the IV walls": "IV 墙之间",
   "between the 90% walls": "90% 墙之间",
-  "each line's mark is beside its name below": "每条线的样式标在下方名称旁",
+  "Each line's mark is beside its name below": "每条线的样式标在下方名称旁",
   "Each expiry's delta: calls above zero, puts below":
     "各到期日的 delta：看涨在零轴上方，看跌在下方",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
@@ -542,7 +542,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "做市商为负 Gamma",
   delta: "delta",
   "delta {calls} / {puts}, net {net}": "delta {calls} / {puts}，净值 {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "每个结束的交易日都会记下价格是否触及反应区并收回其近侧",
   "no zone above": "上方无反应区",
   "no zone below": "下方无反应区",
@@ -551,7 +551,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "现货价在反应区 {range} 内",
   theta: "theta",
   "theta {calls} / {puts} a day, total {net}": "theta {calls} / {puts} 每天，合计 {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "此标的的交易日不做保存，因此其反应区没有记录",
   vega: "vega",
   "vega {calls} / {puts}, total {net}": "vega {calls} / {puts}，合计 {net}",

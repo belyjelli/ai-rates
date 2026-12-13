@@ -51,7 +51,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "กำแพงขาย {n} แห่งเหนือราคา",
   "Largest wall": "กำแพงใหญ่สุด",
   "{side} at {price}": "ฝั่ง{side} ที่ {price}",
-  "none resting": "ไม่มีที่ตั้งรอ",
+  "None resting": "ไม่มีที่ตั้งรอ",
   "Pulled in {window}": "ถูกถอนใน {window}",
   "cancelled before the price reached them; {n} filled": "ถูกยกเลิกก่อนราคาจะไปถึง จับคู่แล้ว {n} แห่ง",
   "No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.":
@@ -108,7 +108,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "การซื้อขายใหญ่สุดใน {window} ที่ผ่านมา",
   "taker {address}": "Taker {address}",
   "{size} in {n} orders, one at least {proven}": "{size} ใน {n} ออเดอร์ มีหนึ่งออเดอร์อย่างน้อย {proven}",
-  "no walls": "ไม่มีกำแพง",
+  "No walls": "ไม่มีกำแพง",
   "{bid} bid · {ask} ask": "ซื้อ {bid} · ขาย {ask}",
   "Pick a market": "เลือกตลาด",
   "{n} markets": "{n} ตลาด",

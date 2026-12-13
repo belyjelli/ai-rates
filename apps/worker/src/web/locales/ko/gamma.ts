@@ -55,7 +55,7 @@ export const gamma: Catalog = {
   "{currency} strike bands; arrow keys read one at a time":
     "{currency} 행사가 구간, 방향키로 하나씩 확인",
   "{currency} options gamma exposure by strike": "{currency} 옵션 행사가별 감마 익스포저",
-  "net gamma keeps one sign within ±30% of the spot":
+  "Net gamma keeps one sign within ±30% of the spot":
     "현물가 ±30% 안에서 순 감마의 부호가 바뀌지 않음",
   "{pct} from spot; net gamma changes sign here": "현물가 대비 {pct}; 여기서 순 감마의 부호가 바뀜",
   "Net gamma exposure": "순 감마 익스포저",
@@ -443,7 +443,7 @@ export const gamma: Catalog = {
   Theta: "세타",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "하루: 가격과 IV가 그대로일 때 시간 경과로 미결제 옵션이 잃는 금액으로, 매수자가 매도자에게 지불합니다",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "모든 옵션은 만기가 다가올수록 가치를 잃으며, 가까울수록 빨라집니다",
   "Most theta": "세타 최대",
   "Decay rate": "감가율",
@@ -514,8 +514,8 @@ export const gamma: Catalog = {
     "{points} ({pct}) 거리, 하루 변동의 {sigmas}",
   "No zone above": "위쪽 구간 없음",
   "No zone below": "아래쪽 구간 없음",
-  "no IV wall lines up with a ceiling": "천장과 겹치는 IV 월 없음",
-  "no IV wall lines up with a floor": "바닥과 겹치는 IV 월 없음",
+  "No IV wall lines up with a ceiling": "천장과 겹치는 IV 월 없음",
+  "No IV wall lines up with a floor": "바닥과 겹치는 IV 월 없음",
   "Above the spot": "현물가 위",
   "Below the spot": "현물가 아래",
   zone: "구간",
@@ -534,7 +534,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ는 {unit}, {move}",
   "between the IV walls": "IV 월 사이",
   "between the 90% walls": "90% 월 사이",
-  "each line's mark is beside its name below": "각 선의 모양은 아래 이름 옆에 표시",
+  "Each line's mark is beside its name below": "각 선의 모양은 아래 이름 옆에 표시",
   "Each expiry's delta: calls above zero, puts below": "만기별 델타: 콜은 0 위, 풋은 아래",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
     "만기별 하루 세타, 콜과 풋을 위에서 아래로 쌓음",
@@ -548,7 +548,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "딜러는 숏 감마",
   delta: "델타",
   "delta {calls} / {puts}, net {net}": "델타 {calls} / {puts}, 순 {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "끝난 날마다 가격이 구간에 닿아 가까운 쪽으로 돌아와 마감했는지를 더한다",
   "no zone above": "위쪽 구간 없음",
   "no zone below": "아래쪽 구간 없음",
@@ -557,7 +557,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "현물가가 구간 {range} 안에 있음",
   theta: "세타",
   "theta {calls} / {puts} a day, total {net}": "세타 {calls} / {puts} 하루, 합계 {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "이 종목의 일별 데이터는 저장되지 않아 구간 기록이 없다",
   vega: "베가",
   "vega {calls} / {puts}, total {net}": "베가 {calls} / {puts}, 합계 {net}",

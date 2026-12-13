@@ -33,7 +33,7 @@
  */
 
 import { esc } from "./format";
-import { scriptStrings, tr } from "./i18n";
+import { scriptStrings, tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 
 /**
@@ -66,7 +66,7 @@ export const plainLabel = (html: string): string =>
  * them, which a longer language's labels would otherwise cut to a letter; aria-label keeps the name.
  */
 export const shareBar = (): string =>
-  `<span class="share-acts"><button type="button" class="share-btn" data-share-chart disabled title="${tr("Share the chart in view as an image sized for X")}" aria-label="${tr("chart")}">${icon("share")}<span class="share-lbl"> ${tr("chart")}</span></button><button type="button" class="share-btn" data-share-cite title="${tr("Quote this page's best line, with a link back to it")}" aria-label="${tr("cite")}">${icon("quote")}<span class="share-lbl"> ${tr("cite")}</span></button></span>`;
+  `<span class="share-acts"><button type="button" class="share-btn" data-share-chart disabled title="${tr("Share the chart in view as an image sized for X")}" aria-label="${trLabel("chart")}">${icon("share")}<span class="share-lbl"> ${trLabel("chart")}</span></button><button type="button" class="share-btn" data-share-cite title="${tr("Quote this page's best line, with a link back to it")}" aria-label="${tr("cite")}">${icon("quote")}<span class="share-lbl"> ${tr("cite")}</span></button></span>`;
 
 /**
  * Every word the script shows, in the reader's language. Handed in as one object at render time,
@@ -104,7 +104,7 @@ const shareStrings = () =>
     shareNote: tr(
       "Copy the image, press Post on X, paste it into the post. The card carries the address it came from; the link opens the same view. We never call direction — the numbers are the venues', the call is yours.",
     ),
-    noImage: tr("the image could not be drawn in this browser"),
+    noImage: tr("The image could not be drawn in this browser"),
     blocked: tr("Copy blocked — download instead"),
   });
 

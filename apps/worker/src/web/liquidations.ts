@@ -64,7 +64,7 @@ import { agentBrief, agentTable, share, utcMinute } from "./agent-brief";
 import { CHART_SKELETON_JS, lazyPlaceholder } from "./chart-skeleton";
 import { ageText, esc, formatPrice, formatUsd, LOCK_ICON, since } from "./format";
 import { helpButton, helpHeading, helpPanel } from "./help";
-import { currentLocale, msg, tr, trMsg } from "./i18n";
+import { currentLocale, msg, tr, trMsg, trLabel } from "./i18n";
 import { layout, MEMBER_URL } from "./layout";
 import { REPLAY_ENTRY } from "./liquidation-replay";
 import { timeTag, timeTitle, zoneTag } from "./localtime";
@@ -368,8 +368,8 @@ function venueStrip(
   // data-lq-venue says what it toggles: "all", or one venue.
   const all =
     picked.length === 0
-      ? `<a class="on" href="${href([])}" aria-current="true" data-lq-swap="${tab}" data-lq-venue="${LIQUIDATION_VENUE_ALL}">${tr("all")}</a>`
-      : `<a href="${href([])}" data-lq-swap="${tab}" data-lq-venue="${LIQUIDATION_VENUE_ALL}">${tr("all")}</a>`;
+      ? `<a class="on" href="${href([])}" aria-current="true" data-lq-swap="${tab}" data-lq-venue="${LIQUIDATION_VENUE_ALL}">${trLabel("all")}</a>`
+      : `<a href="${href([])}" data-lq-swap="${tab}" data-lq-venue="${LIQUIDATION_VENUE_ALL}">${trLabel("all")}</a>`;
   const venues = feeds
     .map((venueId) => {
       const label = esc(venueName(venueId).toLowerCase());
@@ -657,7 +657,7 @@ function mapPanel(data: {
           events: totals.events.toLocaleString("en-US"),
           markets: totals.markets.toLocaleString("en-US"),
         })
-      : tr("no liquidations in this window");
+      : tr("No liquidations in this window");
 
   // No heading naming the venues: the strip above already shows which ones are added up. The live
   // keys stay "all" whatever the selection, since a refresh re-reads the same address.
@@ -672,8 +672,8 @@ function mapPanel(data: {
 <div class="heat-wrap"><table class="heat lq">
 <thead><tr><th class="asset" scope="col">${tr("Asset")}</th>${head}</tr></thead>
 <tbody data-live="lq-${LIQUIDATION_VENUE_ALL}">${rows}
-<tr class="lq-other"><th class="asset" scope="row">${tr("other markets")}</th>${other}</tr>
-<tr class="lq-total"><th class="asset" scope="row">${tr("total")}</th>${totalRow}</tr></tbody>
+<tr class="lq-other"><th class="asset" scope="row">${trLabel("other markets")}</th>${other}</tr>
+<tr class="lq-total"><th class="asset" scope="row">${trLabel("total")}</th>${totalRow}</tr></tbody>
 </table></div>
 </section></div>`;
 
@@ -814,7 +814,7 @@ function assetPanel(data: {
           long: money(totals.long_usd),
           short: money(totals.short_usd),
         })
-      : tr("nothing force-closed here in this window");
+      : tr("Nothing force-closed here in this window");
 
     return `<section class="lq-panel">
 <h2 class="lq-venue"><a href="${exchangeHref(venueId)}">${esc(venueName(venueId))}</a></h2>
@@ -1446,7 +1446,7 @@ function sidesPanel(data: {
 <thead data-live="lq-sides-head"><tr class="lq-grp"><th class="asset"></th>${sides.map(group).join("")}</tr>
 <tr><th class="asset" scope="col">${tr("Fill price")}</th>${sides.map(head).join("")}</tr></thead>
 <tbody data-live="lq-sides">${rows}
-<tr class="lq-total"><th class="asset" scope="row">${tr("total")}</th>${sides.map(sideTotals).join("")}</tr></tbody>
+<tr class="lq-total"><th class="asset" scope="row">${trLabel("total")}</th>${sides.map(sideTotals).join("")}</tr></tbody>
 </table></div>`;
 
   if (mark === null) {
@@ -2087,8 +2087,8 @@ ${afterTile(tr("An hour after short cascades"), shorts, "lq-ink-s")}
     data-no-price="${esc(tr("No price history for {asset}, so the moves are blank.", { asset: label }))}"
     data-copy-label="${esc(tr("Copy replay link"))}" data-copied="${esc(tr("Replay link copied"))}">
     <div class="section-head"><h3>${tr("Cascade replay")} <small data-replay-time></small></h3>
-    <div class="lq-replay-actions"><button type="button" data-replay-older hidden>${tr("previous")}</button>
-    <button type="button" data-replay-newer hidden>${tr("next")}</button><a data-replay-link hidden>${tr("Open replay")}</a>
+    <div class="lq-replay-actions"><button type="button" data-replay-older hidden>${trLabel("previous")}</button>
+    <button type="button" data-replay-newer hidden>${trLabel("next")}</button><a data-replay-link hidden>${tr("Open replay")}</a>
     <button type="button" data-replay-copy hidden>${tr("Copy replay link")}</button></div></div>
     <div class="lq-legend"><span class="lq-legend-title">${tr("Reported liquidations")}</span><span class="lq-key lq-hue"><i class="lq-l5"></i>${tr("longs closed")}</span>
     <span class="lq-key lq-hue"><i class="lq-s5"></i>${tr("shorts closed")}</span></div>

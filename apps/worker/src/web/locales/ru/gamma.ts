@@ -56,7 +56,7 @@ export const gamma: Catalog = {
   "{currency} strike bands; arrow keys read one at a time":
     "Диапазоны страйков {currency}; стрелки читают по одному",
   "{currency} options gamma exposure by strike": "Гамма-экспозиция опционов {currency} по страйкам",
-  "net gamma keeps one sign within ±30% of the spot":
+  "Net gamma keeps one sign within ±30% of the spot":
     "нетто-гамма не меняет знак в пределах ±30% от спота",
   "{pct} from spot; net gamma changes sign here": "{pct} от спота; здесь нетто-гамма меняет знак",
   "Net gamma exposure": "Нетто гамма-экспозиция",
@@ -450,7 +450,7 @@ export const gamma: Catalog = {
   Theta: "Тета",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "в день: сколько открытые опционы теряют со временем при неизменных цене и IV — это платят покупатели продавцам",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "любой опцион дешевеет по мере приближения экспирации, и тем быстрее, чем она ближе",
   "Most theta": "Больше всего теты",
   "Decay rate": "Скорость распада",
@@ -522,8 +522,8 @@ export const gamma: Catalog = {
     "{points} ({pct}) до неё, {sigmas} дневного движения",
   "No zone above": "Зоны выше нет",
   "No zone below": "Зоны ниже нет",
-  "no IV wall lines up with a ceiling": "ни одна IV-стена не совпадает с потолком",
-  "no IV wall lines up with a floor": "ни одна IV-стена не совпадает с полом",
+  "No IV wall lines up with a ceiling": "ни одна IV-стена не совпадает с потолком",
+  "No IV wall lines up with a floor": "ни одна IV-стена не совпадает с полом",
   "Above the spot": "Выше спота",
   "Below the spot": "Ниже спота",
   zone: "зона",
@@ -542,7 +542,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ — {unit}, {move}",
   "between the IV walls": "между IV-стенами",
   "between the 90% walls": "между 90%-стенами",
-  "each line's mark is beside its name below": "вид каждой линии — рядом с её названием ниже",
+  "Each line's mark is beside its name below": "вид каждой линии — рядом с её названием ниже",
   "Each expiry's delta: calls above zero, puts below":
     "Дельта по экспирациям: коллы выше нуля, путы ниже",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
@@ -557,7 +557,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "дилеры в короткой гамме",
   delta: "дельта",
   "delta {calls} / {puts}, net {net}": "дельта {calls} / {puts}, нетто {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "каждый завершённый день добавляет, дошла ли цена до зоны и закрылась ли обратно с её ближней стороны",
   "no zone above": "зоны выше нет",
   "no zone below": "зоны ниже нет",
@@ -566,7 +566,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "спот внутри зоны {range}",
   theta: "тета",
   "theta {calls} / {puts} a day, total {net}": "тета {calls} / {puts} в день, всего {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "дни этого инструмента не хранятся, поэтому у его зон нет статистики",
   vega: "вега",
   "vega {calls} / {puts}, total {net}": "вега {calls} / {puts}, всего {net}",

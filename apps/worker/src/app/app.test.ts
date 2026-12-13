@@ -954,7 +954,7 @@ describe("pages", () => {
     expect(html).toContain("This is Gate and OKX, the 2 venues whose liquidation feed");
     // "all" is the lit entry, and each venue's link selects it alone.
     expect(html).toContain(
-      'class="on" href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="all">all<',
+      'class="on" href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="all">All<',
     );
     expect(html).toContain(
       'href="/liquidations?venue=gate#map" data-lq-swap="map" data-lq-venue="gate">gate<',
@@ -985,7 +985,7 @@ describe("pages", () => {
 
     // A venue with no rows retains its scope.
     const gone = await (await get("/liquidations?venue=bybit", data)).text();
-    expect(gone).toContain("no liquidations in this window");
+    expect(gone).toContain("No liquidations in this window");
     expect(gone).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="bybit"');
   });
 
@@ -3503,8 +3503,8 @@ describe("pages", () => {
     const { data } = fakeData();
     const html = await (await get("/", data)).text();
     // Exactly "/probe": the route is an exact match and "/probe/" 404s.
-    expect(html).toContain('<a href="/probe">geo-probe</a>');
-    expect(html).toContain('<a href="/status">status</a>');
+    expect(html).toContain('<a href="/probe">Geo-probe</a>');
+    expect(html).toContain('<a href="/status">Status</a>');
   });
 
   test("every page footer links to the member area as login, off-origin and in a new tab", async () => {
@@ -3512,19 +3512,21 @@ describe("pages", () => {
     const html = await (await get("/", data)).text();
     // The member area is a different subdomain this Worker does not serve, so the href is absolute
     // and carries target/rel. Pinned whole: dropping rel="noopener" on a target="_blank" link hands
-    // the opened page a window.opener handle back to ours.
+    // the opened page a window.opener handle back to ours. A signed-in browser carries the member
+    // site's marker, and the page script swaps the label to "account" (the page is cached for all).
     expect(html).toMatch(
-      /<a class="dock-item" href="https:\/\/member\.airrates\.net\/" target="_blank" rel="noopener"><svg[^>]*>.*?<\/svg><span>login<\/span><\/a>/,
+      /<a class="dock-item" href="https:\/\/member\.airrates\.net\/" target="_blank" rel="noopener" aria-label="Login" data-account-label="Account"><svg[^>]*>.*?<\/svg><span>Login<\/span><\/a>/,
     );
+    expect(html).toContain('document.querySelector("[data-account-label]")');
     // Reachable from anywhere, as the other footer links are.
-    expect(await (await get("/screener", data)).text()).toContain("<span>login</span></a>");
+    expect(await (await get("/screener", data)).text()).toContain("<span>Login</span></a>");
   });
 
   test("every page footer links to the Telegram group, off-origin and in a new tab", async () => {
     const { data } = fakeData();
     for (const path of ["/", "/whales"]) {
       expect(await (await get(path, data)).text()).toMatch(
-        /<a class="dock-item" href="https:\/\/t\.me\/airratesnet" target="_blank" rel="noopener" title="Join the airrates group on Telegram: @airratesnet"><svg[^>]*>.*?<\/svg><span>telegram<\/span><\/a>/,
+        /<a class="dock-item" href="https:\/\/t\.me\/airratesnet" target="_blank" rel="noopener" title="Join the airrates group on Telegram: @airratesnet"><svg[^>]*>.*?<\/svg><span>Telegram<\/span><\/a>/,
       );
     }
   });
@@ -4442,7 +4444,7 @@ describe("pages", () => {
     expect(html).not.toContain("<script>alert");
 
     // Nothing to page to, so "next" is inert rather than a link into an empty page.
-    expect(html).toContain(`<span class="dim">next ${icon("right")}</span>`);
+    expect(html).toContain(`<span class="dim">Next ${icon("right")}</span>`);
   });
 
   test("rates timeframe switches which stored column the cells read", async () => {
@@ -5035,7 +5037,7 @@ describe("pages", () => {
       '<form class="filters bt-form" method="get" action="/pair/BTC" data-bt ',
     );
     // No leg is picked yet, so both pickers say so, and the chart's lines are every exchange.
-    expect(html.match(/<b data-vp-current>pick one<\/b>/g)).toHaveLength(2);
+    expect(html.match(/<b data-vp-current>Pick one<\/b>/g)).toHaveLength(2);
     expect(html).not.toContain('class="headline');
     // The window is chosen before any legs: the default 30 days is marked and carries no query.
     expect(html).toContain('href="/pair/BTC" data-bt-swap aria-current="true">30d</a>');
@@ -5172,7 +5174,7 @@ describe("pages", () => {
     expect(html).not.toContain("Recent changes");
     expect(html).toContain("4,286 markets");
     // Every page's footer links it, so it is reachable from anywhere.
-    expect(await (await get("/", data)).text()).toContain('<a href="/about">about</a>');
+    expect(await (await get("/", data)).text()).toContain('<a href="/about">About</a>');
   });
 
   test("press carries the version stamp and the release history, and is linked from every footer", async () => {
@@ -5282,7 +5284,7 @@ describe("pages", () => {
       '<a href="/tos">Terms of service</a>',
     );
     // And from every footer, as the other standing pages are.
-    expect(await (await get("/", data)).text()).toContain('<a href="/tos">terms</a>');
+    expect(await (await get("/", data)).text()).toContain('<a href="/tos">Terms</a>');
   });
 
   test("legal and privacy is linked from every footer and says what is and is not recorded", async () => {
@@ -5301,7 +5303,7 @@ describe("pages", () => {
     expect(html).toContain("it does not record your IP address");
     expect(html).toContain("keeps them for three months");
     expect(await (await get("/", data)).text()).toContain(
-      '<a href="/legal">legal &amp; privacy</a>',
+      '<a href="/legal">Legal &amp; privacy</a>',
     );
   });
 
@@ -5391,7 +5393,7 @@ describe("pages", () => {
     expect(members).toContain("1 more exchange's link is not available in your location.");
 
     expect(await (await get("/", data)).text()).toContain(
-      '<a href="/referrals">referral links</a>',
+      '<a href="/referrals">Referral links</a>',
     );
   });
 
@@ -5976,7 +5978,7 @@ describe("cvd", () => {
     });
     const hub = await (await get("/holdings", data)).text();
     expect(hub).toContain(
-      '<a href="/holdings" aria-current="page" aria-keyshortcuts="o"><b class="nav-key" data-act="holdings" aria-hidden="true">o</b>holdings</a>',
+      '<a href="/holdings" aria-current="page" aria-keyshortcuts="o"><b class="nav-key" data-act="holdings" aria-hidden="true">o</b>Holdings</a>',
     );
     expect(hub).toContain('data-lazy="/holdings?panel=stocks"');
     expect(hub).toContain('data-lazy="/holdings?panel=onchain"');
@@ -7704,6 +7706,8 @@ describe("language", () => {
     expect(html).toContain('<html lang="zh-Hans">');
     expect(html).toContain('aria-current="true">中文</a>');
     expect(html).toContain(">筛选器</a>");
+    // The dock's member link carries its signed-in label in the same language.
+    expect(html).toContain('data-account-label="账户"');
   });
 
   test("Japanese pages are Japanese, glyphs and all", async () => {
@@ -8156,7 +8160,7 @@ describe("whales", () => {
     expect(html).toContain("wh-wall wh-ask wh-pulled");
     expect(html).toContain(">pulled<");
     // The old 6h window lands on 5-minute candles, and the toggle keeps that interval.
-    expect(html).toContain('href="/whales/ETH?interval=5m">hide pulled walls');
+    expect(html).toContain('href="/whales/ETH?interval=5m">Hide pulled walls');
     const hourly = await (await get("/whales/ETH?interval=4h", data)).text();
     expect(seen.at(-1)).toMatchObject({ windowHours: 336, barMinutes: 240 });
     expect(hourly).toContain('aria-current="page">4h<');

@@ -58,7 +58,7 @@ export const gamma: Catalog = {
     "{currency} の行使価格帯。矢印キーで1つずつ確認できます",
   "{currency} options gamma exposure by strike":
     "{currency} オプションの行使価格別ガンマエクスポージャー",
-  "net gamma keeps one sign within ±30% of the spot":
+  "Net gamma keeps one sign within ±30% of the spot":
     "現物価格の ±30% 以内ではネットガンマの符号は変わりません",
   "{pct} from spot; net gamma changes sign here":
     "現物価格から {pct}。ここでネットガンマの符号が変わります",
@@ -453,7 +453,7 @@ export const gamma: Catalog = {
   Theta: "セータ",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "1日あたり：価格と IV が変わらないとき、時間の経過で未決済オプションが失う額。買い手から売り手へ支払われます",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "どのオプションも満期が近づくほど価値を失い、近いほど速くなります",
   "Most theta": "セータ最大",
   "Decay rate": "減価率",
@@ -523,8 +523,8 @@ export const gamma: Catalog = {
   "{points} ({pct}) away, {sigmas} of the day's move": "{points}（{pct}）先、1日の変動の {sigmas}",
   "No zone above": "上にゾーンなし",
   "No zone below": "下にゾーンなし",
-  "no IV wall lines up with a ceiling": "天井と重なる IV ウォールなし",
-  "no IV wall lines up with a floor": "底と重なる IV ウォールなし",
+  "No IV wall lines up with a ceiling": "天井と重なる IV ウォールなし",
+  "No IV wall lines up with a floor": "底と重なる IV ウォールなし",
   "Above the spot": "現物価格の上",
   "Below the spot": "現物価格の下",
   zone: "ゾーン",
@@ -543,7 +543,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ は{unit}、{move}",
   "between the IV walls": "IV ウォールの間",
   "between the 90% walls": "90% ウォールの間",
-  "each line's mark is beside its name below": "各線の形は下の名前の横に表示",
+  "Each line's mark is beside its name below": "各線の形は下の名前の横に表示",
   "Each expiry's delta: calls above zero, puts below":
     "満期ごとのデルタ：コールはゼロより上、プットは下",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
@@ -558,7 +558,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "ディーラーはショートガンマ",
   delta: "デルタ",
   "delta {calls} / {puts}, net {net}": "デルタ {calls} / {puts}、ネット {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "終了した日ごとに、価格がゾーンに到達して手前側に戻って引けたかを記録します",
   "no zone above": "上にゾーンなし",
   "no zone below": "下にゾーンなし",
@@ -567,7 +567,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "現物価格はゾーン {range} の中",
   theta: "セータ",
   "theta {calls} / {puts} a day, total {net}": "セータ {calls} / {puts} 1日あたり、合計 {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "この銘柄の日次データは保存されないため、ゾーンの記録はありません",
   vega: "ベガ",
   "vega {calls} / {puts}, total {net}": "ベガ {calls} / {puts}、合計 {net}",

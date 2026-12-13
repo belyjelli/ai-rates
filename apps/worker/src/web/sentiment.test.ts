@@ -75,7 +75,7 @@ describe("sentiment", () => {
       now: NOW,
     });
     expect(html).toContain(
-      '<td>liquidation skew (24h)</td><td class="muted">no data in window</td>',
+      '<td>liquidation skew (24h)</td><td class="muted">No data in window</td>',
     );
   });
 

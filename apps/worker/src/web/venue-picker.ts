@@ -1,7 +1,7 @@
 import type { Venue } from "@ai-rates/venues";
 import { VENUE_TYPES } from "../app/params";
 import { esc } from "./format";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { VENUE_TYPE_SHORT } from "./venues";
 
@@ -82,7 +82,7 @@ export function venuePicker(o: VenuePickerOptions): string {
         ? ` (<b data-vp-n>${venues.filter(o.checked).length}</b>/${venues.length})`
         : "";
       const bulk = multiple
-        ? `<span data-js-only hidden><button type="button" class="lnk" data-vp-tick="${type}">${tr("all")}</button> <button type="button" class="lnk" data-vp-untick="${type}">${tr("clear")}</button></span>`
+        ? `<span data-js-only hidden><button type="button" class="lnk" data-vp-tick="${type}">${trLabel("all")}</button> <button type="button" class="lnk" data-vp-untick="${type}">${trLabel("clear")}</button></span>`
         : "";
       return `<div class="sx-group" data-vp-group="${type}"><p class="sx-gh"><span>${VENUE_TYPE_SHORT[type] ?? esc(type)}${counts}</span>${bulk}</p><div class="sx-tiles">${tiles}</div></div>`;
     })
@@ -90,7 +90,7 @@ export function venuePicker(o: VenuePickerOptions): string {
   const chosen = o.venues.find(o.checked);
   const summary = multiple
     ? `<b data-vp-count${o.emptyLabel ? ` data-vp-empty="${esc(o.emptyLabel)}"` : ""}>${ticked === 0 && o.emptyLabel ? esc(o.emptyLabel) : `${ticked}/${total}`}</b>`
-    : `<b data-vp-current>${chosen ? esc(chosen.name) : tr("pick one")}</b>`;
+    : `<b data-vp-current>${chosen ? esc(chosen.name) : trLabel("pick one")}</b>`;
   const head = multiple
     ? `<div class="sx-sect" data-js-only hidden><p class="sx-h">${tr("Presets")}</p><div class="sx-presets" data-vp-presets data-drop-label="${esc(tr("Delete preset"))}"><span class="sx-note">${tr("No presets yet.")}</span></div>
 <div class="sx-save"><input type="text" maxlength="32" placeholder="${esc(tr("Preset name…"))}" data-vp-preset-name aria-label="${esc(tr("Preset name"))}"><button type="button" class="ghost" data-vp-preset-save>${icon("plus")} ${tr("Save")}</button></div></div>

@@ -3,7 +3,7 @@ import { VENUES } from "@ai-rates/venues";
 import type { SearchAsset } from "../app/data";
 import { namedBooks } from "./gamma";
 import { ACTIONS, scriptJson } from "./hotkeys";
-import { msg, scriptStrings, tr, trMsg } from "./i18n";
+import { msg, scriptStrings, tr, trMsg, trLabel } from "./i18n";
 import { icon, iconMask } from "./icons";
 import { VENUE_TYPE_SHORT } from "./venues";
 
@@ -72,7 +72,7 @@ export function searchDialog(): string {
 <div class="cmdk-box" role="dialog" aria-modal="true" aria-label="${tr("Search")}">
 <label class="cmdk-in">${icon("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${tr("Ticker, exchange or index")}"><button type="button" class="cmdk-esc" data-cmdk-close>esc</button></label>
 <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="${tr("Results")}"></div>
-<p class="cmdk-foot"><span><kbd>${icon("up")}</kbd><kbd>${icon("down")}</kbd> ${tr("move")}</span><span><kbd>enter</kbd> ${tr("open")}</span><span><kbd>esc</kbd> ${tr("close")}</span></p>
+<p class="cmdk-foot"><span><kbd>${icon("up")}</kbd><kbd>${icon("down")}</kbd> ${trLabel("move")}</span><span><kbd>enter</kbd> ${trLabel("open")}</span><span><kbd>esc</kbd> ${tr("close")}</span></p>
 </div></div>`;
 }
 
@@ -114,33 +114,33 @@ html.cmdk-open{overflow:hidden}
 /** What the script prints, in the page's language. */
 const searchStrings = () => ({
   rates: tr("Funding rates"),
-  ratesNote: tr("every exchange's rate and open interest"),
+  ratesNote: trLabel("every exchange's rate and open interest"),
   spreads: tr("Funding spreads"),
-  spreadsNote: tr("backtest a long/short pair"),
+  spreadsNote: trLabel("backtest a long/short pair"),
   screener: tr("Screener"),
-  screenerNote: tr("its spreads, ranked"),
+  screenerNote: trLabel("its spreads, ranked"),
   arbitrage: tr("Arbitrage"),
-  arbitrageNote: tr("price gaps between exchanges"),
+  arbitrageNote: trLabel("price gaps between exchanges"),
   cvd: tr("Chart"),
-  cvdNote: tr("price, spot and futures CVD"),
+  cvdNote: trLabel("price, spot and futures CVD"),
   rate: tr("interbank rate"),
-  rateNote: tr("its interbank rate, quoted every five minutes"),
+  rateNote: trLabel("its interbank rate, quoted every five minutes"),
   whales: tr("Whale orders"),
-  whalesNote: tr("large resting orders and trades"),
+  whalesNote: trLabel("large resting orders and trades"),
   liquidations: tr("Liquidations"),
-  liquidationsNote: tr("where positions are liquidated"),
+  liquidationsNote: trLabel("where positions are liquidated"),
   gamma: tr("Gamma Exposure"),
-  gammaNote: tr("options gamma by strike"),
+  gammaNote: trLabel("options gamma by strike"),
   venue: tr("1 exchange"),
   venues: tr("{n} exchanges"),
   oi: tr("OI {usd}"),
   assets: tr("Tickers"),
   others: tr("Other tickers"),
   exchanges: tr("Exchanges"),
-  exchangePage: tr("markets, costs and grade"),
+  exchangePage: trLabel("markets, costs and grade"),
   indices: tr("Indices and option books"),
   levels: tr("Index levels"),
-  levelNote: tr("the level, its daily closes and what trades on it"),
+  levelNote: trLabel("the level, its daily closes and what trades on it"),
   pages: tr("Pages"),
   recent: tr("Recent"),
   loading: tr("Loading tickers…"),

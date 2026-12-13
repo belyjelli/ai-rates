@@ -66,7 +66,7 @@ export const keyboard: Catalog = {
   "{action} has no key now.": "{action} ตอนนี้ไม่มีปุ่ม",
   "Press a key for {action}. Esc stops; or click a key above.":
     "กดปุ่มสำหรับ {action} กด Esc เพื่อหยุด หรือคลิกปุ่มด้านบน",
-  "press a key": "กดปุ่ม",
+  "Press a key": "กดปุ่ม",
   "{key}: {action}": "{key}: {action}",
   "{key}: {action}, opens {href}": "{key}: {action} เปิด {href}",
   "{key} does nothing yet.": "{key} ยังไม่มีหน้าที่",

@@ -57,7 +57,7 @@ export const gamma: Catalog = {
     "faixas de strike de {currency}; as setas leem uma de cada vez",
   "{currency} options gamma exposure by strike":
     "exposição gama das opções de {currency} por strike",
-  "net gamma keeps one sign within ±30% of the spot":
+  "Net gamma keeps one sign within ±30% of the spot":
     "o gama líquido mantém o sinal dentro de ±30% do spot",
   "{pct} from spot; net gamma changes sign here":
     "{pct} do spot; o gama líquido muda de sinal aqui",
@@ -451,7 +451,7 @@ export const gamma: Catalog = {
   Theta: "Theta",
   "a day: what the open options lose to time with price and IV unchanged, paid by their buyers to their writers":
     "por dia: quanto as opções em aberto perdem com o tempo com preço e IV inalterados, pago pelos compradores aos vendedores",
-  "every option loses value as expiry nears, faster the closer it is":
+  "Every option loses value as expiry nears, faster the closer it is":
     "toda opção perde valor com a aproximação do vencimento, mais rápido quanto mais perto",
   "Most theta": "Mais theta",
   "Decay rate": "Taxa de decaimento",
@@ -523,8 +523,8 @@ export const gamma: Catalog = {
     "a {points} ({pct}), {sigmas} do movimento do dia",
   "No zone above": "Nenhuma zona acima",
   "No zone below": "Nenhuma zona abaixo",
-  "no IV wall lines up with a ceiling": "nenhuma muralha de IV se alinha a um teto",
-  "no IV wall lines up with a floor": "nenhuma muralha de IV se alinha a um piso",
+  "No IV wall lines up with a ceiling": "nenhuma muralha de IV se alinha a um teto",
+  "No IV wall lines up with a floor": "nenhuma muralha de IV se alinha a um piso",
   "Above the spot": "Acima do spot",
   "Below the spot": "Abaixo do spot",
   zone: "zona",
@@ -543,7 +543,7 @@ export const gamma: Catalog = {
   "σ is {unit}, {move}": "σ é {unit}, {move}",
   "between the IV walls": "entre as muralhas de IV",
   "between the 90% walls": "entre as muralhas de 90%",
-  "each line's mark is beside its name below": "a marca de cada linha fica ao lado do nome, abaixo",
+  "Each line's mark is beside its name below": "a marca de cada linha fica ao lado do nome, abaixo",
   "Each expiry's delta: calls above zero, puts below":
     "O delta de cada vencimento: calls acima de zero, puts abaixo",
   "Each expiry's theta a day, its calls and puts stacked down from the top":
@@ -559,7 +559,7 @@ export const gamma: Catalog = {
   "dealers short gamma": "dealers short gama",
   delta: "delta",
   "delta {calls} / {puts}, net {net}": "delta {calls} / {puts}, líquido {net}",
-  "each finished day adds whether price reached a zone and closed back on its near side":
+  "Each finished day adds whether price reached a zone and closed back on its near side":
     "cada dia encerrado adiciona se o preço tocou uma zona e fechou de volta do lado próximo",
   "no zone above": "nenhuma zona acima",
   "no zone below": "nenhuma zona abaixo",
@@ -568,7 +568,7 @@ export const gamma: Catalog = {
   "the spot is in the zone {range}": "o spot está na zona {range}",
   theta: "theta",
   "theta {calls} / {puts} a day, total {net}": "theta {calls} / {puts} por dia, total {net}",
-  "this book's days are not kept, so its zones have no record":
+  "This book's days are not kept, so its zones have no record":
     "os dias deste livro não são guardados, então suas zonas não têm registro",
   vega: "vega",
   "vega {calls} / {puts}, total {net}": "vega {calls} / {puts}, total {net}",

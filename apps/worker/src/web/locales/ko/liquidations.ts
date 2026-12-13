@@ -54,7 +54,7 @@ export const liquidations: Catalog = {
   "This column is still filling": "이 열은 아직 집계 중입니다",
   "<b>{usd}</b> · {events} liquidations · {markets} markets":
     "<b>{usd}</b> · 청산 {events}건 · {markets}개 종목",
-  "no liquidations in this window": "이 기간에 청산 없음",
+  "No liquidations in this window": "이 기간에 청산 없음",
   "other markets": "기타 종목",
   total: "합계",
   "No liquidations recorded in the last {window}. Only the venues that publish a feed the collector reads appear here, so a quiet window is not a quiet market.":
@@ -74,7 +74,7 @@ export const liquidations: Catalog = {
   // The priced tab.
   "<b>{usd}</b> · {events} liquidations · {long} long / {short} short":
     "<b>{usd}</b> · 청산 {events}건 · 롱 {long} / 숏 {short}",
-  "nothing force-closed here in this window": "이 기간에 이 구간의 강제 청산 없음",
+  "Nothing force-closed here in this window": "이 기간에 이 구간의 강제 청산 없음",
   "Fill price": "체결 가격",
   "No live market for {asset} is publishing a mark, so there is no price to band liquidations against.":
     "{asset}의 마크 가격을 공개하는 거래 중인 종목이 없어, 청산을 가격 구간으로 나눌 기준 가격이 없습니다.",
@@ -279,7 +279,7 @@ export const liquidations: Catalog = {
   "There are {n} of $100k or more: switch to $100k+.":
     "$100k 이상 포지션은 {n}개 있습니다. $100k+로 바꿔 보세요.",
   "nearest at {price} ({pct})": "가장 가까운 곳 {price}({pct})",
-  "none with a liquidation price": "청산 가격이 있는 포지션 없음",
+  "None with a liquidation price": "청산 가격이 있는 포지션 없음",
   "Whale longs": "고래 롱",
   "{n} positions": "포지션 {n}개",
   "Whale shorts": "고래 숏",

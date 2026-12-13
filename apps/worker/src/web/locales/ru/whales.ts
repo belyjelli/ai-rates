@@ -53,7 +53,7 @@ export const whales: Catalog = {
   "{n} sell walls above the price": "плотностей на продажу выше цены: {n}",
   "Largest wall": "Крупнейшая плотность",
   "{side} at {price}": "{side} на {price}",
-  "none resting": "в стакане нет",
+  "None resting": "в стакане нет",
   "Pulled in {window}": "Снято за {window}",
   "cancelled before the price reached them; {n} filled": "отменены до подхода цены; исполнено: {n}",
   "No candles for {asset} yet. The collector backfills three days within a minute of a market joining the set.":
@@ -110,7 +110,7 @@ export const whales: Catalog = {
   "Largest trades in the last {window}": "Крупнейшие сделки за {window}",
   "taker {address}": "тейкер {address}",
   "{size} in {n} orders, one at least {proven}": "{size}, заявок: {n}, одна не меньше {proven}",
-  "no walls": "нет плотностей",
+  "No walls": "нет плотностей",
   "{bid} bid · {ask} ask": "бид {bid} · аск {ask}",
   "Pick a market": "Выбрать рынок",
   "{n} markets": "рынков: {n}",

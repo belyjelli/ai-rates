@@ -28,7 +28,7 @@ import {
 import { type ExpectedMove, expectedMoves, type MoveHorizon } from "./expected-move";
 import { ageText, esc, formatDuration, formatPrice, formatUsd } from "./format";
 import { helpButton, helpPanel } from "./help";
-import { msg, tr, trMsg } from "./i18n";
+import { msg, tr, trMsg, trLabel } from "./i18n";
 import { SECTOR_LABELS, sectorOf } from "./sectors";
 import {
   type ExpirySlots,
@@ -683,7 +683,7 @@ function gammaChart(data: {
     .filter((z) => x(z.to) - x(z.from) >= 120)
     .map(
       (z) =>
-        `<span class="gx-zl gx-v gx-v-zone ${z.short ? "gx-zl-short" : "gx-zl-long"}" style="left:${((x(z.from) + x(z.to)) / 20).toFixed(2)}%">${z.short ? tr("short gamma") : tr("long gamma")}</span>`,
+        `<span class="gx-zl gx-v gx-v-zone ${z.short ? "gx-zl-short" : "gx-zl-long"}" style="left:${((x(z.from) + x(z.to)) / 20).toFixed(2)}%">${z.short ? trLabel("short gamma") : trLabel("long gamma")}</span>`,
     )
     .join("");
   const line =
@@ -789,7 +789,7 @@ function gammaChart(data: {
       : "";
 
   return `<figure class="fchart cvd-chart gx-chart" data-live="gamma-chart" data-cursors>
-<div class="fchart-head"><p class="fchart-title">${tr("{currency} · {source} options · gamma exposure by strike · {scope}", { currency: esc(currency), source: esc(publisher(exposure.source).name), scope: scopeName })}</p><div class="fchart-keys"><span class="gx-v gx-v-split"><i class="gx-key-call"></i>${tr("Calls")}</span><span class="gx-v gx-v-split"><i class="gx-key-put"></i>${tr("Puts")}</span><span class="gx-v gx-v-net"><i class="gx-key-call"></i>${tr("Net long")}</span><span class="gx-v gx-v-net"><i class="gx-key-put"></i>${tr("Net short")}</span><span class="gx-v gx-v-zone"><i class="gx-key-zs"></i>${tr("short gamma")}</span><span class="gx-v gx-v-zone"><i class="gx-key-zl"></i>${tr("long gamma")}</span><span><i class="gx-key-curve"></i>${tr("Net if the spot moved there")}</span><span><i class="gx-key-spot"></i>${tr("Spot")}</span>${flipKey}${moveKey}${hotKey}${gammaViewSwitch()}${slotCursorSwitch()}</div><p class="fchart-read slot-read" aria-live="polite">${idle}</p></div>
+<div class="fchart-head"><p class="fchart-title">${tr("{currency} · {source} options · gamma exposure by strike · {scope}", { currency: esc(currency), source: esc(publisher(exposure.source).name), scope: scopeName })}</p><div class="fchart-keys"><span class="gx-v gx-v-split"><i class="gx-key-call"></i>${tr("Calls")}</span><span class="gx-v gx-v-split"><i class="gx-key-put"></i>${tr("Puts")}</span><span class="gx-v gx-v-net"><i class="gx-key-call"></i>${tr("Net long")}</span><span class="gx-v gx-v-net"><i class="gx-key-put"></i>${tr("Net short")}</span><span class="gx-v gx-v-zone"><i class="gx-key-zs"></i>${trLabel("short gamma")}</span><span class="gx-v gx-v-zone"><i class="gx-key-zl"></i>${trLabel("long gamma")}</span><span><i class="gx-key-curve"></i>${tr("Net if the spot moved there")}</span><span><i class="gx-key-spot"></i>${tr("Spot")}</span>${flipKey}${moveKey}${hotKey}${gammaViewSwitch()}${slotCursorSwitch()}</div><p class="fchart-read slot-read" aria-live="polite">${idle}</p></div>
 <div class="slot-area" tabindex="0" role="group" aria-label="${esc(tr("{currency} strike bands; arrow keys read one at a time", { currency: esc(currency) }))}">
 <div class="fchart-plot gx-plot" data-axes="${axes}"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="${esc(tr("{currency} options gamma exposure by strike", { currency: esc(currency) }))}"><g class="gx-v gx-v-zone">${zoneRects}</g>${hot}${grid}${SLOT_BAND}<line class="cvd-zero" x1="0" x2="1000" y1="500" y2="500"></line><g class="gx-v gx-v-split">${bars}</g><g class="gx-v gx-v-net">${netBars}</g>${line}${moveLines}${vertical(exposure.flip_price, "gx-flip")}${vertical(spot, "gx-spot")}${SLOT_CURSOR}${SLOT_HAIR}</svg>${leftLabels}${rightLabels}${xLabels}${zoneLabels}</div>
 </div>
@@ -803,7 +803,7 @@ function tiles(e: GammaExposure): string {
   const ratio = e.call_oi > 0 ? (e.put_oi / e.call_oi).toFixed(2) : "–";
   const flip =
     e.flip_price === null
-      ? `<p class="cvd-big dim">${tr("none")}</p><p class="dim">${tr("net gamma keeps one sign within ±30% of the spot")}</p>`
+      ? `<p class="cvd-big dim">${tr("none")}</p><p class="dim">${tr("Net gamma keeps one sign within ±30% of the spot")}</p>`
       : `<p class="cvd-big"><span data-u="flip">${formatPrice(level(e.flip_price))}</span></p><p class="dim">${tr("{pct} from spot; net gamma changes sign here", { pct: signedPct(e.flip_price / e.spot - 1) })}</p>`;
   const wall = (price: number | null, cls: string, key: string) =>
     price === null
@@ -879,7 +879,7 @@ function expiryViewSwitch(measure: ExpiryMeasure): string {
   const words: Record<(typeof EXPIRY_VIEWS)[number], [string, string]> = {
     greek: [measure.label, measure.title],
     oi: [
-      tr("open interest"),
+      trLabel("open interest"),
       tr("Each expiry's calls above zero and its puts below, at their value at the spot"),
     ],
     iv: [tr("ATM IV"), tr("Each expiry's at-the-money implied volatility: the term structure")],

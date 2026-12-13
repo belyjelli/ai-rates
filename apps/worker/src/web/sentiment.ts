@@ -2,7 +2,7 @@ import type { Overview, SentimentPoint } from "../app/data";
 import { SENTIMENT_WINDOW_KEYS, type SentimentParams, sentimentToQuery } from "../app/params";
 import { ageText, esc, formatApr, sentimentLabel, sentimentTone, since } from "./format";
 import { helpButton, helpPanel } from "./help";
-import { tr } from "./i18n";
+import { tr, trLabel } from "./i18n";
 import { layout } from "./layout";
 
 /**
@@ -63,7 +63,7 @@ function componentRow(
   rawFmt: (value: number) => string,
 ): string {
   if (raw === null || component === null) {
-    return `<tr><td>${esc(label)}</td><td class="muted">${tr("no data in window")}</td><td class="muted">–</td></tr>`;
+    return `<tr><td>${esc(label)}</td><td class="muted">${tr("No data in window")}</td><td class="muted">–</td></tr>`;
   }
   return `<tr><td>${esc(label)}</td><td>${esc(rawFmt(raw))}</td><td>${component.toFixed(0)}<span class="muted">/100</span></td></tr>`;
 }
@@ -90,9 +90,9 @@ export function sentiment(data: {
     : `<div class="hero-head"><div><p class="eyebrow has-help">${tr("Fear &amp; greed")}${helpButton("sentiment")}</p><div class="hero-asset">–</div></div></div>`;
 
   const table = latest
-    ? `<table class="sent-table"><thead><tr><th>${tr("component")}</th><th>${tr("reading")}</th><th>${tr("percentile (30d, greed direction)")}</th></tr></thead><tbody>
+    ? `<table class="sent-table"><thead><tr><th>${trLabel("component")}</th><th>${trLabel("reading")}</th><th>${trLabel("percentile (30d, greed direction)")}</th></tr></thead><tbody>
 ${componentRow(tr("funding (OI-weighted APR)"), latest.funding_raw, latest.funding_component, formatApr)}
-${componentRow(tr("open interest"), latest.oi_raw, latest.oi_component, (v) => `$${(v / 1e9).toFixed(2)}B`)}
+${componentRow(trLabel("open interest"), latest.oi_raw, latest.oi_component, (v) => `$${(v / 1e9).toFixed(2)}B`)}
 ${componentRow(tr("liquidation skew (24h)"), latest.liquidation_raw, latest.liquidation_component, (v) => tr("{pct} long-heavy", { pct: formatApr(v) }))}
 ${componentRow(tr("taker flow (24h)"), latest.taker_flow_raw, latest.taker_flow_component, (v) => tr("{pct} net buy", { pct: formatApr(v) }))}
 </tbody></table>`
