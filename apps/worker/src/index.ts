@@ -3,7 +3,7 @@ import { apiEndpoint, clientName, reportApiCall, rpcOf } from "./app/api-analyti
 import { handleApp, unavailableResponse } from "./app/app";
 import { betsSource } from "./app/bets";
 import { wwwRedirect } from "./app/canonical-host";
-import { createDataSource } from "./app/data";
+import { createDataSource, readEtfFlows } from "./app/data";
 import { EDGE_CACHE_DEFAULTS, EdgeCache } from "./app/edge-cache";
 import { geoCacheBucket, requestGeo } from "./app/geo";
 import { hyperliquidSource } from "./app/hyperliquid";
@@ -160,17 +160,21 @@ async function handle(
   });
   if (insights) return localizeHtml(insights, pathLocale);
 
-  // The mentions of a charted asset (app/mentions.ts): a paid member's own request, answered here
-  // ahead of the edge cache and never stored. Whether the pass belongs to a member with an active
-  // paid grant is read where the grants are, the membership database, as the insights page's is.
+  // The mentions of a charted asset (app/mentions.ts): a signed-in member's own request, answered
+  // here ahead of the edge cache and never stored. The spot ETF flows are open to every member; the
+  // accounts' posts are read only for a pass with an active paid grant, which is answered where the
+  // grants are, the membership database, as the insights page's is.
+  const membership = (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE;
+  const memberConnection = (membership ?? env.HYPERDRIVE).connectionString;
   const mentions = await handleMentions(request, {
     locale: pathLocale ?? requestLocale(request),
-    allowed: (hash) =>
-      readMentionAccess(
-        (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE
-          ?.connectionString ?? env.HYPERDRIVE.connectionString,
-        hash,
-        ctx,
+    allowed: (hash) => readMentionAccess(memberConnection, hash, ctx),
+    signedIn: (pass) =>
+      livePassValid(
+        pass,
+        databaseLookup(memberConnection, (promise) => ctx.waitUntil(promise), !!membership),
+        Date.now,
+        !membership,
       ),
     limit: async () =>
       (
@@ -184,6 +188,8 @@ async function handle(
         now: Date.now,
         log: console.error,
       }),
+    etf: (asset) => readEtfFlows(env.HYPERDRIVE.connectionString, asset, ctx),
+    now: Date.now,
   });
   if (mentions) return mentions;
 

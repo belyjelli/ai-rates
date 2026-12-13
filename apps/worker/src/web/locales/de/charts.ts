@@ -13,8 +13,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "Erwähnungen",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "Beiträge, die {asset} erwähnen, markiert im Chart. Für zahlende Mitglieder.",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "Beiträge, die {asset} erwähnen, und Spot-ETF-Zuflüsse, markiert im Chart. Für angemeldete Mitglieder.",
+  "Spot ETFs": "Spot-ETFs",
+  "Spot ETF flows: {n}, newest first": "Spot-ETF-Zuflüsse: {n}, neueste zuerst",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "Spot-ETF-Zuflüsse stehen jedem angemeldeten Mitglied offen. Beiträge von Marktkonten erfordern einen aktiven Anspruch: Insights, API oder ein förderfähiges Kapitalband.",
   "Loading mentions…": "Erwähnungen werden geladen…",
   "For members": "Für Mitglieder",
   "Mentions are for signed-in members.": "Erwähnungen sind für angemeldete Mitglieder.",
@@ -23,8 +27,6 @@ export const charts: Catalog = {
   "Create a free account": "Kostenloses Konto erstellen",
   "Log in": "Anmelden",
   "Mentions need an active paid plan.": "Erwähnungen erfordern einen aktiven Bezahlplan.",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "Jeder aktive Anspruch öffnet sie: Insights, API oder ein förderfähiges Kapitalband.",
   "Membership upgrades": "Mitgliedschaft upgraden",
   "Mentions are unavailable right now. Try again shortly.":
     "Erwähnungen sind gerade nicht verfügbar. Versuche es bald erneut.",

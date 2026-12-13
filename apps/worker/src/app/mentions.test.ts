@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import type { EtfFlows } from "./data";
 import { sha256Hex } from "./live-pass";
 import {
+  etfMentions,
   forgetMentions,
   handleMentions,
   MENTIONS_TTL_MS,
@@ -13,6 +15,7 @@ import {
   parseCsv,
   parseMentions,
   readMentions,
+  timelineEntries,
 } from "./mentions";
 import { MENTIONS_DAYS, MENTIONS_PATH } from "./params";
 
@@ -233,6 +236,61 @@ describe("reading the sheet", () => {
   });
 });
 
+describe("the spot ETF flows", () => {
+  const flows: EtfFlows = {
+    funds: ["IBIT", "FBTC"],
+    days: [
+      {
+        trade_date: "2026-12-11",
+        at: STAMPED,
+        total_usd: 123_000_000,
+        funds: [
+          { fund: "IBIT", usd: 100_000_000 },
+          { fund: "FBTC", usd: 23_000_000 },
+        ],
+        pending: [],
+      },
+      {
+        trade_date: "2026-09-01",
+        at: NOW - (MENTIONS_DAYS + 1) * DAY,
+        total_usd: -50_000_000,
+        funds: [{ fund: "IBIT", usd: -50_000_000 }],
+        pending: [],
+      },
+    ],
+  };
+
+  test("are timeline entries as far back as the chart reaches, and no further", () => {
+    const entries = etfMentions(flows, "BTC", NOW);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toEqual({
+      id: "etf:BTC:2026-12-11",
+      at: STAMPED,
+      tradeDate: "2026-12-11",
+      totalUsd: 123_000_000,
+      funds: [
+        { fund: "IBIT", usd: 100_000_000 },
+        { fund: "FBTC", usd: 23_000_000 },
+      ],
+      pending: [],
+    });
+    expect(etfMentions(null, "BTC", NOW)).toEqual([]);
+  });
+
+  test("are merged with the posts, newest first", () => {
+    const post: MentionEvent = {
+      id: "1",
+      at: STAMPED + DAY,
+      handler: "@WatcherGuru",
+      content: "Post",
+      url: null,
+      tickers: ["BTC"],
+    };
+    const entries = timelineEntries([post], etfMentions(flows, "BTC", NOW));
+    expect(entries.map((entry) => entry.kind)).toEqual(["mention", "etf"]);
+  });
+});
+
 describe("/data/mentions", () => {
   // randomToken(32) on the member site: 43 base64url characters.
   const PASS = "a".repeat(43);
@@ -246,14 +304,28 @@ describe("/data/mentions", () => {
     tickers,
   });
   const events = [event("1", ["ETH"]), event("2", ["BTC", "ETH"])];
+  const flows: EtfFlows = {
+    funds: ["IBIT"],
+    days: [
+      {
+        trade_date: "2026-12-11",
+        at: STAMPED,
+        total_usd: 123_000_000,
+        funds: [{ fund: "IBIT", usd: 123_000_000 }],
+        pending: [],
+      },
+    ],
+  };
   const ask = (
     options: {
       path?: string;
       method?: string;
       pass?: string | null;
       paid?: boolean;
+      signedIn?: boolean;
       limited?: boolean;
       failing?: boolean;
+      etfFailing?: boolean;
     } = {},
   ) =>
     handleMentions(
@@ -266,11 +338,17 @@ describe("/data/mentions", () => {
       ),
       {
         locale: "en",
-        allowed: async (hash) => (await HASH) === hash && options.paid !== false,
+        allowed: async (hash) => (await HASH) === hash && options.paid === true,
+        signedIn: async (pass) => options.signedIn !== false && pass === PASS,
         events: async () => {
           if (options.failing) throw new Error("no source");
           return events;
         },
+        etf: async () => {
+          if (options.etfFailing) throw new Error("no etf");
+          return flows;
+        },
+        now: () => NOW,
         limit: async () => !options.limited,
       },
     );
@@ -284,27 +362,50 @@ describe("/data/mentions", () => {
     expect((await ask({ path: `${MENTIONS_PATH}?asset=BTC&class=nope` }))?.status).toBe(400);
   });
 
-  test("is for a paid member: no pass, a throttled caller and a member without a grant are refused", async () => {
+  test("refuses no pass, a throttled caller and a pass nobody holds", async () => {
     expect((await ask({ pass: null }))?.status).toBe(401);
     expect((await ask({ pass: "too short" }))?.status).toBe(401);
     expect((await ask({ limited: true }))?.status).toBe(429);
-    const refused = await ask({ paid: false });
-    expect(refused?.status).toBe(403);
+    const refused = await ask({ signedIn: false });
+    expect(refused?.status).toBe(401);
     expect(refused?.headers.get("cache-control")).toBe("private, no-store");
+    // A grant does not outlive the pass it was issued under.
+    expect((await ask({ paid: true, signedIn: false }))?.status).toBe(401);
   });
 
-  test("gives a paid member the mentions of the asset asked for, and stores nothing", async () => {
-    const res = await ask();
+  test("gives a signed-in member the ETF flows, and no post", async () => {
+    const res = await ask({ signedIn: true });
     expect(res?.status).toBe(200);
     expect(res?.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(res?.headers.get("cache-control")).toBe("private, no-store");
     expect(res?.headers.get("vary")).toBe("X-Live-Pass");
     const html = await res?.text();
+    expect(html).toContain('data-tier="free"');
+    expect(html).toContain('data-mention="etf:BTC:2026-12-11"');
+    expect(html).toContain("Spot ETF net inflow");
+    expect(html).toContain("Membership upgrades");
+    expect(html).not.toContain('data-mention="2"');
+  });
+
+  test("gives a paid member the posts and the ETF flows, and stores nothing", async () => {
+    const res = await ask({ paid: true });
+    expect(res?.status).toBe(200);
+    const html = await res?.text();
+    expect(html).toContain('data-tier="paid"');
     expect(html).toContain('data-mention="2"');
+    expect(html).toContain('data-mention="etf:BTC:2026-12-11"');
     expect(html).not.toContain('data-mention="1"');
   });
 
-  test("says it is unavailable when the sheet cannot be read", async () => {
-    expect((await ask({ failing: true }))?.status).toBe(503);
+  test("a free member's request never reads the sheet, and a failed ETF read leaves it standing", async () => {
+    // The sheet is failing, but a free member's answer needs only the ETF tables.
+    expect((await ask({ signedIn: true, failing: true }))?.status).toBe(200);
+    const res = await ask({ paid: true, etfFailing: true });
+    expect(res?.status).toBe(200);
+    expect(await res?.text()).toContain('data-mention="2"');
+  });
+
+  test("says it is unavailable when a paid member's sheet cannot be read", async () => {
+    expect((await ask({ paid: true, failing: true }))?.status).toBe(503);
   });
 });

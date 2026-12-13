@@ -19,8 +19,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "メンション",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "{asset} に言及した投稿。チャートにマーク表示。有料メンバー向け。",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "{asset} に言及した投稿と現物 ETF の資金フロー。チャートにマーク表示。ログイン済みメンバー向け。",
+  "Spot ETFs": "現物 ETF",
+  "Spot ETF flows: {n}, newest first": "現物 ETF の資金フロー: {n} 件、新しい順",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "現物 ETF の資金フローはログイン済みのすべてのメンバーが利用できます。マーケットアカウントの投稿には有効な権利（Insights、API、対象の資金ティアのいずれか）が必要です。",
   "Loading mentions…": "メンションを読み込み中…",
   "For members": "メンバー限定",
   "Mentions are for signed-in members.": "メンションはサインイン済みメンバー向けの機能です。",
@@ -29,8 +33,6 @@ export const charts: Catalog = {
   "Create a free account": "無料アカウントを作成",
   "Log in": "ログイン",
   "Mentions need an active paid plan.": "メンションには有効な有料プランが必要です。",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "有効な付与があれば利用できます：Insights、API、または対象の資金バンド。",
   "Membership upgrades": "メンバーシップのアップグレード",
   "Mentions are unavailable right now. Try again shortly.":
     "メンションは現在利用できません。しばらくしてからもう一度お試しください。",

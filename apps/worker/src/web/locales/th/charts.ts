@@ -13,8 +13,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "การกล่าวถึง",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "โพสต์ที่กล่าวถึง {asset} พร้อมหมุดบนกราฟ สำหรับสมาชิกแบบชำระเงิน",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "โพสต์ที่กล่าวถึง {asset} และกระแสเงินสด ETF สปอต พร้อมหมุดบนกราฟ สำหรับสมาชิกที่เข้าสู่ระบบแล้ว",
+  "Spot ETFs": "ETF สปอต",
+  "Spot ETF flows: {n}, newest first": "กระแสเงินสด ETF สปอต: {n} รายการ ใหม่สุดก่อน",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "กระแสเงินสด ETF สปอตเปิดให้สมาชิกที่เข้าสู่ระบบทุกคน ส่วนโพสต์จากบัญชีตลาดต้องมีสิทธิ์ที่ยังไม่หมดอายุอย่างใดอย่างหนึ่ง: Insights, API หรือกลุ่มเงินทุนที่มีสิทธิ์",
   "Loading mentions…": "กำลังโหลดการกล่าวถึง…",
   "For members": "สำหรับสมาชิก",
   "Mentions are for signed-in members.": "การกล่าวถึงเป็นสิทธิ์ของสมาชิกที่เข้าสู่ระบบแล้ว",
@@ -22,8 +26,6 @@ export const charts: Catalog = {
   "Create a free account": "สมัครสมาชิกฟรี",
   "Log in": "เข้าสู่ระบบ",
   "Mentions need an active paid plan.": "การกล่าวถึงต้องมีแผนชำระเงินที่ยังไม่หมดอายุ",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "สิทธิ์ที่ยังไม่หมดอายุใดก็เปิดใช้ได้ ไม่ว่า Insights, API หรือกลุ่มเงินทุนที่มีสิทธิ์",
   "Membership upgrades": "อัปเกรดสมาชิกภาพ",
   "Mentions are unavailable right now. Try again shortly.":
     "การกล่าวถึงใช้งานไม่ได้ในขณะนี้ โปรดลองอีกครั้งในภายหลัง",

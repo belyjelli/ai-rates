@@ -17,8 +17,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "Упоминания",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "Записи, в которых упоминается {asset}, с отметками на его графике. Для участников с платным доступом.",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "Записи, в которых упоминается {asset}, и потоки спотовых ETF, с отметками на его графике. Для вошедших участников.",
+  "Spot ETFs": "Спотовые ETF",
+  "Spot ETF flows: {n}, newest first": "Потоки спотовых ETF: {n}, сначала новые",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "Потоки спотовых ETF доступны каждому вошедшему участнику. Для записей рыночных аккаунтов нужен любой активный доступ: Insights, API или подходящий капитальный уровень.",
   "Loading mentions…": "Загружаем упоминания…",
   "For members": "Для участников",
   "Mentions are for signed-in members.": "Упоминания доступны вошедшим участникам.",
@@ -27,8 +31,6 @@ export const charts: Catalog = {
   "Create a free account": "Создать бесплатный аккаунт",
   "Log in": "Войдите",
   "Mentions need an active paid plan.": "Для упоминаний нужен активный платный тариф.",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "Подходит любой активный доступ: Insights, API или соответствующая капитальная группа.",
   "Membership upgrades": "Платные тарифы членства",
   "Mentions are unavailable right now. Try again shortly.":
     "Упоминания временно недоступны. Повторите попытку позже.",

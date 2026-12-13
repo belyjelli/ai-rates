@@ -18,8 +18,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "멘션",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "{asset}을(를) 언급한 게시물. 차트에 표시됩니다. 유료 멤버 전용.",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "{asset}을(를) 언급한 게시물과 현물 ETF 자금 흐름. 차트에 표시됩니다. 로그인한 멤버용.",
+  "Spot ETFs": "현물 ETF",
+  "Spot ETF flows: {n}, newest first": "현물 ETF 자금 흐름: {n}건, 최신순",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "현물 ETF 자금 흐름은 로그인한 모든 멤버에게 열려 있습니다. 마켓 계정의 게시물은 유효한 권한(Insights, API 또는 자격을 갖춘 자본 구간)이 필요합니다.",
   "Loading mentions…": "멘션을 불러오는 중…",
   "For members": "회원 전용",
   "Mentions are for signed-in members.": "멘션은 로그인한 멤버를 위한 기능입니다.",
@@ -27,8 +31,6 @@ export const charts: Catalog = {
   "Create a free account": "무료 계정 만들기",
   "Log in": "로그인",
   "Mentions need an active paid plan.": "멘션에는 활성 유료 플랜이 필요합니다.",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "활성 권한이 있으면 이용할 수 있습니다: Insights, API 또는 해당 자본 밴드.",
   "Membership upgrades": "멤버십 업그레이드",
   "Mentions are unavailable right now. Try again shortly.":
     "멘션을 지금 이용할 수 없습니다. 잠시 후 다시 시도하세요.",

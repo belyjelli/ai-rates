@@ -1,7 +1,7 @@
 import type { AssetClass } from "@ai-rates/core";
-import type { MentionEvent } from "../app/mentions";
+import type { EtfMentionEvent, MentionEvent, TimelineEntry } from "../app/mentions";
 import { MENTIONS_DAYS, MENTIONS_PATH } from "../app/params";
-import { esc, LOCK_ICON } from "./format";
+import { esc, formatUsd, LOCK_ICON } from "./format";
 import { tr } from "./i18n";
 import { icon } from "./icons";
 import { MEMBER_URL } from "./layout";
@@ -9,14 +9,15 @@ import { timeTag } from "./localtime";
 
 /**
  * The mentions panel of the Chart page: a button at the right of the chart's controls that drops
- * down a vertical timeline of the posts about the charted asset, and marks each of them on its
- * price line.
+ * down a vertical timeline of the spot ETF flows and the market accounts' posts about the charted
+ * asset, and marks each post on its price line.
  *
- * FOR A PAID MEMBER ONLY. The page is public and cached for everyone, so it carries the button and
- * every state the panel can show, and reads nothing. MENTIONS_SCRIPT runs when the panel is opened:
- * it takes a member pass from the member site, and only with one asks /data/mentions (app/mentions.ts),
- * which answers a paid member and nobody else. A reader who is signed out sees the way in, a member
- * without a paid grant the way up, and neither has loaded a single event.
+ * WHO SEES WHAT. Every signed-in member sees the spot ETF flows. A member with an active paid grant
+ * sees the accounts' posts as well. The page is public and cached for everyone, so it carries the
+ * button and every state the panel can show, and reads nothing. MENTIONS_SCRIPT runs when the panel
+ * is opened: it takes a member pass from the member site, and only with one asks /data/mentions
+ * (app/mentions.ts). A reader who is signed out sees the way in, a signed-in member without a paid
+ * grant sees the ETF flows and the way up, and neither has loaded a post.
  *
  * THE TIMELINE is the activity log of the trading app (product-app packages/mormv1
  * components/agent/AgentActivityLogTimeline.tsx), time on the left, a track of dots down the middle,
@@ -24,13 +25,14 @@ import { timeTag } from "./localtime";
  * markup is written out here, and the component's styles are brought over under the same class
  * names in MENTIONS_CSS with its terminal colours exchanged for the site's theme variables. Where
  * the activity log shows "Open Long" or "Close Long" in a badge, a mention shows the account that
- * posted. A bull or bear badge is a later enhancement (plans/airrates _improvement.txt): the sheet
- * does not say which a post is.
+ * posted and an ETF flow shows the funds that moved. A bull or bear badge is a later enhancement
+ * (plans/airrates _improvement.txt): the sheet does not say which a post is.
  *
  * THE MARKERS are drawn by the trading chart itself (web/kchart.ts, a host's kcMentions), which
  * places one on each bar holding a post. The chart's library offers no event on a marker in the
  * version pinned here, so a marker is not read by hovering it: the timeline is where a post is
- * read, and a post's badge brings its bar into view.
+ * read, and a post's badge brings its bar into view. The ETF flows are the chart's own pins
+ * (web/kchart.ts), so they are not drawn twice.
  */
 
 /**
@@ -41,7 +43,7 @@ export function mentionsPanel(asset: string, assetClass: AssetClass): string {
   const src = `${MENTIONS_PATH}?asset=${encodeURIComponent(asset)}&class=${assetClass}`;
   const members = `${MEMBER_URL}member`;
   return `<details class="cvd-mentions" data-mentions="${esc(src)}">
-<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset}, marked on its chart. For paid members.", { asset }))}">${icon("bubble")}<b>${tr("Mentions")}</b>${icon("caret")}</summary>
+<summary class="wh-pick-btn cvd-mentions-btn" title="${esc(tr("Posts that mention {asset} and spot ETF flows. For signed-in members.", { asset }))}">${icon("bubble")}<b>${tr("Mentions")}</b>${icon("caret")}</summary>
 <div class="cvd-mentions-panel" role="region" aria-label="${esc(tr("Mentions"))}">
 <p class="notes cvd-mentions-note" data-state="loading">${tr("Loading mentions…")}</p>
 <div class="member-lock" data-state="login" hidden>
@@ -49,12 +51,6 @@ export function mentionsPanel(asset: string, assetClass: AssetClass): string {
 <p class="member-lock-title">${tr("Mentions are for signed-in members.")}</p>
 <p class="dim">${tr("Log in to your member account, then open mentions.")}</p>
 <p class="member-lock-ways"><a class="btn" href="${members}/signup">${tr("Create a free account")}</a> <a href="${members}/login">${tr("Log in")}</a></p>
-</div>
-<div class="member-lock" data-state="locked" hidden>
-<p class="eyebrow">${LOCK_ICON} ${tr("For members")}</p>
-<p class="member-lock-title">${tr("Mentions need an active paid plan.")}</p>
-<p class="dim">${tr("Any active grant opens them: Insights, API or an eligible capital band.")}</p>
-<p class="member-lock-ways"><a class="btn" href="${members}/membership">${tr("Membership upgrades")}</a></p>
 </div>
 <p class="notes cvd-mentions-note" data-state="failed" hidden>${tr("Mentions are unavailable right now. Try again shortly.")}</p>
 <p class="notes cvd-mentions-note" data-state="empty" hidden>${tr("No mentions of this asset in the last {days} days.", { days: MENTIONS_DAYS })}</p>
@@ -72,7 +68,7 @@ function splitNote(content: string): [post: string, note: string] {
   return at < 0 ? [content, ""] : [content.slice(0, at).trimEnd(), content.slice(at + 1)];
 }
 
-function entry(event: MentionEvent, latest: boolean, last: boolean): string {
+function mentionEntry(event: MentionEvent, latest: boolean, last: boolean): string {
   const [post, note] = splitNote(event.content);
   const jump = tr("Show this mention on the chart");
   // timeTag writes the site's own time element, which carries no class of its own; the timeline's
@@ -97,17 +93,84 @@ ${when}
 </li>`;
 }
 
+/** Signed dollars as a flow reads them: "+$74.4M", "−$8.7M"; formatUsd leaves positives unsigned. */
+function signedUsd(usd: number): string {
+  return usd > 0 ? `+${formatUsd(usd)}` : formatUsd(usd);
+}
+
+/** One trade date's spot ETF flow: the day's net flow, the funds that made it, and the ones pending. */
+function etfEntry(event: EtfMentionEvent, latest: boolean, last: boolean): string {
+  const inflow = event.totalUsd >= 0;
+  const jump = tr("Show this mention on the chart");
+  const when = timeTag(event.at, "mdhm").replace(
+    "<time ",
+    '<time class="agent-activity-log-time" ',
+  );
+  const headline = event.pending.length
+    ? inflow
+      ? tr("Spot ETF net inflow so far")
+      : tr("Spot ETF net outflow so far")
+    : inflow
+      ? tr("Spot ETF net inflow")
+      : tr("Spot ETF net outflow");
+  const funds = event.funds
+    .map(
+      (fund) =>
+        `<span class="cvd-mentions-etf-fund"><span>${esc(fund.fund)}</span> <b class="${fund.usd >= 0 ? "cvd-up" : "cvd-down"}">${signedUsd(fund.usd)}</b></span>`,
+    )
+    .join("");
+  const pending = event.pending.length
+    ? `<span class="agent-activity-log-note">${tr("Not reported yet: {funds}", { funds: event.pending.map(esc).join(", ") })}</span>`
+    : "";
+  return `<li class="agent-activity-log-item cvd-mentions-etf" data-mention="${esc(event.id)}">
+${when}
+<div class="agent-activity-log-track">${last ? "" : '<span class="agent-activity-log-track-line" aria-hidden></span>'}<span class="agent-activity-log-dot${latest ? " agent-activity-log-dot--latest" : ""}" aria-hidden></span></div>
+<div class="agent-activity-log-body">
+<button type="button" class="agent-activity-log-badge agent-activity-log-badge--etf${inflow ? " is-in" : " is-out"}" data-mention-jump="${event.at}" aria-label="${esc(jump)}" title="${esc(jump)}">${tr("Spot ETFs")}</button>
+<p class="agent-activity-log-narrative"><b class="${inflow ? "cvd-up" : "cvd-down"}">${headline} ${signedUsd(event.totalUsd)}</b>${funds ? ` <span class="cvd-mentions-etf-funds">${funds}</span>` : ""}${pending}</p>
+</div>
+</li>`;
+}
+
 /**
- * What a paid member's request is answered with (app/mentions.ts handleMentions): the timeline,
- * the switch that shows or hides the chart's markers, and the events for those markers in a data
- * block the browser never runs, as the trading chart's own payload is given (web/kchart.ts).
+ * What a signed-in member's request is answered with (app/mentions.ts handleMentions): the
+ * timeline, and, for a paid grant, the switch that shows or hides the chart's markers with the
+ * posts for those markers in a data block the browser never runs. A free member is shown the ETF
+ * flows and the way up to the posts.
  */
-export function mentionsFragment(asset: string, events: readonly MentionEvent[]): string {
-  const marks = events.map((event) => [event.at, event.id]);
-  return `<div class="cvd-mentions-view">
+export function mentionsFragment(
+  asset: string,
+  entries: readonly TimelineEntry[],
+  tier: "paid" | "free",
+): string {
+  const mentions = entries.flatMap((entry) => (entry.kind === "mention" ? [entry.mention] : []));
+  const marks = mentions.map((event) => [event.at, event.id]);
+  const empty =
+    entries.length === 0
+      ? `<p class="notes cvd-mentions-note">${tr("No mentions of this asset in the last {days} days.", { days: MENTIONS_DAYS })}</p>`
+      : "";
+  const count =
+    tier === "paid"
+      ? tr("Mentions: {n}, newest first", { n: entries.length })
+      : tr("Spot ETF flows: {n}, newest first", { n: entries.length });
+  const toggle =
+    tier === "paid"
+      ? `<label class="cvd-mentions-switch"><input type="checkbox" checked data-mentions-toggle>${tr("Show mentions on the chart")}</label>`
+      : "";
+  const upsell =
+    tier === "free"
+      ? `<div class="cvd-mentions-upsell">
+<p class="eyebrow">${LOCK_ICON} ${tr("For members")}</p>
+<p class="cvd-mentions-upsell-title">${tr("Mentions need an active paid plan.")}</p>
+<p class="dim">${tr("Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.")}</p>
+<p class="member-lock-ways"><a class="btn" href="${MEMBER_URL}member/membership">${tr("Membership upgrades")}</a></p>
+</div>`
+      : "";
+  return `<div class="cvd-mentions-view" data-tier="${tier}">
 <script type="application/json" class="kc-mentions-data">${JSON.stringify(marks).replace(/</g, "\\u003c")}</script>
-<div class="cvd-mentions-tools"><label class="cvd-mentions-switch"><input type="checkbox" checked data-mentions-toggle>${tr("Show mentions on the chart")}</label><span class="dim">${esc(tr("Mentions: {n}, newest first", { n: events.length }))}</span></div>
-<ol class="agent-activity-log-timeline" aria-label="${esc(tr("Mentions of {asset}", { asset }))}">${events.map((event, i) => entry(event, i === 0, i === events.length - 1)).join("")}</ol>
+<div class="cvd-mentions-tools">${toggle}<span class="dim">${esc(count)}</span></div>
+${empty}<ol class="agent-activity-log-timeline" aria-label="${esc(tr("Mentions of {asset}", { asset }))}">${entries.map((entry, i) => (entry.kind === "mention" ? mentionEntry(entry.mention, i === 0, i === entries.length - 1) : etfEntry(entry.etf, i === 0, i === entries.length - 1))).join("")}</ol>
+${upsell}
 </div>`;
 }
 
@@ -172,10 +235,14 @@ export const MENTIONS_SCRIPT = `(() => {
         pick.dataset.mentionsAgain = "1";
         return load(pick);
       }
-      if (!res.ok) return show(panel, res.status === 403 ? "locked" : "failed");
+      if (!res.ok) return show(panel, res.status === 401 ? "login" : "failed");
       const view = panel.querySelector(".cvd-mentions-view");
       view.innerHTML = await res.text();
-      pick.dataset.mentionsState = view.querySelector("li") ? "view" : "empty";
+      // A free member's answer is always the timeline: it carries the ETF flows and the way up,
+      // even on a day no fund moved. A paid member's empty answer is the empty state's.
+      const loaded = view.querySelector(".cvd-mentions-view") || view;
+      pick.dataset.mentionsState =
+        loaded.dataset.tier === "free" || loaded.querySelector("li") ? "view" : "empty";
       show(panel, pick.dataset.mentionsState);
       draw(pick);
     } catch (_) {
@@ -250,4 +317,16 @@ export const MENTIONS_CSS = `.wh-controls:has(.cvd-mentions){position:relative}
 .cvd-mentions-view .agent-activity-log-note{display:block;margin-top:4px;color:var(--muted)}
 .cvd-mentions-view .agent-activity-log-symbol{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .cvd-mentions-view .agent-activity-log-symbol-link{font-weight:500;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.cvd-mentions-view .agent-activity-log-symbol-link:hover{color:var(--accent)}`;
+.cvd-mentions-view .agent-activity-log-symbol-link:hover{color:var(--accent)}
+/* A spot ETF flow is not an account: its badge names the funds and takes the flow's own colour. */
+.cvd-mentions-view .agent-activity-log-badge--etf{cursor:pointer;border:1px solid rgba(var(--ink-rgb),.2);background:rgba(var(--ink-rgb),.06)}
+.cvd-mentions-view .agent-activity-log-badge--etf.is-in{color:var(--long);border-color:rgba(var(--long-rgb),.35);background:rgba(var(--long-rgb),.1)}
+.cvd-mentions-view .agent-activity-log-badge--etf.is-out{color:var(--short);border-color:rgba(var(--short-rgb),.35);background:rgba(var(--short-rgb),.1)}
+.cvd-mentions-view .cvd-mentions-etf-funds{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font:11px var(--mono);font-variant-numeric:tabular-nums}
+.cvd-mentions-view .cvd-mentions-etf-fund{white-space:nowrap;color:var(--muted)}
+.cvd-mentions-view .cvd-mentions-etf-fund b{font-weight:500}
+.cvd-mentions-upsell{margin-top:10px;padding-top:10px;border-top:1px solid rgba(var(--ink-rgb),.14)}
+.cvd-mentions-upsell .eyebrow{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+.cvd-mentions-upsell-title{margin:0 0 4px;font-weight:600}
+.cvd-mentions-upsell .dim{margin:0}
+.cvd-mentions-upsell .member-lock-ways{display:flex;align-items:center;gap:12px;margin-top:10px}`;

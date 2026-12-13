@@ -1,18 +1,25 @@
 import postgres from "postgres";
 import { type Locale, withLocale } from "../web/i18n";
 import { mentionsFragment } from "../web/mentions";
+import type { EtfFlows } from "./data";
 import { sha256Hex } from "./live-pass";
 import { MENTIONS_DAYS, MENTIONS_PATH, parseFundFlowParams } from "./params";
 
 /**
  * Mentions on the Chart page (web/mentions.ts): market accounts' posts about an asset, marked on
- * its price line and listed by time. For a signed-in member with any active paid grant, and for no
- * one else.
+ * its price line and listed by time, together with the spot ETFs' daily flows.
  *
- * THE SOURCE is a published sheet of posts, read as CSV through its published link. That link is
- * the Worker secret MENTIONS_CSV_URL: a private link is a credential, so it is kept nowhere in this
- * repository and reaches the Worker as a secret, like ADMIN_PASSWORD. Unset, the panel says it is
- * unavailable.
+ * WHO READS WHAT. A signed-in member sees the spot ETF flows, whether or not they pay. A member with
+ * an active paid grant sees those and the posts of the market accounts (the KOL mentions). A reader
+ * who is signed out sees the way in and nothing else. The pass proves the sign-in; the grant is
+ * answered where the grants are, the membership database
+ * (settled_insights.can_read_mentions, profitlock-member payment-service/deploy/mentions-access.sql).
+ * Until that function is applied there, every paid request fails shut and the panel keeps its upsell.
+ *
+ * THE POSTS' SOURCE is a published sheet of posts, read as CSV through its published link. That
+ * link is the Worker secret MENTIONS_CSV_URL: a private link is a credential, so it is kept nowhere
+ * in this repository and reaches the Worker as a secret, like ADMIN_PASSWORD. Unset, the panel says
+ * it is unavailable. Only a paid member's request reads it.
  *
  * READ WHEN A MEMBER OPENS THE PANEL, not on a schedule (2026-12-13). Each isolate reads the sheet
  * at most once every MENTIONS_TTL_MS and keeps that copy for every member it serves meanwhile. That
@@ -21,11 +28,8 @@ import { MENTIONS_DAYS, MENTIONS_PATH, parseFundFlowParams } from "./params";
  * the last good copy: the sheet being briefly unreachable should not read as "no mentions".
  *
  * THE PASS is the member site's live pass with scope "member" (profitlock-member src/live-pass.ts),
- * the credential the member tabs of /liquidations and the paid insights page send. It proves a
- * sign-in. Whether that member holds an active paid grant is answered where the grants are, the
- * membership database (settled_insights.can_read_mentions, profitlock-member
- * payment-service/deploy/mentions-access.sql). Until that function is applied there, every request
- * fails shut and the panel stays locked.
+ * the credential the member tabs of /liquidations and the paid insights page send. That it is
+ * current is checked where passes are kept, as those tabs' passes are.
  */
 
 /** One post about at least one asset, as the panel and the chart's markers are given it. */
@@ -43,6 +47,27 @@ export interface MentionEvent {
   /** The tickers the sheet filed the post under, as written: "BTC", "GOLD". */
   tickers: string[];
 }
+
+/** One trade date's spot ETF flow, as the mentions timeline is given it. */
+export interface EtfMentionEvent {
+  /** Stable for the trade date: "etf:BTC:2026-12-12". */
+  id: string;
+  /** 4 pm New York on the trade date, epoch ms: when the flows are priced. */
+  at: number;
+  /** The trade date as New York has it, YYYY-MM-DD. */
+  tradeDate: string;
+  /** The day's net flow, every fund read summed. */
+  totalUsd: number;
+  /** Each fund's flow, largest first. */
+  funds: { fund: string; usd: number }[];
+  /** Funds that have yet to report this date. */
+  pending: string[];
+}
+
+/** One row of the panel's timeline: a market account's post, or a spot ETF flow day. */
+export type TimelineEntry =
+  | { kind: "mention"; mention: MentionEvent }
+  | { kind: "etf"; etf: EtfMentionEvent };
 
 /** How long an isolate keeps its copy of the sheet before reading it again. */
 export const MENTIONS_TTL_MS = 5 * 60_000;
@@ -292,6 +317,37 @@ export function mentionsFor(events: readonly MentionEvent[], asset: string): Men
   return events.filter((event) => event.tickers.some((ticker) => mentionAsset(ticker) === asset));
 }
 
+/** The asset's ETF flow days as timeline entries, newest first, as far back as the chart reaches. */
+export function etfMentions(flows: EtfFlows | null, asset: string, now: number): EtfMentionEvent[] {
+  if (!flows) return [];
+  const oldest = now - MENTIONS_DAYS * 86_400_000;
+  return flows.days
+    .filter((day) => day.at >= oldest && day.at <= now)
+    .map((day) => ({
+      id: `etf:${asset}:${day.trade_date}`,
+      at: day.at,
+      tradeDate: day.trade_date,
+      totalUsd: day.total_usd,
+      funds: day.funds,
+      pending: day.pending,
+    }));
+}
+
+/** The timeline's rows, newest first: the posts and the ETF flows together. */
+export function timelineEntries(
+  mentions: readonly MentionEvent[],
+  etf: readonly EtfMentionEvent[],
+): TimelineEntry[] {
+  return [
+    ...mentions.map((mention) => ({ kind: "mention" as const, mention })),
+    ...etf.map((flow) => ({ kind: "etf" as const, etf: flow })),
+  ].sort((a, b) => entryTime(b) - entryTime(a));
+}
+
+function entryTime(entry: TimelineEntry): number {
+  return entry.kind === "mention" ? entry.mention.at : entry.etf.at;
+}
+
 let kept: { url: string | undefined; at: number; events: MentionEvent[] } | null = null;
 
 /** Forgets the copy; for tests. */
@@ -355,15 +411,22 @@ interface MentionAccessDeps {
   locale: Locale;
   /** Whether the pass with this SHA-256, as hex, has an active paid grant. */
   allowed: (hash: string) => Promise<boolean>;
+  /** Whether the pass itself is a current member pass, signed in even without a grant. */
+  signedIn: (pass: string) => Promise<boolean>;
   /** The sheet's events as the isolate holds them. */
   events: () => Promise<MentionEvent[]>;
+  /** The asset's spot ETF flows, which every signed-in member may see. */
+  etf: (asset: string) => Promise<EtfFlows | null>;
+  /** The clock, so a test can place the ETF days. */
+  now: () => number;
   limit: () => Promise<boolean>;
 }
 
 /**
- * `/data/mentions`: the mentions of one charted asset as an HTML fragment in the reader's
- * language, for a paid member's own request. Answered before the edge cache, like the paid
- * insights: nothing here is ever stored, for this reader or any other.
+ * `/data/mentions`: the timeline of one charted asset as an HTML fragment in the reader's language,
+ * for a signed-in member's own request. The spot ETF flows are open to every member; the market
+ * accounts' posts need an active paid grant. Answered before the edge cache, like the paid insights:
+ * nothing here is ever stored, for this reader or any other.
  */
 export async function handleMentions(
   request: Request,
@@ -387,12 +450,23 @@ export async function handleMentions(
   if (!key || !PASS.test(key)) return error(401, "Credential required");
   try {
     if (!(await deps.limit())) return error(429, "Request limit reached");
-    if (!(await deps.allowed(await sha256Hex(key)))) {
-      return error(403, "An active paid grant is required");
+    const hash = await sha256Hex(key);
+    // The pass is checked first, so a grant never outlives the sign-in it was issued under. A
+    // current member pass opens the ETF flows; the grant then decides whether the posts join them.
+    if (!(await deps.signedIn(key))) {
+      return error(401, "A current member pass is required");
     }
-    const events = mentionsFor(await deps.events(), asked.asset);
+    const paid = await deps.allowed(hash);
+    // The sheet is the paid tier's alone: a free member's request never reads it.
+    const events = paid ? mentionsFor(await deps.events(), asked.asset) : [];
+    // The ETF tables are the collector's, not the sheet's: a failed read leaves the posts alone.
+    const etf =
+      asked.assetClass === "crypto"
+        ? etfMentions(await deps.etf(asked.asset).catch(() => null), asked.asset, deps.now())
+        : [];
+    const entries = timelineEntries(events, etf);
     return new Response(
-      withLocale(deps.locale, () => mentionsFragment(asked.asset, events)),
+      withLocale(deps.locale, () => mentionsFragment(asked.asset, entries, paid ? "paid" : "free")),
       { headers: { ...headers, "content-type": "text/html; charset=utf-8" } },
     );
   } catch {

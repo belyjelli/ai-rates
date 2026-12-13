@@ -1,6 +1,6 @@
 import { type AssetClass, DIVERGENCE_TRIGGER, type IdentityVerdict } from "@ai-rates/core";
 import { DEFAULT_VENUE_IDS } from "@ai-rates/venues";
-import type postgres from "postgres";
+import postgres from "postgres";
 import { bitfinexBookQuote } from "./bitfinex";
 import { type BahtReference, type BahtSpot, readBahtSpot } from "./bitkub";
 import {
@@ -2804,6 +2804,24 @@ async function etfFlowsQuery(sql: postgres.Sql, asset: string): Promise<EtfFlows
     const code = (error as { code?: unknown } | null)?.code;
     if (code === "42P01" || code === "42501") return { days: [], funds: [] };
     throw error;
+  }
+}
+
+/**
+ * The asset's ETF flows for a route that reads outside a page render (app/mentions.ts): one short
+ * connection, closed behind the response. The query itself stays tolerant of a database without the
+ * migration or the grant.
+ */
+export async function readEtfFlows(
+  connection: string,
+  asset: string,
+  ctx: { waitUntil(promise: Promise<unknown>): void },
+): Promise<EtfFlows> {
+  const db = postgres(connection, { max: 1, fetch_types: false, connect_timeout: 3 });
+  try {
+    return await etfFlowsQuery(db, asset);
+  } finally {
+    ctx.waitUntil(db.end({ timeout: 3 }));
   }
 }
 

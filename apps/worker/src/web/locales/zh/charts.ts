@@ -13,8 +13,12 @@ export const charts: Catalog = {
   // The mentions panel of the Chart page (web/mentions.ts). Keys shared with the liquidations part
   // carry the same translation there.
   Mentions: "提及",
-  "Posts that mention {asset}, marked on its chart. For paid members.":
-    "提及 {asset} 的帖子，标记在其图表上。付费会员专享。",
+  "Posts that mention {asset} and spot ETF flows. For signed-in members.":
+    "提及 {asset} 的帖子和现货 ETF 资金流。面向已登录会员。",
+  "Spot ETFs": "现货 ETF",
+  "Spot ETF flows: {n}, newest first": "现货 ETF 资金流：{n}，最新在前",
+  "Spot ETF flows are open to every signed-in member. Posts from market accounts need any active grant: Insights, API or an eligible capital band.":
+    "现货 ETF 资金流面向所有已登录会员开放。市场账户的帖子需要任一有效授权：Insights、API 或符合条件的资金档位。",
   "Loading mentions…": "正在加载提及…",
   "For members": "会员专享",
   "Mentions are for signed-in members.": "提及功能面向已登录的会员。",
@@ -22,8 +26,6 @@ export const charts: Catalog = {
   "Create a free account": "免费注册",
   "Log in": "登录",
   "Mentions need an active paid plan.": "提及功能需要有效的付费方案。",
-  "Any active grant opens them: Insights, API or an eligible capital band.":
-    "任何有效授权均可使用：Insights、API 或符合条件的资金档位。",
   "Membership upgrades": "会员升级",
   "Mentions are unavailable right now. Try again shortly.": "提及暂不可用，请稍后重试。",
   "No mentions of this asset in the last {days} days.": "过去 {days} 天内没有提及该资产的帖子。",
