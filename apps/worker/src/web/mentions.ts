@@ -75,6 +75,12 @@ function splitNote(content: string): [post: string, note: string] {
 function entry(event: MentionEvent, latest: boolean, last: boolean): string {
   const [post, note] = splitNote(event.content);
   const jump = tr("Show this mention on the chart");
+  // timeTag writes the site's own time element, which carries no class of its own; the timeline's
+  // first column is styled by this one (MENTIONS_CSS), so it is named here.
+  const when = timeTag(event.at, "mdhm").replace(
+    "<time ",
+    '<time class="agent-activity-log-time" ',
+  );
   const tickers = event.tickers
     .map((ticker) => `<span class="agent-activity-log-symbol">${esc(ticker)}</span>`)
     .join(" ");
@@ -82,7 +88,7 @@ function entry(event: MentionEvent, latest: boolean, last: boolean): string {
     ? `<a class="agent-activity-log-symbol-link" href="${esc(event.url)}" target="_blank" rel="noopener noreferrer">${tr("View post")}</a>`
     : "";
   return `<li class="agent-activity-log-item" data-mention="${esc(event.id)}">
-${timeTag(event.at, "mdhm")}
+${when}
 <div class="agent-activity-log-track">${last ? "" : '<span class="agent-activity-log-track-line" aria-hidden></span>'}<span class="agent-activity-log-dot${latest ? " agent-activity-log-dot--latest" : ""}" aria-hidden></span></div>
 <div class="agent-activity-log-body">
 <button type="button" class="agent-activity-log-badge agent-activity-log-badge--brand" data-mention-jump="${event.at}" aria-label="${esc(jump)}" title="${esc(jump)}">${esc(event.handler)}</button>
@@ -221,7 +227,9 @@ export const MENTIONS_CSS = `.wh-controls:has(.cvd-mentions){position:relative}
 .cvd-mentions-switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 /* The activity log's timeline (product-app packages/mormv1 components/agent/agent.css) under the
    same class names, its terminal colours exchanged for the site's theme variables so every theme
-   re-colours it. An account is a name, so its badge is not upper-cased as the log's buttons are. */
+   re-colours it. An account is a name, so its badge takes the page's own type: the site's button
+   rule (layout.ts) would otherwise shout it in capitals. */
+.cvd-mentions-view .agent-activity-log-badge{font:inherit;font-size:11px;font-weight:500;line-height:1.3;text-transform:none;letter-spacing:0}
 .cvd-mentions-view .agent-activity-log-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:visible}
 .cvd-mentions-view .agent-activity-log-item{display:grid;grid-template-columns:auto 20px minmax(0,1fr);gap:8px;padding:10px 4px;align-items:start;position:relative;border-radius:4px}
 .cvd-mentions-view .agent-activity-log-item.on{background:rgba(var(--accent-rgb),.07)}

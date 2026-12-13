@@ -44,7 +44,10 @@ describe("the mentions timeline", () => {
     const html = mentionsFragment("BTC", events);
     expect(html).toContain('<ol class="agent-activity-log-timeline" aria-label="Mentions of BTC">');
     const newest = html.slice(html.indexOf("<li"), html.indexOf("</li>"));
-    expect(newest).toContain(`<time datetime="${new Date(AT + 60_000).toISOString()}"`);
+    // The time is the site's own element, and the column's class is on it.
+    expect(newest).toContain(
+      `<time class="agent-activity-log-time" datetime="${new Date(AT + 60_000).toISOString()}"`,
+    );
     expect(newest).toContain("agent-activity-log-dot agent-activity-log-dot--latest");
     // The line runs on from every entry but the oldest.
     expect(html.match(/agent-activity-log-track-line/g)).toHaveLength(1);
