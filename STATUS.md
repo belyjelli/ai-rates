@@ -23,12 +23,13 @@ returned **60 × 200 and 10 × 429**, with the page and JSON prompts intact.
 **Key validation is ready but needs one membership migration.** `settled_insights.api_access(hash)`
 returns `'api'`, `'free'` or null; the SQL is in
 `profitlock-member/payment-service/deploy/api-access.sql` (same SECURITY DEFINER pattern and
-`pl_members_insight_reader` grant as `can_read_mentions`). Until it is applied, a presented key is
-treated as anonymous and limited as such — never as valid. Once applied, keys resolve through the
-60-second cache and paid keys skip load shedding.
+`pl_members_insight_reader` grant as `can_read_mentions`). Until it is applied, a keyed **page**
+request is limited as anonymous, while a keyed **API** request fails open — a paying agent must not
+be throttled before its key can be checked. Once applied, keys resolve through the 60-second cache
+and paid keys skip load shedding; verified with a placeholder key: 65 API calls, all 200.
 
 GA4 gained `api_plan` and `session_kind` custom dimensions; the next `api_call` pull can separate
-anonymous from keyed demand. Deployed as version `1f529aaa-505c-4ea0-baa9-a39ee66f1a32`; the
+anonymous from keyed demand. Deployed as version `cbe03b83-b483-4036-a05a-98d195dad276`; the
 membership migration is the only unapplied piece.
 
 ## 2026-12-14 · agent API telemetry was silently broken (fixed, deployed)

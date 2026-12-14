@@ -376,21 +376,26 @@ async function handle(
     const effective: Plan = resolution === "unavailable" ? "anonymous" : resolution;
     agentPlan = effective;
     agentPriority = effective === "api";
-    const limit = LIMITS[effective];
-    const scope =
-      effective === "anonymous"
-        ? `ip:${request.headers.get("cf-connecting-ip") ?? "anonymous"}`
-        : `key:${hash}`;
-    const allowed = await gate(env)
-      .check(scope, limit.requests, limit.windowSeconds * 1000)
-      .catch(() => true);
-    if (!allowed) {
-      const prompt =
-        resolution === "unavailable"
-          ? plainRateLimit(surface)
-          : keyPrompt(surface, resolution, new URL(request.url).pathname);
-      recordVisit(prompt.status, "limited");
-      return prompt;
+    // The membership lookup is unavailable and a key was presented to the API: a paying agent must
+    // not be throttled before its key can be checked. Pages still fall back to the anonymous gate,
+    // which is where the flood is.
+    if (!(resolution === "unavailable" && surface === "api" && key !== null)) {
+      const limit = LIMITS[effective];
+      const scope =
+        effective === "anonymous"
+          ? `ip:${request.headers.get("cf-connecting-ip") ?? "anonymous"}`
+          : `key:${hash}`;
+      const allowed = await gate(env)
+        .check(scope, limit.requests, limit.windowSeconds * 1000)
+        .catch(() => true);
+      if (!allowed) {
+        const prompt =
+          resolution === "unavailable"
+            ? plainRateLimit(surface)
+            : keyPrompt(surface, resolution, new URL(request.url).pathname);
+        recordVisit(prompt.status, "limited");
+        return prompt;
+      }
     }
   }
 
