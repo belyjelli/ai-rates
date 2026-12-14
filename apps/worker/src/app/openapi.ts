@@ -178,6 +178,16 @@ export const ENDPOINTS: Endpoint[] = [
         description:
           "The asset's class when a ticker exists in more than one: crypto, equity, commodity, index or fx.",
       },
+      {
+        name: "from",
+        description:
+          "API plan. First run day (YYYY-MM-DD) of a history read; defaults to 30 days before `to`.",
+      },
+      {
+        name: "to",
+        description: "API plan. Last run day (YYYY-MM-DD) of a history read; defaults to today.",
+      },
+      { name: "format", description: "API plan. json (default) or csv." },
     ],
   },
   {
@@ -243,6 +253,14 @@ export function openApiSpec(): Record<string, unknown> {
                 "429": {
                   description:
                     "Rate limit reached. `error` is `key_required` for anonymous callers or `upgrade_required` for a free key.",
+                },
+              }
+            : {}),
+          ...(endpoint.path === "/v1/settled-card"
+            ? {
+                "402": {
+                  description:
+                    "`upgrade_required`: history, bulk and CSV (`from`, `to`, `format=csv`) need the API plan. The current card and the ten-row list are free.",
                 },
               }
             : {}),

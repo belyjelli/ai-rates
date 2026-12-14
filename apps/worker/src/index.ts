@@ -456,6 +456,7 @@ async function handle(
       return await withSecurityHeaders(
         await handleApp(request, {
           data,
+          agentPlan,
           now: Date.now,
           // A shed render's refusals are the plan working, one per shed request: in a scraper's
           // burst they would bury the lines worth reading.

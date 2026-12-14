@@ -94,6 +94,7 @@ ${englishOnly(`<div class="ax">
 <li><b>404 no_settled_card</b> — no run has landed, or this asset is not in it. Absence is a verdict, not an error to route around.</li>
 </ul>
 <p><code>/v1/settled-card/{card_id}</code> re-reads the run and recomputes the figure hash, so an ID can be checked later without storing anything. The card is read-only and never places an order; enforcement belongs to whoever holds the wallet.</p>
+<p>History, bulk and CSV are on the API plan: <code>?from=2026-11-01&amp;to=2026-11-30</code> and <code>?format=csv</code> answer <code>402 upgrade_required</code> without it. The current card, one by ID, and the ten-row list stay free.</p>
 
 <h2 id="key">Using a key</h2>
 <p>Keys look like <code>plk_live_…</code> or <code>plk_test_…</code> and are sent as a bearer token. They are never accepted in a URL.</p>

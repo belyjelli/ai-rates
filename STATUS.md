@@ -4,6 +4,43 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-14 · the settled card: the print an agent must carry (built, not deployed)
+
+`/v1/settled-card`, `/v1/settled-card/{card_id}`, `/card/<asset>` and the `get_settled_card` MCP tool
+(`0243db9`). One pair, one nightly run: the fee-inclusive funding it actually settled, the five kill
+conditions it was graded against, liquidation coverage that names what it could not see, and a
+content-addressed `card_id`. Four states — `pass`, `fail`, `stale`, and a 404 `no_settled_card` — and
+absence is a verdict rather than an error to route around.
+
+Three things the stored row forced, each of which is in the code comments rather than here:
+`net_funding_usd` is **gross** of fees (the engine returns costs separately and migration 011 stores
+none of them), so the fee arithmetic lives in `app/settled-card.ts` and the fields say `gross`/`net`.
+`win_rate_days` counts settlement days, not window days, and neither count is stored, so `days_won`
+stays null until the collector writes it. And coverage is computed from `LIVE_LIQUIDATION_VENUES`,
+which is now five venues, not the two the concept assumed.
+
+The route lives inside `handleApp`, beside `/v1/verified`, on purpose: a handler dispatched from
+`index.ts` would run ahead of the agent gate and the edge cache. `agent-access.test.ts` and the
+integration tests pin that.
+
+The old settled-insights study is gone (`/insights`, `/v1/insights`, the `/liquidations` block), so the
+$95 Insights tier currently has no headline object. The card's keyed history is the natural
+replacement; that is the open product decision, not a code one.
+
+Tests: 16 unit, 11 route/MCP. `bun test` 1215 pass / 63 skip / 0 fail; three typechecks pass.
+
+Still open, and owned outside this repo:
+
+- **Collector (`workerpro`)**: per-leg OI, `days_with_settlement`, `max_drawdown_usd` — the card's
+  three null fields. Nothing here needs to change when they land.
+- **Profitlock worker**: refuse a carry proposal without a fresh `pass` card. The card is evidence;
+  this repo cannot enforce the wallet.
+
+The paid depth is built: `?from=&to=` and `?format=csv` on `/v1/settled-card` answer `402
+upgrade_required` unless `agentPlan` is `api`. `index.ts` now passes the gate's plan into
+`handleApp`, which is how the route knows. The free tier keeps the current card, one by ID, and the
+ten-row list.
+
 ## 2026-12-14 · the agent gate sells a key instead of returning a bare 429 (deployed)
 
 The high-volume surfaces now answer with the next step, not a generic error. Anonymous callers to

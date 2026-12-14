@@ -1819,6 +1819,9 @@ export interface DataSource {
     asset?: string;
     assetClass?: AssetClass | null;
     runDay?: string;
+    /** Inclusive UTC run-day range for the paid history read. */
+    from?: string;
+    to?: string;
     limit: number;
   }): Promise<VerifiedPair[]>;
   /**
@@ -3365,34 +3368,24 @@ export function createDataSource(
       return [...rows];
     },
 
-    async settledCards({ asset, assetClass, runDay, limit }) {
+    async settledCards({ asset, assetClass, runDay, from, to, limit }) {
       const sql = connect();
-      // One run, never a mix: the same rule verifiedPairs follows. `runDay` exists so a card ID can
-      // be checked against the night it was issued even after a newer run has landed.
-      if (runDay !== undefined) {
-        const rows = await sql<VerifiedPair[]>`
-          SELECT * FROM market_pair_backtests
-          WHERE run_day = ${runDay}::date
-            AND upper(asset) = ${(asset ?? "").toUpperCase()}
-            ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
-          ORDER BY net_funding_usd DESC, asset, asset_class
-          LIMIT ${limit}`;
-        return [...rows];
-      }
-      if (asset !== undefined) {
-        const rows = await sql<VerifiedPair[]>`
-          SELECT * FROM market_pair_backtests
-          WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
-            AND upper(asset) = ${asset.toUpperCase()}
-            ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
-          ORDER BY net_funding_usd DESC, asset, asset_class
-          LIMIT ${limit}`;
-        return [...rows];
-      }
+      // One run by default, never a mix: the same rule verifiedPairs follows. `runDay` checks a card
+      // ID against the night it was issued; `from`/`to` is the paid history read and is the only
+      // path that spans nights on purpose.
+      const when =
+        runDay !== undefined
+          ? sql`run_day = ${runDay}::date`
+          : from !== undefined || to !== undefined
+            ? sql`run_day BETWEEN ${from ?? "1970-01-01"}::date
+                             AND ${to ?? "9999-12-31"}::date`
+            : sql`run_day = (SELECT max(run_day) FROM market_pair_backtests)`;
       const rows = await sql<VerifiedPair[]>`
         SELECT * FROM market_pair_backtests
-        WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
-        ORDER BY net_funding_usd DESC, asset, asset_class
+        WHERE ${when}
+          ${asset !== undefined ? sql`AND upper(asset) = ${asset.toUpperCase()}` : sql``}
+          ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
+        ORDER BY run_day DESC, net_funding_usd DESC, asset, asset_class
         LIMIT ${limit}`;
       return [...rows];
     },

@@ -8846,3 +8846,105 @@ describe("the settled card page", () => {
     expect(res.headers.get("location")).toBe("/access#card");
   });
 });
+
+describe("settled card history (paid)", () => {
+  const row = (over: Partial<VerifiedPair> = {}): VerifiedPair => ({
+    run_day: new Date("2026-09-12T00:00:00Z"),
+    asset: "BTC",
+    asset_class: "crypto" as const,
+    long_venue_id: "bybit",
+    long_symbol: "BTCUSDT",
+    short_venue_id: "gate",
+    short_symbol: "BTC_USDT",
+    size_usd: 10_000,
+    days: 30,
+    net_funding_usd: 412.77,
+    net_funding_apr_percent: 50.2,
+    win_rate_days: 0.897,
+    avg_daily_usd: 13.76,
+    long_settlements: 90,
+    short_settlements: 88,
+    missed_settlements: 0,
+    thinner_leg_oi_usd: 41_900_000,
+    worst_leg_abs_apr: 61.2,
+    pair_stability: 0.81,
+    long_charge_days: 30,
+    short_charge_days: 29,
+    ...over,
+  });
+  const asPlan = (path: string, data: DataSource, plan?: "anonymous" | "free" | "api") =>
+    handleApp(new Request(`https://airates.test${path}`), {
+      data,
+      now: () => NOW,
+      ...(plan ? { agentPlan: plan } : {}),
+    });
+
+  test("history is refused with the plan, not a rate limit", async () => {
+    const { data } = fakeData({ settledCards: async () => [row()] });
+    for (const plan of [undefined, "free", "anonymous"] as const) {
+      const res = await asPlan("/v1/settled-card?format=csv", data, plan);
+      expect(res.status).toBe(402);
+      const body = (await res.json()) as { error: string; upgrade: string };
+      expect(body.error).toBe("upgrade_required");
+      expect(body.upgrade).toContain("/member/membership");
+    }
+  });
+
+  test("a paid key reads a range, and the response names the range it read", async () => {
+    const seen: unknown[] = [];
+    const { data } = fakeData({
+      settledCards: async (options) => {
+        seen.push(options);
+        return [row()];
+      },
+    });
+    const res = await asPlan(
+      "/v1/settled-card?from=2026-09-01&to=2026-09-12&asset=btc",
+      data,
+      "api",
+    );
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { from: string; to: string; count: number };
+    expect(body).toMatchObject({ from: "2026-09-01", to: "2026-09-12", count: 1 });
+    expect(seen[0]).toMatchObject({
+      from: "2026-09-01",
+      to: "2026-09-12",
+      asset: "BTC",
+      limit: expect.any(Number),
+    });
+  });
+
+  test("CSV carries the figures and the ID, as a download", async () => {
+    const { data } = fakeData({ settledCards: async () => [row()] });
+    const res = await asPlan("/v1/settled-card?format=csv", data, "api");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("text/csv");
+    expect(res.headers.get("content-disposition")).toContain("settled-cards-");
+    const csv = await res.text();
+    const [header, first] = csv.split("\r\n");
+    expect(header).toContain("funding_net_usd");
+    expect(header).toContain("card_id");
+    expect(first).toContain("2026-09-12");
+    expect(first).toContain("391.77");
+  });
+
+  test("a window with no dates defaults to the last 30 run days", async () => {
+    const { data } = fakeData({ settledCards: async () => [row()] });
+    const res = await asPlan("/v1/settled-card?format=json", data, "api");
+    const body = (await res.json()) as { from: string; to: string };
+    expect(body.to).toBe("2026-09-12");
+    expect(body.from).toBe("2026-08-14");
+  });
+
+  test("a malformed or reversed window is refused, never widened", async () => {
+    const { data } = fakeData({ settledCards: async () => [row()] });
+    for (const path of [
+      "/v1/settled-card?from=2026-9-1",
+      "/v1/settled-card?from=2026-09-12&to=2026-09-01",
+      "/v1/settled-card?from=not-a-date",
+      "/v1/settled-card?format=xml",
+    ]) {
+      expect((await asPlan(path, data, "api")).status).toBe(400);
+    }
+  });
+});

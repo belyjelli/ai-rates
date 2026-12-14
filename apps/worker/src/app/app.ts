@@ -60,6 +60,7 @@ import { VENUE_BY_ID } from "../web/venues";
 import { whalesNearMark } from "../web/whale-map";
 import { whales, whaleVenueName } from "../web/whales";
 import { A2A_PATH, agentCard, handleA2a } from "./a2a";
+import { type Plan, upgradeUrl } from "./agent-access";
 import type { BetsSource } from "./bets";
 import {
   barHoursFor,
@@ -139,10 +140,14 @@ import {
 } from "./params";
 import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
+import type { SettledCard } from "./settled-card";
 import {
   type CardMiss,
   cardById,
   cardForAsset,
+  cardHistory,
+  cardHistoryRange,
+  cardsCsv,
   cardsList,
   parseCardAsset,
   parseCardClass,
@@ -150,6 +155,12 @@ import {
 
 export interface AppDeps {
   data: DataSource;
+  /**
+   * Which gate state the caller is in (app/agent-access.ts). Absent means anonymous. The card's
+   * history, bulk and CSV live on the paid plan, and this is what tells the route so; the rate
+   * limiter has already been applied above, in index.ts.
+   */
+  agentPlan?: Plan;
   now: () => number;
   log?: (message: string) => void;
   /**
@@ -2234,6 +2245,42 @@ async function settledCardsRequest(
     const result = await cardById(deps.data, id, now);
     return "error" in result ? cardMiss(result) : json(result, 200, 60);
   }
+
+  // History, bulk and CSV are the paid read. The current card, one by ID, and the ten-row list stay
+  // free: the stamp is the demo and the citation surface, and depth is what the plan sells.
+  const format = url.searchParams.get("format");
+  if (format !== null || url.searchParams.has("from") || url.searchParams.has("to")) {
+    if (deps.agentPlan !== "api") return upgradeRequired(url);
+    if (format !== null && format !== "json" && format !== "csv") {
+      return json({ error: "bad_request", detail: "format must be json or csv" }, 400, 0);
+    }
+    const range = cardHistoryRange(url.searchParams.get("from"), url.searchParams.get("to"), now);
+    if (!range) {
+      return json(
+        {
+          error: "bad_request",
+          detail: "from and to must be YYYY-MM-DD, with from on or before to",
+        },
+        400,
+        0,
+      );
+    }
+    const askedAsset = url.searchParams.get("asset");
+    const asset = askedAsset === null ? null : parseCardAsset(askedAsset);
+    if (askedAsset !== null && !asset) {
+      return json({ error: "bad_request", detail: "asset must be a ticker such as BTC" }, 400, 0);
+    }
+    const assetClass = parseCardClass(url.searchParams.get("class"));
+    if (assetClass === undefined) return badClass();
+    const cards = await cardHistory(
+      deps.data,
+      { ...(asset ? { asset } : {}), assetClass, ...range },
+      now,
+    );
+    if (format === "csv") return cardsCsvResponse(cards, range);
+    return json({ from: range.from, to: range.to, count: cards.length, cards }, 200, 60);
+  }
+
   const asked = url.searchParams.get("asset");
   if (asked === null) {
     const list = await cardsList(deps.data, VERIFIED_LIMIT, now);
@@ -2244,18 +2291,47 @@ async function settledCardsRequest(
     return json({ error: "bad_request", detail: "asset must be a ticker such as BTC" }, 400, 0);
   }
   const assetClass = parseCardClass(url.searchParams.get("class"));
-  if (assetClass === undefined) {
-    return json(
-      {
-        error: "bad_request",
-        detail: "class must be crypto, equity, commodity, index or fx",
-      },
-      400,
-      0,
-    );
-  }
+  if (assetClass === undefined) return badClass();
   const result = await cardForAsset(deps.data, asset, assetClass, now);
   return "error" in result ? cardMiss(result) : json(result, 200, 60);
+}
+
+function badClass(): Response {
+  return json(
+    { error: "bad_request", detail: "class must be crypto, equity, commodity, index or fx" },
+    400,
+    0,
+  );
+}
+
+/** A depth request from a caller whose plan does not include depth. 402, not 429: this is the plan. */
+function upgradeRequired(url: URL): Response {
+  return json(
+    {
+      error: "upgrade_required",
+      message:
+        "Settled card history, bulk and CSV are on the API plan. The free plan keeps the current card and the ten-row list.",
+      endpoint: url.pathname,
+      upgrade: upgradeUrl(),
+    },
+    402,
+    0,
+  );
+}
+
+function cardsCsvResponse(
+  cards: readonly SettledCard[],
+  range: { from: string; to: string },
+): Response {
+  return new Response(cardsCsv(cards), {
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="settled-cards-${range.from}-${range.to}.csv"`,
+      "cache-control": "public, max-age=60",
+      "x-robots-tag": "noindex, nofollow",
+      link: `<${SITE_ORIGIN}>; rel="canonical"`,
+    },
+  });
 }
 
 /** A miss, with 404 for "no such card" and 400 for a malformed request. */

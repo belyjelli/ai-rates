@@ -160,6 +160,112 @@ export function cardIsFresh(card: SettledCard): boolean {
   return card.freshness === "current" && card.kill.verdict === "pass";
 }
 
+/** The paid history read: at most this many cards in one answer. */
+export const CARD_HISTORY_MAX = 200;
+/** A history read with no dates is the last 30 run days. */
+export const CARD_HISTORY_DEFAULT_DAYS = 30;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The window of a history read. Absent bounds default to the last 30 run days; a malformed date or
+ * a reversed range is refused rather than silently widened, because a caller asking for "from
+ * December to January" should be told, not handed a year.
+ */
+export function cardHistoryRange(
+  from: string | null,
+  to: string | null,
+  now: number,
+): { from: string; to: string } | null {
+  const until = (to ?? new Date(now).toISOString().slice(0, 10)).trim();
+  const since = (
+    from ??
+    new Date(Date.parse(`${until}T00:00:00Z`) - (CARD_HISTORY_DEFAULT_DAYS - 1) * 86_400_000)
+      .toISOString()
+      .slice(0, 10)
+  ).trim();
+  if (!DAY.test(since) || !DAY.test(until)) return null;
+  const a = Date.parse(`${since}T00:00:00Z`);
+  const b = Date.parse(`${until}T00:00:00Z`);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a > b) return null;
+  return { from: since, to: until };
+}
+
+/** Every card in a window, newest run first. Paid: the free tier sees only the current one. */
+export async function cardHistory(
+  data: DataSource,
+  options: {
+    asset?: string;
+    assetClass?: AssetClass | null;
+    from: string;
+    to: string;
+    limit?: number;
+  },
+  now: number,
+): Promise<SettledCard[]> {
+  const rows = await readCardRows(data, {
+    ...options,
+    limit: Math.min(options.limit ?? CARD_HISTORY_MAX, CARD_HISTORY_MAX),
+  });
+  return rows.map((row) => buildSettledCard({ row, now }));
+}
+
+const CSV_COLUMNS = [
+  "run_day",
+  "asset",
+  "asset_class",
+  "long_venue",
+  "long_symbol",
+  "short_venue",
+  "short_symbol",
+  "days",
+  "size_usd_per_leg",
+  "funding_gross_usd",
+  "fees_usd",
+  "funding_net_usd",
+  "apr_gross_percent",
+  "apr_net_percent",
+  "win_rate_days",
+  "pair_stability",
+  "worst_leg_abs_apr",
+  "thinner_leg_oi_usd",
+  "missed_settlements",
+  "verdict",
+  "freshness",
+  "card_id",
+] as const;
+
+/** The history as CSV: one row per card-run, the same figures the JSON carries. */
+export function cardsCsv(cards: readonly SettledCard[]): string {
+  const rows = cards.map((card) => [
+    card.run_day,
+    card.pair.asset,
+    card.pair.asset_class,
+    card.pair.long.venue,
+    card.pair.long.symbol,
+    card.pair.short.venue,
+    card.pair.short.symbol,
+    card.settled_window.days,
+    card.settled_window.size_usd_per_leg,
+    card.print.funding_gross_usd,
+    card.print.fees_usd,
+    card.print.funding_net_usd,
+    card.print.apr_gross_percent,
+    card.print.apr_net_percent,
+    card.evidence.win_rate_days,
+    card.evidence.pair_stability,
+    card.evidence.worst_leg_abs_apr,
+    card.evidence.thinner_leg_oi_usd,
+    card.evidence.missed_settlements,
+    card.kill.verdict,
+    card.freshness,
+    card.card_id,
+  ]);
+  const cell = (value: unknown) =>
+    typeof value === "string" ? `"${value.replaceAll('"', '""')}"` : (value ?? "");
+  return `${[CSV_COLUMNS, ...rows].map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
+}
+
 /** The one plain sentence an MCP caller gets for a miss: it must say whether to trade. */
 export function cardMissMessage(miss: CardMiss): string {
   if (miss.error === "no_settled_card") {
