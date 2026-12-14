@@ -2,8 +2,9 @@ import type { Overview, SentimentDay, SentimentPoint } from "../app/data";
 import { SENTIMENT_WINDOW_KEYS, type SentimentParams, sentimentToQuery } from "../app/params";
 import { ageText, esc, formatApr, sentimentLabel, sentimentTone, since } from "./format";
 import { helpButton, helpPanel } from "./help";
-import { tr, trLabel } from "./i18n";
+import { tr, trLabel, trMsg } from "./i18n";
 import { layout } from "./layout";
+import { MONTHS } from "./slot-chart";
 
 /**
  * The score line, 0-100, banded. Rendered server-side like the backtest's equity curve
@@ -75,11 +76,11 @@ function dayLabel(score: number): string {
 }
 
 function dayText(day: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    timeZone: "UTC",
-  });
+  // Not `toLocaleDateString`: ICU data differs between runtimes, and en-GB's short September is
+  // "Sept" on some and "Sep" on others, which made this label a CI-only failure. MONTHS is the
+  // site's own list, translated in one place.
+  const date = new Date(`${day}T00:00:00Z`);
+  return `${String(date.getUTCDate()).padStart(2, "0")} ${trMsg(MONTHS[date.getUTCMonth()] ?? "")}`;
 }
 
 /**
@@ -130,9 +131,7 @@ function sentimentMapSection(
     const date = new Date(gridStart + col * 7 * DAY_MS);
     const month = date.getUTCMonth();
     if (month !== lastMonth) {
-      months.push(
-        `<span style="left:${col * 19}px">${date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>`,
-      );
+      months.push(`<span style="left:${col * 19}px">${trMsg(MONTHS[month] ?? "")}</span>`);
       lastMonth = month;
     }
   }
