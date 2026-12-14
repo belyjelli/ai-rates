@@ -39,6 +39,16 @@ export interface Release {
  */
 export const CHANGELOG: readonly Release[] = [
   {
+    date: "2026-12-14",
+    title: "A keyed API, published access terms, and demand we can count",
+    changes: [
+      "The busiest data endpoints now answer an over-limit caller with a key instead of a bare error. Anonymous callers get 60 requests a minute, a free key 120, and an API or capital plan 600. The reply names the limit, links a key pre-filled for that endpoint and shows the upgrade path, so a heavy user is converted rather than turned away.",
+      "Access, under Resources in the footer, publishes the rules in one place: what each plan gets, how a key is issued and what is measured. The same answers are at /access.md for an agent, and the page is linked from the API docs, the agents guide and every over-limit reply. A customer can read the terms before signing up, and a diligence reader can check them without asking.",
+      "Every /v1 call is now reported to GA4 with its plan and session kind, so the API’s demand is counted rather than estimated. The first pull will separate anonymous, free-key and paid use: the figure that shows whether agents are adopting the data, and the one an investor can follow as it grows.",
+      "Press releases has its own page in the footer’s company column: the running commit with when it was built and deployed, then the release history newest first. It replaces the changelog at the foot of About and gives press, partners and investors one address to cite.",
+    ],
+  },
+  {
     date: "2026-12-02",
     title: "Funding rates and liquidations by exchange",
     changes: [
