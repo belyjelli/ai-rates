@@ -1822,6 +1822,13 @@ export interface DataSource {
     /** Inclusive UTC run-day range for the paid history read. */
     from?: string;
     to?: string;
+    /**
+     * Rank rows that clear the published bar above the rest, before net funding. Used by the card
+     * list only: with hundreds of pairs a night, the ten highest net funding are usually the ones
+     * the bar rejects, so a plain net ordering would show a page of failures while a dozen pairs
+     * passed. The bar's numbers are parameters from HEADLINE_BAR, not literals here.
+     */
+    verifiedFirst?: boolean;
     limit: number;
   }): Promise<VerifiedPair[]>;
   /**
@@ -3368,7 +3375,7 @@ export function createDataSource(
       return [...rows];
     },
 
-    async settledCards({ asset, assetClass, runDay, from, to, limit }) {
+    async settledCards({ asset, assetClass, runDay, from, to, verifiedFirst, limit }) {
       const sql = connect();
       // One run by default, never a mix: the same rule verifiedPairs follows. `runDay` checks a card
       // ID against the night it was issued; `from`/`to` is the paid history read and is the only
@@ -3380,12 +3387,23 @@ export function createDataSource(
             ? sql`run_day BETWEEN ${from ?? "1970-01-01"}::date
                              AND ${to ?? "9999-12-31"}::date`
             : sql`run_day = (SELECT max(run_day) FROM market_pair_backtests)`;
+      // The bar is applied in SQL only to ORDER, never to filter: a rejected pair is still a card,
+      // and it must still be able to say why it failed. `net_funding_usd > 0` is the gross
+      // approximation of pays-round-trip here; the exact check runs on the built card.
+      const order = verifiedFirst
+        ? sql`ORDER BY (thinner_leg_oi_usd >= ${HEADLINE_BAR.minThinnerLegOiUsd}
+                        AND worst_leg_abs_apr < ${HEADLINE_BAR.maxWorstLegAbsApr}
+                        AND pair_stability >= ${HEADLINE_BAR.minPairStability}
+                        AND missed_settlements = 0
+                        AND net_funding_usd > 0) DESC NULLS LAST,
+                      net_funding_usd DESC, asset, asset_class`
+        : sql`ORDER BY run_day DESC, net_funding_usd DESC, asset, asset_class`;
       const rows = await sql<VerifiedPair[]>`
         SELECT * FROM market_pair_backtests
         WHERE ${when}
           ${asset !== undefined ? sql`AND upper(asset) = ${asset.toUpperCase()}` : sql``}
           ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
-        ORDER BY run_day DESC, net_funding_usd DESC, asset, asset_class
+        ${order}
         LIMIT ${limit}`;
       return [...rows];
     },

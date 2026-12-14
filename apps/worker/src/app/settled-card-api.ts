@@ -97,7 +97,9 @@ export async function cardsList(
   limit: number,
   now: number,
 ): Promise<{ run_day: string | null; cards: SettledCard[] }> {
-  const rows = await readCardRows(data, { limit });
+  // The bar is applied in SQL so the limit picks from the passing pairs first; fetching by net and
+  // sorting afterwards would still only ever see the top ten, which is the set the bar rejects.
+  const rows = await readCardRows(data, { limit, verifiedFirst: true });
   const cards = rows.map((row) => buildSettledCard({ row, now }));
   // Usable evidence first. The SQL order is by net funding, which is the right ranking for
   // /v1/verified but the wrong lead here: an agent that reads only the first card would meet a
