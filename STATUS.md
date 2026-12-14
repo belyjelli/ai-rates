@@ -14,9 +14,9 @@ never read the posts. The column is now joined in SQL and split in `app/mentions
 version `0a9ccc14`); the catch also logs its cause. Checked against the real Hyperdrive before the
 deploy: BTC 42/42, NVDA 45/45, XAU 5/5, times and tickers exact and newest first.
 
-Still open: the Worker holds an unused `MENTIONS_CSV_URL` secret from the CSV era. The code no
-longer reads it and the sheet link now lives only in the collector's `deploy/.env`, so it is safe to
-delete (`wrangler secret delete MENTIONS_CSV_URL --name airates`).
+The Worker's unused `MENTIONS_CSV_URL` secret, a leftover from the CSV era, was deleted on
+2026-12-14. The sheet link now lives only in the collector's `deploy/.env`; the collector's job still
+reads it and writes the table (116 posts every five minutes).
 
 ## 2026-12-14 · the settled card: the print an agent must carry (built, not deployed)
 
