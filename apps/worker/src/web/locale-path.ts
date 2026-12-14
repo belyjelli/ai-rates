@@ -16,7 +16,7 @@
  * Only translated pages get prefixes. The legal pages, the changelog, the API docs and the agent pages
  * stay in English, so their prefixed addresses are sent to the English one.
  */
-import { DEFAULT_LOCALE, LOCALE_INFO, LOCALES, type Locale, parseLocale } from "./i18n";
+import { DEFAULT_LOCALE, LOCALE_INFO, LOCALES, type Locale, parseLocale, safeBack } from "./i18n";
 import { SITE_ORIGIN } from "./layout";
 
 /** First path segments of the translated pages ("" is the homepage). */
@@ -80,7 +80,9 @@ export function routeLocale(request: Request): LocaleRoute | null {
   const split = splitLocalePath(url.pathname);
   if (!split) return null;
   if (split.locale === DEFAULT_LOCALE || localizedPath(split.locale, split.path) === split.path) {
-    const location = `${split.path}${url.search}`;
+    // `/en//evil.example` must not become `Location: //evil.example`: a client-supplied path is
+    // checked with the same local-path rule the language switch uses, and unsafe input lands home.
+    const location = safeBack(`${split.path}${url.search}`);
     return {
       kind: "redirect",
       response: new Response(null, {
@@ -115,7 +117,7 @@ export function localizeSwitch(response: Response, request: Request): Response {
   const bare = splitLocalePath(pathname)?.path ?? pathname;
   const next = `${localizedPath(locale, bare)}${query}${hash ? `#${hash}` : ""}`;
   const headers = new Headers(response.headers);
-  headers.set("location", next);
+  headers.set("location", safeBack(next));
   return new Response(null, { status: response.status, headers });
 }
 

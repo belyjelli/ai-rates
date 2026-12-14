@@ -126,7 +126,7 @@ export const assetClassLabel = (assetClass: AssetClass) => trMsg(ASSET_CLASS_LAB
 const assetPath = (asset: string, assetClass: AssetClass) =>
   assetClass === "crypto"
     ? encodeURIComponent(asset)
-    : `${assetClass}/${encodeURIComponent(asset)}`;
+    : `${encodeURIComponent(assetClass)}/${encodeURIComponent(asset)}`;
 export const assetHref = (asset: string, assetClass: AssetClass) =>
   `/markets/asset/${assetPath(asset, assetClass)}`;
 export const pairHref = (asset: string, assetClass: AssetClass) =>
@@ -303,7 +303,7 @@ function spreadsAgentBrief(
             .slice(0, 25)
             .map((p) => [
               `<a href="${assetHref(p.asset, p.asset_class)}">${esc(p.asset)}</a>`,
-              p.asset_class,
+              esc(p.asset_class),
               `${esc(venueName(p.long_venue_id))} ${esc(p.long_symbol)}`,
               formatApr(p.long_apr),
               `${esc(venueName(p.short_venue_id))} ${esc(p.short_symbol)}`,
@@ -1760,7 +1760,7 @@ function statusBody(data: {
 <td class="num">${formatPriceRatio(c.price_ratio)}</td>
 <td class="num">${corr}</td>
 <td class="num dim">${c.shared_minutes.toLocaleString("en-US")}</td>
-<td><span class="st vd-${c.verdict}" title="${esc(VERDICT_TITLE[c.verdict])}">${c.verdict}</span></td>
+<td><span class="st vd-${esc(c.verdict)}" title="${esc(VERDICT_TITLE[c.verdict])}">${esc(c.verdict)}</span></td>
 </tr>`;
     })
     .join("");

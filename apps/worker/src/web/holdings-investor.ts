@@ -1,6 +1,6 @@
 import type { Overview } from "../app/data";
 import type { PortfolioHolding, PortfolioPage, PortfolioPeriod } from "../app/holdings-data";
-import { esc, formatUsd } from "./format";
+import { esc, formatUsd, safeHttpHref } from "./format";
 import {
   addressRule,
   COPY_SCRIPT,
@@ -65,8 +65,11 @@ function holdingLink(h: PortfolioHolding): string {
 function overviewSection(p: PortfolioPage): string {
   const rows: [string, string][] = [];
   for (const s of p.socials.filter((s) => s.platform === "x")) {
+    const href = safeHttpHref(s.url);
     const parts = [
-      `<a href="${esc(s.url)}" rel="noopener" target="_blank">@${esc(s.handle)}</a>`,
+      href
+        ? `<a href="${href}" rel="noopener" target="_blank">@${esc(s.handle)}</a>`
+        : `@${esc(s.handle)}`,
       s.account_id ? `<span class="dim">${tr("id {id}", { id: esc(s.account_id) })}</span>` : "",
       s.followers !== null
         ? `${tr("{n} followers", { n: followersText(s.followers) })}${s.as_of ? ` <span class="dim">(${dayText(s.as_of)})</span>` : ""}`
@@ -95,10 +98,13 @@ function overviewSection(p: PortfolioPage): string {
     rows.push([tr("Reporting period"), dayText(s.period)]);
     rows.push([tr("Filing date"), dayText(s.filed_on)]);
     const latest = p.history.find((h) => h.period === s.period);
-    const docs = (latest?.filings ?? []).map(
-      (f) =>
-        `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.form)}${f.amendment_type ? ` (${esc(amendmentLabel(f.amendment_type))})` : ""}</a> <span class="dim">${dayText(f.filed_on)}</span>`,
-    );
+    const docs = (latest?.filings ?? []).map((f) => {
+      const href = safeHttpHref(f.url);
+      const label = `${esc(f.form)}${f.amendment_type ? ` (${esc(amendmentLabel(f.amendment_type))})` : ""}`;
+      return `${
+        href ? `<a href="${href}" rel="noopener" target="_blank">${label}</a>` : label
+      } <span class="dim">${dayText(f.filed_on)}</span>`;
+    });
     const edgar = p.ciks.map(
       (cik) =>
         `<a href="${esc(edgarHref(cik))}" rel="noopener" target="_blank">${tr("every 13F on EDGAR (CIK {cik})", { cik: esc(cik) })}</a>`,
@@ -321,10 +327,14 @@ function historySection(history: readonly PortfolioPeriod[]): string {
   const rows = filed
     .map((h) => {
       const docs = h.filings
-        .map(
-          (f) =>
-            `<a href="${esc(f.url)}" rel="noopener" target="_blank">${esc(f.form)}</a>${f.amendment_type ? ` <span class="dim">${esc(amendmentLabel(f.amendment_type))}</span>` : ""}`,
-        )
+        .map((f) => {
+          const href = safeHttpHref(f.url);
+          const form = esc(f.form);
+          const amendment = f.amendment_type
+            ? ` <span class="dim">${esc(amendmentLabel(f.amendment_type))}</span>`
+            : "";
+          return `${href ? `<a href="${href}" rel="noopener" target="_blank">${form}</a>` : form}${amendment}`;
+        })
         .join(" · ");
       return `<tr><td>${dayText(h.period)}</td><td>${dayText(h.filed_on)}</td><td>${docs || '<span class="dim">–</span>'}</td><td class="num">${formatUsd(h.value_usd)}</td><td class="num">${pctCell(h.value_change_pct)}</td><td class="num">${h.turnover_pct === null ? '<span class="dim">–</span>' : `${h.turnover_pct.toFixed(1)}%`}</td><td class="num">${h.positions}</td><td class="num">${h.new_positions}</td><td class="num">${h.closed_positions}</td></tr>`;
     })

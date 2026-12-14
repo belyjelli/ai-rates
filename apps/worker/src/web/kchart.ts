@@ -1,5 +1,6 @@
 import type { CvdBar } from "../app/data";
 import { KC_PAGE_BARS, TAKER_FLOW_DAYS } from "../app/params";
+import { esc } from "./format";
 import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
 import { LWC_SOURCE, LWC_VERSION } from "./lwc.generated";
@@ -196,7 +197,7 @@ export function kchartData(payload: KChartPayload): string {
     etfIn: tr("Spot ETF net inflow"),
     etfOut: tr("Spot ETF net outflow"),
     etfCounted: tr("Counted: {funds}. Not read: {missing}, whose issuers block automated reads.", {
-      funds: (payload.etf?.funds ?? []).join(", "),
+      funds: (payload.etf?.funds ?? []).map(esc).join(", "),
       missing: ETF_NOT_READ.join(", "),
     }),
     etfKey: tr("pins: spot ETF net flow per trade day, at the 4 pm New York NAV"),
@@ -228,6 +229,7 @@ export const KCHART_SCRIPT = `(() => {
   const price = ${slotPrice};
   const pct = ${slotPct};
   const signed = (v) => (v > 0 ? "+" : "") + usd(v);
+  const escH = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const zone = (ms) => (window.airratesZone ? window.airratesZone(ms) : 0);
   let lib = null;
   const load = () => lib || (lib = new Promise((ok, no) => {
@@ -349,8 +351,8 @@ export const KCHART_SCRIPT = `(() => {
       const count = part ? w.etfReported.replace("{n}", () => String(funds.length)).replace("{total}", () => String(funds.length + pending.length)) : "";
       const head = part ? (total >= 0 ? w.etfInSoFar : w.etfOutSoFar) : total >= 0 ? w.etfIn : w.etfOut;
       const tone = part ? "kc-pin-sofar" : total >= 0 ? "kc-up" : "kc-down";
-      const rows = funds.map(([f, v]) => '<tr><th>' + f + '</th><td class="' + (v >= 0 ? "kc-up" : "kc-down") + '">' + signed(v) + "</td></tr>").join("");
-      el.innerHTML = w.etfIcon + '<span class="kc-pin-tip" role="tooltip"><b>' + head + ' <span class="' + tone + '">' + signed(total) + "</span></b><span class='kc-pin-when'>" + when + "</span>" + (part ? "<span class='kc-pin-when'>" + count + "</span>" : "") + "<table>" + rows + "</table>" + (part ? '<span class="kc-pin-note">' + w.etfPending.replace("{funds}", () => pending.join(", ")) + "</span>" : "") + '<span class="kc-pin-note">' + w.etfCounted + "</span></span>";
+      const rows = funds.map(([f, v]) => '<tr><th>' + escH(f) + '</th><td class="' + (v >= 0 ? "kc-up" : "kc-down") + '">' + signed(v) + "</td></tr>").join("");
+      el.innerHTML = w.etfIcon + '<span class="kc-pin-tip" role="tooltip"><b>' + head + ' <span class="' + tone + '">' + signed(total) + "</span></b><span class='kc-pin-when'>" + when + "</span>" + (part ? "<span class='kc-pin-when'>" + count + "</span>" : "") + "<table>" + rows + "</table>" + (part ? '<span class="kc-pin-note">' + w.etfPending.replace("{funds}", () => pending.map(escH).join(", ")) + "</span>" : "") + '<span class="kc-pin-note">' + w.etfCounted + "</span></span>";
       el.setAttribute("aria-label", head + " " + signed(total) + ", " + when + (part ? ", " + count : ""));
       el.hidden = true;
       st.pins.append(el);

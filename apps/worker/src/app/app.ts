@@ -2278,7 +2278,9 @@ async function settledCardsRequest(
       now,
     );
     if (format === "csv") return cardsCsvResponse(cards, range);
-    return json({ from: range.from, to: range.to, count: cards.length, cards }, 200, 60);
+    // Paid content: never store on the shared edge cache, where an anonymous request for the same
+    // URL would be served this response before the plan check (index.ts / app/edge-cache.ts).
+    return json({ from: range.from, to: range.to, count: cards.length, cards }, 200, 0);
   }
 
   const asked = url.searchParams.get("asset");
@@ -2327,7 +2329,7 @@ function cardsCsvResponse(
     headers: {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": `attachment; filename="settled-cards-${range.from}-${range.to}.csv"`,
-      "cache-control": "public, max-age=60",
+      "cache-control": "private, no-store",
       "x-robots-tag": "noindex, nofollow",
       link: `<${SITE_ORIGIN}>; rel="canonical"`,
     },

@@ -9,6 +9,7 @@ import {
   runDayKey,
   sha256HexSync,
 } from "./settled-card";
+import { cardsCsv } from "./settled-card-api";
 
 const NOW = Date.parse("2026-12-14T12:00:00Z");
 
@@ -43,6 +44,17 @@ describe("the card's digest", () => {
     for (const input of cases) {
       expect(sha256HexSync(input)).toBe(createHash("sha256").update(input).digest("hex"));
     }
+  });
+});
+
+describe("the card CSV", () => {
+  test("neutralizes a spreadsheet formula in an exchange-provided string field", () => {
+    const card = buildSettledCard({
+      row: row({ long_symbol: '=HYPERLINK("https://evil.example")' }),
+      now: NOW,
+    });
+    const csv = cardsCsv([card]);
+    expect(csv).toContain('"\'=HYPERLINK(""https://evil.example"")"');
   });
 });
 

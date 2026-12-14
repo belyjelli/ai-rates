@@ -53,6 +53,20 @@ describe("language addresses", () => {
     expect(routeLocale(new Request("https://airrates.net/rates"))).toBeNull();
   });
 
+  test("an embedded // cannot turn a locale redirect into an off-site redirect", () => {
+    for (const path of [
+      "/en//evil.example/x",
+      "/en///evil.example",
+      "/en//evil.example?x=1",
+      "/en/\\\\evil.example",
+    ]) {
+      const route = routeLocale(new Request(`https://airrates.net${path}`));
+      expect(route?.kind).toBe("redirect");
+      if (route?.kind !== "redirect") throw new Error("no redirect");
+      expect(route.response.headers.get("location")).toBe("/");
+    }
+  });
+
   test("the language switch lands on the page's address in the new language", () => {
     const switched = (to: string, back: string) =>
       localizeSwitch(
@@ -65,6 +79,10 @@ describe("language addresses", () => {
     expect(switched("en", "/ru/rates")).toBe("/rates");
     expect(switched("ja", "/")).toBe("/ja");
     expect(switched("de", "/about")).toBe("/about");
+    // A prefixed path carrying an embedded // is stripped to //evil.example by the prefix removal;
+    // the final redirect must not leave the site.
+    expect(switched("en", "/en//evil.example/x")).toBe("/");
+    expect(switched("en", "/a\\b")).toBe("/");
   });
 
   test("links to translated pages take the prefix; others, and absolute links, do not", () => {

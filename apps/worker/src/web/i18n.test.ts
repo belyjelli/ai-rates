@@ -274,7 +274,14 @@ describe("languageSwitch", () => {
   });
 
   test("never redirects off the site", () => {
-    for (const back of ["//evil.example/x", "/\\evil.example", "https://evil.example", "x", ""]) {
+    for (const back of [
+      "//evil.example/x",
+      "/\\evil.example",
+      "/ok\\evil.example",
+      "https://evil.example",
+      "x",
+      "",
+    ]) {
       expect(go(`/lang/en?back=${encodeURIComponent(back)}`)?.headers.get("location")).toBe("/");
     }
   });

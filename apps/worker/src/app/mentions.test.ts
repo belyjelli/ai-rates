@@ -7,6 +7,7 @@ import {
   type MentionEvent,
   mentionAsset,
   mentionsFor,
+  safeMentionUrl,
   timelineEntries,
 } from "./mentions";
 import { MENTIONS_DAYS, MENTIONS_PATH } from "./params";
@@ -38,6 +39,28 @@ describe("the asset aliases", () => {
     expect(mentionsFor(events, "BTC").map((e) => e.id)).toEqual(["1"]);
     expect(mentionsFor(events, "CL").map((e) => e.id)).toEqual(["2"]);
     expect(mentionsFor(events, "XAU")).toEqual([]);
+  });
+});
+
+describe("the post URL", () => {
+  test("only an https X/Twitter link is kept; dangerous schemes and other hosts are dropped", () => {
+    expect(safeMentionUrl("https://x.com/WatcherGuru/status/1")).toBe(
+      "https://x.com/WatcherGuru/status/1",
+    );
+    expect(safeMentionUrl("https://twitter.com/WatcherGuru/status/1")).toBe(
+      "https://twitter.com/WatcherGuru/status/1",
+    );
+    for (const url of [
+      "javascript:alert(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "http://x.com/WatcherGuru/status/1",
+      "https://evil.example/WatcherGuru/status/1",
+      "not a url",
+      "",
+      null,
+    ]) {
+      expect(safeMentionUrl(url)).toBeNull();
+    }
   });
 });
 

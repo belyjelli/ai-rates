@@ -21,6 +21,20 @@ const TRACKING =
  * copy (URLSearchParams would re-encode it: `a=BTC/USDT` back as `a=BTC%2FUSDT`, a different key).
  */
 export function withoutTracking(url: URL): URL | null {
+  return withoutMatching(url, (name) => TRACKING.test(name));
+}
+
+/**
+ * Internal cache-key parameters (`__cta`, `__lang`, `__live`, `__member`) are added by this Worker
+ * after an incoming request is read. Letting a client send one is a cache-key collision: a normal
+ * request could hit the cached copy of a paid or member response, or poison the cache for a member.
+ * Strip every double-underscore parameter before routing or caching; no route reads one.
+ */
+export function withoutReservedParams(url: URL): URL | null {
+  return withoutMatching(url, (name) => name.startsWith("__"));
+}
+
+function withoutMatching(url: URL, matches: (name: string) => boolean): URL | null {
   const parts = url.search.replace(/^\?/, "").split("&");
   const kept = parts.filter((part) => {
     const name = part.split("=")[0] ?? "";
@@ -28,9 +42,9 @@ export function withoutTracking(url: URL): URL | null {
     try {
       decoded = decodeURIComponent(name.replace(/\+/g, " "));
     } catch {
-      // A malformed escape is not a tracking parameter's name.
+      // A malformed escape is not a parameter's name.
     }
-    return !TRACKING.test(decoded);
+    return !matches(decoded);
   });
   if (kept.length === parts.length) return null;
   const plain = new URL(url);

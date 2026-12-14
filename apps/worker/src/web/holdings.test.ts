@@ -324,6 +324,17 @@ describe("wallets", () => {
     expect(html).not.toContain("SPAM");
   });
 
+  test("evidence links only keep http(s) URLs; a script URL is rendered as plain text", () => {
+    const html = walletTable([
+      wallet({ evidence_url: "javascript:alert(1)" }),
+      wallet({ label: "bad data", evidence_url: "data:text/html,<script>alert(1)</script>" }),
+    ]);
+    expect(html).not.toContain('href="javascript:');
+    expect(html).not.toContain('href="data:text/html');
+    expect(html).not.toContain("<script");
+    expect(html).toContain("ENS name");
+  });
+
   test("Satoshi's set is a set of outputs, not an address link", () => {
     const html = walletTable([
       wallet({
@@ -492,6 +503,29 @@ describe("the investor page", () => {
     expect(html).toContain("Aug 14, 2026");
     expect(html).toContain("primary_doc.xml");
     expect(html).toContain("CIK=0001067983");
+  });
+
+  test("social and filing URLs with dangerous schemes are rendered without links", () => {
+    const unsafe = investorPage({
+      page: {
+        ...PAGE,
+        socials: PAGE.socials.map((s) => ({ ...s, url: "javascript:alert(1)" })),
+        history: PAGE.history.map((h) => ({
+          ...h,
+          filings: h.filings.map((f) => ({
+            ...f,
+            url: "data:text/html,<script>alert(1)</script>",
+          })),
+        })),
+      },
+      overview: null,
+      now: NOW,
+    });
+    expect(unsafe).not.toContain('href="javascript:');
+    expect(unsafe).not.toContain('href="data:text/html');
+    expect(unsafe).not.toContain("<script>alert");
+    expect(unsafe).toContain("@WarrenBuffett");
+    expect(unsafe).toContain("13F-HR");
   });
 
   test("the summary tiles and the performance table", () => {

@@ -11,7 +11,7 @@ import type {
 } from "../app/holdings-data";
 import { agentBrief, agentTable } from "./agent-brief";
 import { lazyPlaceholder } from "./chart-skeleton";
-import { esc, formatUsd } from "./format";
+import { esc, formatUsd, safeHttpHref } from "./format";
 import { HOLDINGS_CHART_CSS, sparkline } from "./holdings-charts";
 import { signedPct, signedUsd } from "./holdings-rank";
 import { RICH_LIST_CSS, RICH_SWAP_SCRIPT, richListPanel, richPanelHref } from "./holdings-richlist";
@@ -267,7 +267,11 @@ export function walletTable(wallets: readonly PortfolioWallet[]): string {
         .slice(0, 4)
         .map((c) => `${esc(securityTicker(c.security))} ${formatUsd(c.value_usd)}`)
         .join(" · ");
-      return `<tr><td>${esc(chainName(w.chain))}</td><td>${where}</td><td>${esc(w.label)}</td><td><a href="${esc(w.evidence_url)}" rel="noopener" target="_blank">${esc(evidenceLabel(w.evidence))}</a></td><td>${esc(confidenceLabel(w.confidence))}</td><td class="num">${formatUsd(w.value_usd)}</td><td class="hd-coins">${coins || '<span class="dim">–</span>'}</td></tr>`;
+      const evidenceHref = safeHttpHref(w.evidence_url);
+      const evidence = evidenceHref
+        ? `<a href="${evidenceHref}" rel="noopener" target="_blank">${esc(evidenceLabel(w.evidence))}</a>`
+        : `<span>${esc(evidenceLabel(w.evidence))}</span>`;
+      return `<tr><td>${esc(chainName(w.chain))}</td><td>${where}</td><td>${esc(w.label)}</td><td>${evidence}</td><td>${esc(confidenceLabel(w.confidence))}</td><td class="num">${formatUsd(w.value_usd)}</td><td class="hd-coins">${coins || '<span class="dim">–</span>'}</td></tr>`;
     })
     .join("");
   return `<div class="sheet-wrap"><table class="sheet"><thead><tr><th>${trLabel("chain")}</th><th>${trLabel("address")}</th><th>${trLabel("label")}</th><th>${trLabel("evidence")}</th><th>${trLabel("confidence")}</th><th class="num">${trLabel("value")}</th><th>${trLabel("largest coins")}</th></tr></thead><tbody>${body}</tbody></table></div>`;

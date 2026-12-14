@@ -11,6 +11,21 @@ export function esc(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
+/**
+ * An escaped href only for a well-formed http(s) URL; null for `javascript:`, `data:`, relative or
+ * malformed values. `esc()` alone stops attribute breakout but not a dangerous URL scheme.
+ */
+export function safeHttpHref(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  } catch {
+    return null;
+  }
+  return esc(url);
+}
+
 /** APR in percent: "+12.3%", "−0.55%", "+120%". Fewer decimals as the magnitude grows. */
 export function formatApr(apr: number | null): string {
   if (apr === null || !Number.isFinite(apr)) return "–";

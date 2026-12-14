@@ -89,7 +89,7 @@ import { floorLabel, WM_BAND_CSS, WM_BAND_SCRIPT, whalePanel, whalesNearMark } f
 const assetPathFor = (asset: string, assetClass: AssetClass | null) =>
   assetClass === null || assetClass === "crypto"
     ? encodeURIComponent(asset)
-    : `${assetClass}/${encodeURIComponent(asset)}`;
+    : `${encodeURIComponent(assetClass)}/${encodeURIComponent(asset)}`;
 
 import { LIVE_LIQUIDATION_VENUES } from "./liquidation-feeds";
 import { exchangeHref, venueName } from "./venues";
@@ -1568,7 +1568,7 @@ function memberPitch(id: MemberPanel, asset: string | null): { title: string; te
       title:
         asset === null
           ? tr("The odds of reaching each price")
-          : tr("{asset}: the odds of reaching each price", { asset }),
+          : tr("{asset}: the odds of reaching each price", { asset: esc(asset) }),
       text: tr(
         "How far the price can plausibly get in 4 hours, 6 hours, a day and a week: the chance it touches each level, sized from its own measured volatility, beside the levels where positions were liquidated and what each liquidation theory reads.",
       ),
@@ -1595,7 +1595,7 @@ function memberPitch(id: MemberPanel, asset: string | null): { title: string; te
       title:
         asset === null
           ? tr("30- and 90-day history")
-          : tr("{asset} over 30 and 90 days", { asset }),
+          : tr("{asset} over 30 and 90 days", { asset: esc(asset) }),
       text: tr(
         "Every day's longs and shorts liquidated over the last 30 or 90 days, each day as a share of the open interest on the same exchanges, and the heaviest days ranked.",
       ),
@@ -2858,7 +2858,7 @@ export function liquidationsAgentBrief(data: LiquidationView & { overview: Overv
     }
     if (one) {
       parts.push(
-        `<p>${esc(one.asset)} (${one.asset_class}) in the last ${window}: ${money(one.notional_usd)} liquidated on ${count(one.venues, "exchange")} in ${count(one.events, "liquidation")}, longs ${money(one.long_usd)} (${share(one.long_usd, one.long_usd + one.short_usd)}), shorts ${money(one.short_usd)} (${share(one.short_usd, one.long_usd + one.short_usd)}).</p>`,
+        `<p>${esc(one.asset)} (${esc(one.asset_class)}) in the last ${window}: ${money(one.notional_usd)} liquidated on ${count(one.venues, "exchange")} in ${count(one.events, "liquidation")}, longs ${money(one.long_usd)} (${share(one.long_usd, one.long_usd + one.short_usd)}), shorts ${money(one.short_usd)} (${share(one.short_usd, one.long_usd + one.short_usd)}).</p>`,
       );
     }
     if (data.whaleSummary || (data.whales && data.whales.length > 0)) {
@@ -2901,7 +2901,7 @@ export function liquidationsAgentBrief(data: LiquidationView & { overview: Overv
           ["Asset", "Class", "Liquidated", "Longs", "Shorts", "Liquidations", "Exchanges"],
           top.map((entry) => [
             link(entry),
-            entry.asset_class,
+            esc(entry.asset_class),
             money(entry.notional_usd),
             money(entry.long_usd),
             money(entry.short_usd),

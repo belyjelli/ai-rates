@@ -72,6 +72,24 @@ export type TimelineEntry =
 /** randomToken(32) on the member site: 43 base64url characters. */
 const PASS = /^[A-Za-z0-9_-]{43}$/;
 
+/** The row's link is shown only when it is an https URL on X/Twitter; anything else is no link. */
+export function safeMentionUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase();
+    return host === "x.com" ||
+      host.endsWith(".x.com") ||
+      host === "twitter.com" ||
+      host.endsWith(".twitter.com")
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Names the collector's source sheet uses for an asset that this site charts under another symbol.
  * A ticker is matched as it is written, with the "$" a post puts in front of it dropped; these are
@@ -158,7 +176,7 @@ export async function readMentions(
       at: row.at,
       handler: row.handler,
       content: row.content,
-      url: row.url,
+      url: safeMentionUrl(row.url),
       tickers: row.tickers ? row.tickers.split(",") : [],
     }));
   } finally {

@@ -278,8 +278,13 @@ export function cardsCsv(cards: readonly SettledCard[]): string {
     card.freshness,
     card.card_id,
   ]);
-  const cell = (value: unknown) =>
-    typeof value === "string" ? `"${value.replaceAll('"', '""')}"` : (value ?? "");
+  const cell = (value: unknown) => {
+    if (typeof value !== "string") return value ?? "";
+    // Spreadsheet formula injection: a quoted CSV field starting with =, +, -, @, tab or CR can
+    // still be evaluated when opened in Excel/Sheets. Prefix it with an apostrophe.
+    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
   return `${[CSV_COLUMNS, ...rows].map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
 }
 

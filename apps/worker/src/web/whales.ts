@@ -454,7 +454,7 @@ function whaleChart(data: {
         lived: durationText(end - start),
       });
       const py = y(wallY(w, step)).toFixed(2);
-      return `<a href="${data.replayLink(w)}" aria-label="${esc(tip)}"><line class="wh-wall wh-${w.side} wh-${w.status}" x1="${x(start).toFixed(2)}" x2="${x(end).toFixed(2)}" y1="${py}" y2="${py}" style="stroke-width:${width.toFixed(2)}px"><title>${esc(tip)}</title></line></a>`;
+      return `<a href="${data.replayLink(w)}" aria-label="${esc(tip)}"><line class="wh-wall wh-${esc(w.side)} wh-${esc(w.status)}" x1="${x(start).toFixed(2)}" x2="${x(end).toFixed(2)}" y1="${py}" y2="${py}" style="stroke-width:${width.toFixed(2)}px"><title>${esc(tip)}</title></line></a>`;
     })
     .join("");
 
@@ -491,7 +491,7 @@ function whaleChart(data: {
           fills: fillsText(t.fills),
           time: "{t}",
         }) + (t.taker ? ` · ${tr("taker {address}", { address: shortAddress(t.taker) })}` : "");
-      return `<span class="wh-trade wh-${t.side}" style="left:${(x(t.traded_at.getTime()) / 10).toFixed(2)}%;top:${(y(t.price) / 10).toFixed(2)}%;width:${across.toFixed(1)}px;height:${across.toFixed(1)}px"${timeTitle(t.traded_at.getTime(), "when", template)}></span>`;
+      return `<span class="wh-trade wh-${esc(t.side)}" style="left:${(x(t.traded_at.getTime()) / 10).toFixed(2)}%;top:${(y(t.price) / 10).toFixed(2)}%;width:${across.toFixed(1)}px;height:${across.toFixed(1)}px"${timeTitle(t.traded_at.getTime(), "when", template)}></span>`;
     })
     .join("");
 
@@ -514,7 +514,7 @@ function whaleChart(data: {
       labelled.push(top);
       // A bucket is labelled at its middle, marked approximate: its range is in the tooltip.
       const at = step ? `~${formatPrice(wallY(w, step))}` : formatPrice(w.price);
-      return `<span class="wh-yr wh-${w.side}-t" style="top:${top.toFixed(2)}%">${formatUsd(wallUsd(w))} ${at}</span>`;
+      return `<span class="wh-yr wh-${esc(w.side)}-t" style="top:${top.toFixed(2)}%">${formatUsd(wallUsd(w))} ${at}</span>`;
     })
     .join("");
   const edge = (above: boolean) => {
@@ -527,7 +527,7 @@ function whaleChart(data: {
         const pct = last
           ? ` <span class="dim">${signedPct((price / last - 1) * 100, 1)}</span>`
           : "";
-        return `<span class="wh-${w.side}-t">${formatUsd(wallUsd(w))} ${step ? "~" : ""}${formatPrice(price)}${pct}</span>`;
+        return `<span class="wh-${esc(w.side)}-t">${formatUsd(wallUsd(w))} ${step ? "~" : ""}${formatPrice(price)}${pct}</span>`;
       });
     return list.length === 0
       ? ""
@@ -1005,7 +1005,7 @@ ${orderCells(w)}
 <td class="num">${formatUsd(w.peak_usd)}</td>
 <td class="num dim">${durationText(endMs - w.first_seen.getTime())}</td>
 <td class="num dim">${since(w.ended_at ?? w.last_seen, now)}</td>
-<td class="wh-${w.status}-t">${statusLabel(w.status)}</td>
+<td class="wh-${esc(w.status)}-t">${statusLabel(w.status)}</td>
 </tr>`;
     })
     .join("");

@@ -233,9 +233,10 @@ export function languageSwitch(request: Request): Response | null {
 /**
  * Only a path on this site: "/x", never "//evil.example" or "/\evil.example", which browsers read as
  * another host. Anything else returns home, so the switch can never be used as an open redirect.
+ * A backslash anywhere is refused too: browsers normalise it to a slash in special-scheme URLs.
  */
-function safeBack(back: string | null): string {
-  return back && /^\/(?![/\\])[^\s]*$/.test(back) ? back : "/";
+export function safeBack(back: string | null): string {
+  return back && /^\/(?![/\\])[^\s\\]*$/.test(back) ? back : "/";
 }
 
 /** The `back` a switch link carries: the page being read. The page script adds its query string. */

@@ -45,7 +45,7 @@ import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
 import { handleSentimentMap, readSentimentAccess, readSentimentDaily } from "./app/sentiment-map";
 import { sharedDataReads } from "./app/shared-data-cache";
-import { withoutTracking } from "./app/tracking-params";
+import { withoutReservedParams, withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
 import { ProbeDO } from "./probe/probe-do";
 import { handleProbe } from "./probe/routes";
@@ -183,10 +183,18 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function handle(
-  incoming: Request<unknown, IncomingRequestCfProperties>,
+  rawIncoming: Request<unknown, IncomingRequestCfProperties>,
   env: Env,
   ctx: ExecutionContext,
 ): Promise<Response> {
+  // Internal cache-key parameters are never accepted from a client (app/tracking-params.ts). A URL
+  // carrying one is the key a paid, live or member copy would be stored under; strip it before
+  // routing, entitlement checks and cache lookup. Built from the original so `cf` comes along.
+  const cleanUrl = withoutReservedParams(new URL(rawIncoming.url));
+  const incoming = (
+    cleanUrl ? new Request(cleanUrl.toString(), rawIncoming) : rawIncoming
+  ) as Request<unknown, IncomingRequestCfProperties>;
+
   // One host: www is sent to the bare address before anything is read or counted (app/canonical-host.ts).
   const www = wwwRedirect(incoming);
   if (www) return www;
@@ -354,7 +362,6 @@ async function handle(
     surface &&
     !live &&
     !member &&
-    !request.headers.has(LIVE_PASS_HEADER) &&
     (request.method === "GET" || request.method === "HEAD") &&
     !(surface === "page" && isSearchCrawler(request, request.cf?.asn))
   ) {
@@ -399,14 +406,23 @@ async function handle(
   }
 
   // A campaign tag or a click id names no page (app/tracking-params.ts): the copy without it is served.
-  const plain = withoutTracking(new URL(request.url));
+  const requestUrl = new URL(request.url);
+  const paidCardRead =
+    requestUrl.pathname.replace(/\/+$/, "") === "/v1/settled-card" &&
+    (requestUrl.searchParams.has("format") ||
+      requestUrl.searchParams.has("from") ||
+      requestUrl.searchParams.has("to"));
+  const plain = withoutTracking(requestUrl);
   let cacheKey: Request = plain ? new Request(plain.toString(), request) : request;
-  if (bucket !== "any" || locale !== DEFAULT_LOCALE || live || member) {
+  if (bucket !== "any" || locale !== DEFAULT_LOCALE || live || member || paidCardRead) {
     const keyed = new URL(cacheKey.url);
     if (bucket !== "any") keyed.searchParams.set("__cta", bucket);
     if (locale !== DEFAULT_LOCALE) keyed.searchParams.set("__lang", locale);
     if (live) keyed.searchParams.set("__live", "1");
     if (member) keyed.searchParams.set("__member", "1");
+    // Version the plan-gated read's cache key so copies stored before this release are not matched;
+    // its responses are now also no-store, so nothing new is stored.
+    if (paidCardRead) keyed.searchParams.set("__paid", "2");
     cacheKey = new Request(keyed.toString(), request);
   }
   // What the page needs from the database is rendered at most once per URL at a time, served stale
@@ -453,7 +469,7 @@ async function handle(
     try {
       const predict = env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined;
       // The policy is hashed from this render's own inline scripts and cached with it.
-      return await withSecurityHeaders(
+      const rendered = await withSecurityHeaders(
         await handleApp(request, {
           data,
           agentPlan,
@@ -492,6 +508,14 @@ async function handle(
             : undefined,
         }),
       );
+      // Member tabs are private content: never let the shared edge cache store them. The browser
+      // still gets `memberCopy`'s private, short cache below.
+      if (member && rendered.status === 200) {
+        const privateCopy = new Response(rendered.body, rendered);
+        privateCopy.headers.set("cache-control", "private, no-store");
+        return privateCopy;
+      }
+      return rendered;
     } finally {
       const open = sql as postgres.Sql | null;
       // A render that outlived its readers can leave a query running: give it five seconds to

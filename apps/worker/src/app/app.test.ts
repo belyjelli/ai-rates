@@ -1646,6 +1646,19 @@ describe("pages", () => {
         'href="https://member.airrates.net/member/signup">Create a free account<',
       );
       expect(page).toContain("ETH over 30 and 90 days");
+      // A member tab's locked title names the busiest asset from the database; it is HTML-escaped
+      // rather than interpolated raw.
+      const nasty = "<img src=x onerror=alert(1)>";
+      const evil = fakeData({
+        liquidationMap: async () =>
+          liqMap({
+            assets: [{ asset: nasty, asset_class: "crypto", notional_usd: 34_780_000 }],
+          }),
+      });
+      const lockedPage = await (await get("/liquidations", evil.data)).text();
+      expect(lockedPage).toContain("data-member-lock");
+      expect(lockedPage).not.toContain(nasty);
+      expect(lockedPage).toContain("&lt;img src=x onerror=alert(1)&gt; over 30 and 90 days");
       // Asked for on their own, without a member's pass, they are still locked.
       const history = await tab("/liquidations/ETH", "history", data);
       expect(history).toContain("data-member-lock");
@@ -8954,6 +8967,8 @@ describe("settled card history (paid)", () => {
       "api",
     );
     expect(res.status).toBe(200);
+    // Paid content must not be stored on the shared edge cache.
+    expect(res.headers.get("cache-control")).toBe("no-store");
     const body = (await res.json()) as { from: string; to: string; count: number };
     expect(body).toMatchObject({ from: "2026-09-01", to: "2026-09-12", count: 1 });
     expect(seen[0]).toMatchObject({
@@ -8970,6 +8985,7 @@ describe("settled card history (paid)", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/csv");
     expect(res.headers.get("content-disposition")).toContain("settled-cards-");
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
     const csv = await res.text();
     const [header, first] = csv.split("\r\n");
     expect(header).toContain("funding_net_usd");

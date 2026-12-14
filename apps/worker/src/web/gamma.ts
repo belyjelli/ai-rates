@@ -312,7 +312,7 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   JPY: "JP¥",
   KRW: "₩",
 };
-export const unitSymbol = (unit: string): string => SYMBOLS[unit] ?? `${unit} `;
+export const unitSymbol = (unit: string): string => SYMBOLS[unit] ?? `${esc(unit)} `;
 
 /** Whether `ms` falls in the US session's core hours, 14:30-20:00 UTC on a weekday, whatever the DST. */
 function inUsSession(ms: number): boolean {

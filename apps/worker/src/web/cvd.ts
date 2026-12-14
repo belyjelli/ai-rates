@@ -831,7 +831,7 @@ function assetPicker(data: {
         `${cvdPath(row.asset, row.asset_class)}${cvdToQuery({ ...params, q: "" })}#cvd-chart`,
       );
       const keys = CVD_SORTS.map((sort) => sortKey(row, sort)).join(",");
-      return `<a class="wh-pick-row${on ? " on" : ""}" href="${href}" data-cvd-select="${esc(row.asset)}" data-k="${esc(assetKey(row.asset, row.asset_class))}" data-q="${esc(words(row))}" data-kind="${row.asset_class}"${row.asset_class === "fx" ? ` data-ccy="${esc(fxCurrencies(row).join(" "))}"` : ""} data-a="${esc(row.asset)}" data-keys="${keys}"${on ? ' aria-current="true"' : ""}${matches(row) ? "" : " hidden"}>
+      return `<a class="wh-pick-row${on ? " on" : ""}" href="${href}" data-cvd-select="${esc(row.asset)}" data-k="${esc(assetKey(row.asset, row.asset_class))}" data-q="${esc(words(row))}" data-kind="${esc(row.asset_class)}"${row.asset_class === "fx" ? ` data-ccy="${esc(fxCurrencies(row).join(" "))}"` : ""} data-a="${esc(row.asset)}" data-keys="${keys}"${on ? ' aria-current="true"' : ""}${matches(row) ? "" : " hidden"}>
 <span class="wh-pick-sym"><span class="dim wh-pick-rank">${index + 1}</span><b>${assetName(row.asset, row.asset_class)}</b></span>
 <span class="num"><span data-u="price">${row.rate ? fxPrice(row.price) : formatPrice(row.price)}</span></span>
 <span class="num${tone(row.change_pct)}"><span data-u="change">${signedPct(row.change_pct)}</span></span>
@@ -1532,7 +1532,7 @@ function cvdAgentBrief(flow: CvdData, asset: string, params: CvdParams): string 
             ? " A bearish divergence: price rose while takers net sold."
             : "";
       parts.push(
-        `<p>${esc(asset)} (${one.asset_class}) over the last ${span}, in ${params.interval} bars: ${price}; futures CVD ${flowLine(one.futures)}${one.spot ? `; spot CVD ${flowLine(one.spot)}` : "; no spot flow collected"}.${diverged}</p>`,
+        `<p>${esc(asset)} (${esc(one.asset_class)}) over the last ${span}, in ${params.interval} bars: ${price}; futures CVD ${flowLine(one.futures)}${one.spot ? `; spot CVD ${flowLine(one.spot)}` : "; no spot flow collected"}.${diverged}</p>`,
       );
     }
     if (market.assets > 0) {
@@ -1578,7 +1578,7 @@ function cvdAgentBrief(flow: CvdData, asset: string, params: CvdParams): string 
             .slice(0, 30)
             .map((row) => [
               `<a href="${esc(cvdPath(row.asset, row.asset_class))}.md">${esc(row.asset)}</a>`,
-              row.asset_class,
+              esc(row.asset_class),
               row.price === null ? "" : formatPrice(row.price),
               signedPct(row.change_pct),
               signedUsd(row.net_usd),
