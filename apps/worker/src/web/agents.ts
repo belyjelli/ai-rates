@@ -134,7 +134,7 @@ const INDEX: { path: string; what: string; spec: string }[] = [
   },
   {
     path: "/auth.md",
-    what: "How an agent gets access: it needs no key and no registration. Also says which member-area service needs credentials, and where its own file is.",
+    what: "How an agent gets access: public discovery needs no key; bulk volume uses a free member key, and the API plan raises the limit. Includes the exact limits and where keys are created.",
     spec: "auth.md",
   },
   {
@@ -226,6 +226,7 @@ ${block(c.code)}`,
     ["a2a", "Agent card (A2A)"],
     ["index", "Agent index"],
     ["webmcp", "In the browser"],
+    ["keys", "API keys and limits"],
     ["limits", "Limits and terms"],
     ["trouble", "Troubleshooting"],
   ]
@@ -303,9 +304,21 @@ ${block(json({ jsonrpc: "2.0", id: 1, result: { message: { messageId: "…", rol
 <h2 id="webmcp">In the browser</h2>
 <p>In a browser that lets an assistant use the page (WebMCP, <code>navigator.modelContext</code>), every airrates page offers the same three tools plus <code>open_page</code>, which moves the tab to a page of the site. The page's tools read the same JSON API and change nothing. In other browsers the script does nothing.</p>
 
+<h2 id="keys">API keys and limits</h2>
+<p>Public reads are free. The high-volume routes — <code>/v1/liquidations</code>, <code>/v1/rates</code>, <code>/v1/cvd</code>, <code>/v1/arbitrage</code> and the <code>/liquidations/*</code> pages — allow 60 requests a minute from one address. Past that they answer a <code>429</code> whose body names the endpoint and the next step.</p>
+<div class="ag-wrap"><table><thead><tr><th>Plan</th><th>Limit</th><th>What it adds</th></tr></thead><tbody>
+<tr><td>No key</td><td>60 / minute / address</td><td>Discovery and casual reads</td></tr>
+<tr><td>Free key</td><td>120 / minute / key</td><td>Two keys per member; the same data at a higher rate</td></tr>
+<tr><td>API plan</td><td>600 / minute / key</td><td>Bulk history, priority access, support</td></tr>
+</tbody></table></div>
+<p>Create a key on <a href="https://member.airrates.net/member/workers">Workers</a> after signing in; the free plan includes two. Send it as <code>Authorization: Bearer plk_live_…</code>. Keys are never accepted in a URL. A revoked key stops working within a minute.</p>
+${block(`curl -s ${SITE_ORIGIN}/v1/liquidations?window=24h \\
+  -H "Authorization: Bearer $AIRRATES_API_KEY"`)}
+<p>Over the free key's limit the answer is <code>429</code> with <code>error: "upgrade_required"</code> and the API plan's checkout link. The plan's page is <a href="https://member.airrates.net/member/membership">Membership</a>.</p>
+
 <h2 id="limits">Limits and terms</h2>
 <ul>
-<li>About 20 requests a minute from one address to the MCP server, and separately 20 to the A2A agent. Past that the answer is a 429 with <code>Retry-After: 60</code>.</li>
+<li>Anonymous callers get 60 requests a minute per address on the five high-volume surfaces above; a free key 120; the API plan 600. The MCP and A2A agents keep their own 20-a-minute allowance.</li>
 <li>A 503 means the data could not be read just then; wait for <code>Retry-After</code> and try again. <code>get_data_status</code> says whether the figures are fresh.</li>
 <li>Spreads and rates are before fees and slippage, and nothing here is financial advice. Please credit and link airrates.net when you reuse the data; see the <a href="/tos">terms</a>.</li>
 </ul>

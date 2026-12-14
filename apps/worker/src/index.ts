@@ -1,10 +1,20 @@
 import postgres from "postgres";
+import {
+  gatedSurface,
+  keyFrom,
+  keyPrompt,
+  LIMITS,
+  type Plan,
+  plainRateLimit,
+  type Resolution,
+} from "./app/agent-access";
 import { apiEndpoint, clientName, reportApiCall, rpcOf } from "./app/api-analytics";
 import { handleApp, unavailableResponse } from "./app/app";
 import { betsSource } from "./app/bets";
 import { wwwRedirect } from "./app/canonical-host";
 import { createDataSource, readEtfFlows } from "./app/data";
 import { EDGE_CACHE_DEFAULTS, EdgeCache } from "./app/edge-cache";
+import { GateDO, gate } from "./app/gate-do";
 import { geoCacheBucket, requestGeo } from "./app/geo";
 import { hyperliquidSource } from "./app/hyperliquid";
 import {
@@ -15,6 +25,7 @@ import {
   LIVE_PASS_HEADER,
   livePassValid,
   memberCopy,
+  sha256Hex,
 } from "./app/live-pass";
 import {
   DATACENTER_ASNS,
@@ -46,7 +57,7 @@ import { DEFAULT_LOCALE, languageSwitch, requestLocale } from "./web/i18n";
 import { localizeHtml, localizeSwitch, routeLocale } from "./web/locale-path";
 import { htmlToMarkdown, markdownAddress, wantsMarkdown } from "./web/markdown";
 
-export { PinStoreDO, PredictFunDO, ProbeDO, ReferralStoreDO };
+export { GateDO, PinStoreDO, PredictFunDO, ProbeDO, ReferralStoreDO };
 
 // Module scope, so the renders in flight and the cooldowns are shared by every request this isolate
 // serves. That sharing is the point: it is what stops N readers of one cold page becoming N renders.
@@ -62,6 +73,60 @@ const liveEdge = new EdgeCache({
 // Whether this location's database path is too weak to spend on the API and on cloud networks
 // (app/load-shed.ts). Per isolate, and shared with the location's other isolates through its cache.
 const pressure = new Pressure();
+
+/**
+ * The gate's plan lookup, kept per isolate for a minute. A polling agent then costs one membership
+ * query a minute, not one per request; a revoked key stops working within that minute. The cache is
+ * keyed by the key's SHA-256, never by the key itself.
+ */
+const planCache = new Map<string, { plan: Resolution; at: number }>();
+const PLAN_TTL_MS = 60_000;
+const PLAN_CACHE_MAX = 5_000;
+
+async function readApiPlan(
+  connection: string,
+  hash: string,
+  ctx: { waitUntil(promise: Promise<unknown>): void },
+): Promise<Resolution> {
+  const db = postgres(connection, { max: 1, fetch_types: false, connect_timeout: 3 });
+  try {
+    const [row] = await db<{ plan: string | null }[]>`
+      SELECT settled_insights.api_access(decode(${hash}, 'hex')) AS plan`;
+    return row?.plan === "api" ? "api" : row?.plan === "free" ? "free" : "invalid";
+  } finally {
+    ctx.waitUntil(db.end({ timeout: 3 }));
+  }
+}
+
+async function planFor(
+  key: string,
+  env: Env,
+  ctx: { waitUntil(promise: Promise<unknown>): void },
+): Promise<Resolution> {
+  const hash = await sha256Hex(key);
+  const now = Date.now();
+  const hit = planCache.get(hash);
+  if (hit && now - hit.at < PLAN_TTL_MS) return hit.plan;
+  const membership = (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE;
+  if (!membership) return "unavailable";
+  let plan: Resolution;
+  try {
+    plan = await readApiPlan(membership.connectionString, hash, ctx);
+  } catch (error) {
+    // The membership function has not been applied yet, or the membership database is down. Cache
+    // the answer briefly so a keyed poll loop does not query a broken database on every request,
+    // and limit as anonymous rather than letting an unchecked key through.
+    console.error(
+      `api plan not checked: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    if (planCache.size >= PLAN_CACHE_MAX) planCache.clear();
+    planCache.set(hash, { plan: "unavailable", at: now });
+    return "unavailable";
+  }
+  if (planCache.size >= PLAN_CACHE_MAX) planCache.clear();
+  planCache.set(hash, { plan, at: now });
+  return plan;
+}
 
 export default {
   // Every response leaves through withSecurityHeaders (app/security-headers.ts). Rendered pages carry
@@ -105,7 +170,10 @@ export default {
       ctx.waitUntil(
         (async () => {
           const rpc = rpcBody ? rpcOf((await rpcBody).slice(0, 65_536)) : {};
-          const call = { endpoint, method: request.method, client, ...rpc };
+          const planHeader = response?.headers.get("x-airrates-plan");
+          const plan: "anonymous" | "free" | "api" =
+            planHeader === "api" || planHeader === "free" ? planHeader : "anonymous";
+          const call = { endpoint, method: request.method, client, plan, ...rpc };
           await reportApiCall({ secret, call, status: response.status, fetch });
         })(),
       );
@@ -277,6 +345,55 @@ async function handle(
     }
   }
 
+  // The agent gate (app/agent-access.ts): the surfaces the crawler flood actually uses answer a
+  // structured prompt instead of a bare 429 or a generic busy page. A valid paid key never enters
+  // the shed path; a free key gets twice the anonymous allowance; an unknown key is told so.
+  const surface = gatedSurface(new URL(request.url).pathname);
+  let agentPlan: Plan = "anonymous";
+  let agentPriority = false;
+  if (
+    surface &&
+    !live &&
+    !member &&
+    !request.headers.has(LIVE_PASS_HEADER) &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !(surface === "page" && isSearchCrawler(request, request.cf?.asn))
+  ) {
+    const key = keyFrom(request);
+    let hash: string | null = null;
+    let resolution: Resolution = "anonymous";
+    if (key) {
+      hash = await sha256Hex(key);
+      resolution = await planFor(key, env, ctx);
+    }
+    if (resolution === "invalid") {
+      const prompt = keyPrompt(surface, "invalid", new URL(request.url).pathname);
+      recordVisit(prompt.status, "limited");
+      return prompt;
+    }
+    // "unavailable" is the membership database declining to answer: limit as anonymous rather than
+    // letting an unchecked key bypass the gate, but do not sell a key we could not verify.
+    const effective: Plan = resolution === "unavailable" ? "anonymous" : resolution;
+    agentPlan = effective;
+    agentPriority = effective === "api";
+    const limit = LIMITS[effective];
+    const scope =
+      effective === "anonymous"
+        ? `ip:${request.headers.get("cf-connecting-ip") ?? "anonymous"}`
+        : `key:${hash}`;
+    const allowed = await gate(env)
+      .check(scope, limit.requests, limit.windowSeconds * 1000)
+      .catch(() => true);
+    if (!allowed) {
+      const prompt =
+        resolution === "unavailable"
+          ? plainRateLimit(surface)
+          : keyPrompt(surface, resolution, new URL(request.url).pathname);
+      recordVisit(prompt.status, "limited");
+      return prompt;
+    }
+  }
+
   // A campaign tag or a click id names no page (app/tracking-params.ts): the copy without it is served.
   const plain = withoutTracking(new URL(request.url));
   let cacheKey: Request = plain ? new Request(plain.toString(), request) : request;
@@ -389,6 +506,8 @@ async function handle(
   // renders too. Cache hits and stale-while-revalidate copies remain free; verified search crawlers
   // get a separate cold-render budget so a crawl burst cannot monopolize the database.
   const limitRender = async (): Promise<Response | null> => {
+    // A paid key has already been checked and is the traffic the plan exists to protect.
+    if (agentPriority) return null;
     const searchCrawler = isSearchCrawler(request, asn);
     const automation =
       !searchCrawler &&
@@ -456,7 +575,7 @@ async function handle(
   };
   // The API and the machines are cut first when the database path is weak; readers of the pages
   // keep it (app/load-shed.ts).
-  const shed = hurry && isSheddable(request, asn);
+  const shed = hurry && isSheddable(request, asn) && !agentPriority;
   const served = shed
     ? await edge.serveShed({ ...serving, render: () => render(true) })
     : await (live ? liveEdge : edge).serve(serving);
@@ -465,6 +584,12 @@ async function handle(
   // Links and canonical pointed at the prefixed addresses, and the hreflang set added (web/locale-path.ts).
   const localized = localizeHtml(member ? memberCopy(response) : response, pathLocale);
   const output = varyByLanguage(await asMarkdown(request, localized));
+  // The wrapper's Measurement Protocol event reads this; it is not stored with the page.
+  try {
+    output.headers.set("x-airrates-plan", agentPlan);
+  } catch {
+    // A cached response's headers can be immutable; the event then counts it as anonymous.
+  }
   recordVisit(output.status, output.headers.get("x-airrates-cache") ?? "unknown");
   return output;
 }

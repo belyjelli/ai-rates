@@ -181,11 +181,15 @@ export const ENDPOINTS: Endpoint[] = [
 
 /** The OpenAPI 3.1 description of the API, built from ENDPOINTS. */
 export function openApiSpec(): Record<string, unknown> {
+  const gated = new Set(["/v1/liquidations", "/v1/rates", "/v1/cvd", "/v1/arbitrage"]);
   const paths: Record<string, unknown> = {};
   for (const endpoint of ENDPOINTS) {
     paths[endpoint.path] = {
       get: {
         summary: endpoint.summary,
+        ...(gated.has(endpoint.path) && !endpoint.path.includes("{")
+          ? { security: [{ bearer: [] }] }
+          : {}),
         parameters: endpoint.params.map((p) => ({
           name: p.name,
           in: p.in ?? "query",
@@ -199,6 +203,15 @@ export function openApiSpec(): Record<string, unknown> {
             content: { "application/json": { schema: { type: "object" } } },
           },
           "404": { description: "Unknown asset or exchange." },
+          ...(gated.has(endpoint.path)
+            ? {
+                "401": { description: "The bearer key is not valid or was revoked." },
+                "429": {
+                  description:
+                    "Rate limit reached. `error` is `key_required` for anonymous callers or `upgrade_required` for a free key.",
+                },
+              }
+            : {}),
           "503": { description: "Data unavailable. Retry after the delay in Retry-After." },
         },
       },
@@ -210,9 +223,19 @@ export function openApiSpec(): Record<string, unknown> {
       title: "airrates API",
       version: "1",
       description:
-        "Read-only funding-rate and market data across perpetual-futures exchanges. Free to read; please credit and link https://airrates.net when you reuse it.",
+        "Read-only funding-rate and market data across perpetual-futures exchanges. The public view is free; bulk access to liquidations, funding rates, taker flow and arbitrage takes a key. The free plan includes two keys; the API plan raises the limit. Please credit and link https://airrates.net when you reuse it.",
     },
     servers: [{ url: SITE_ORIGIN }],
+    components: {
+      securitySchemes: {
+        bearer: {
+          type: "http",
+          scheme: "bearer",
+          description:
+            "A plk_live_ or plk_test_ key from https://member.airrates.net/member/workers. Anonymous callers get 60 requests a minute per address; a free key 120; the API plan 600.",
+        },
+      },
+    },
     externalDocs: { url: `${SITE_ORIGIN}/docs` },
     paths,
   };
@@ -233,9 +256,8 @@ export function apiCatalog(): Record<string, unknown> {
 }
 
 /**
- * /auth.md: how an agent gets access. The API takes no credentials and has no registration, so this
- * says so rather than advertising OAuth metadata the service does not publish. Keep it true of the
- * code: the limiter is withinRate in app.ts; member keys live in the separate member service.
+ * /auth.md: how an agent gets access. The public view needs no credentials; the high-volume routes
+ * take a member key. Keep it true of app/agent-access.ts and the member service's api-access.sql.
  */
 export const AUTH_MD = `# airrates auth.md
 
@@ -247,7 +269,16 @@ Software agents and scripts reading airrates data.
 
 ## Access
 
-The public API at ${SITE_ORIGIN}/v1 needs **no credentials and no registration**. Send a plain \`GET\`; there is nothing to sign up for, no token to obtain and no \`Authorization\` header to set. Every endpoint is read-only.
+The public API at ${SITE_ORIGIN}/v1 needs **no registration** and no credential for discovery and
+low-volume reads. The high-volume routes — \`/v1/liquidations\`, \`/v1/rates\`, \`/v1/cvd\`,
+\`/v1/arbitrage\` — and the \`/liquidations/*\` pages allow 60 requests a minute from one address. Past
+that they answer \`429\` with \`error: "key_required"\` and a link to create a key.
+
+A key is a \`plk_live_\` or \`plk_test_\` bearer token from
+https://member.airrates.net/member/workers. The free plan includes two keys and 120 requests a
+minute on those routes; the API plan raises the limit to 600 a minute and adds bulk history. Send it
+as \`Authorization: Bearer <key>\`. Keys are never accepted in a URL. A key is created by a signed-in
+person; there is no agent registration endpoint.
 
 - Endpoints: ${SITE_ORIGIN}/docs
 - OpenAPI: ${SITE_ORIGIN}/v1/openapi.json
@@ -259,13 +290,14 @@ None are supported. airrates publishes no OAuth Protected Resource Metadata and 
 
 ## Limits
 
+- \`/v1/liquidations\`, \`/v1/rates\`, \`/v1/cvd\` and \`/v1/arbitrage\` allow 60 requests a minute per address without a key, 120 with a free key and 600 with the API plan. A 429 carries \`error\` (\`key_required\` or \`upgrade_required\`), \`retry-after\`, and a \`create_key\` or \`upgrade\` link.
 - \`/v1/pairs/{asset}/backtest\` is rate limited per client address. A 429 carries a \`Retry-After\` header; wait that long.
 - On a 503, wait for \`Retry-After\` and try again.
 - Please credit and link ${SITE_ORIGIN} when you reuse the data.
 
-## Protected data
+## Keys
 
-The member area at https://member.airrates.net/ is a separate service with its own credentials. Its API keys are created by a signed-in person, not over an API, and a worker presents one as \`Authorization: Bearer <key>\` on its relay connection. That service publishes its own auth.md (https://member.airrates.net/auth.md) and OAuth Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource). Nothing there is reachable with a key from this site, and there is no agent registration flow.
+The member area at https://member.airrates.net/ issues keys from a signed-in person's account; there is no agent registration flow. A key created there is also accepted by this API as \`Authorization: Bearer <key>\`: the free plan unlocks 120 requests a minute on the high-volume routes, and the API plan 600 plus bulk history. The member service publishes its own auth.md (https://member.airrates.net/auth.md) and OAuth Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource).
 `;
 
 /** The skill an agent can load to use the API. Built from ENDPOINTS so it lists what exists. */
@@ -286,7 +318,8 @@ description: ${SKILL_DESCRIPTION}
 
 # airrates API
 
-Read-only JSON at ${SITE_ORIGIN}. No key, no registration (see ${SITE_ORIGIN}/auth.md).
+Read-only JSON at ${SITE_ORIGIN}. Public discovery needs no key; bulk access to liquidations,
+funding rates, taker flow and arbitrage takes a free member key (see ${SITE_ORIGIN}/auth.md).
 
 ## Endpoints
 

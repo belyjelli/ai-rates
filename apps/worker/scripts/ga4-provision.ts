@@ -105,6 +105,8 @@ const wanted = [
   ["api_method", "API method", "api_call: the HTTP method"],
   ["api_status", "API status", "api_call: the HTTP response status"],
   ["api_client", "API client", "api_call: the calling program from its User-Agent"],
+  ["api_plan", "API plan", "api_call: anonymous, free key or paid API key"],
+  ["session_kind", "Session kind", "api_call: human_member, agent_keyed or anonymous"],
   ["api_rpc", "API RPC method", "api_call to MCP or A2A: the JSON-RPC method"],
   ["api_tool", "API tool", "api_call to MCP or A2A: the tool name"],
 ] as const;

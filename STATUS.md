@@ -4,6 +4,33 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-14 · the agent gate sells a key instead of returning a bare 429 (deployed)
+
+The high-volume surfaces now answer with the next step, not a generic error. Anonymous callers to
+`/v1/liquidations`, `/v1/rates`, `/v1/cvd`, `/v1/arbitrage`, `/mcp`, `/a2a` and `/liquidations/*`
+get **60 requests a minute**; a valid free key **120**; an `api`/`capital` grant **600**. The JSON
+prompt carries the endpoint, the limit, a `create_key` link pre-filled with that endpoint, the
+upgrade link and the OpenAPI address; the page prompt is a small branded page with the same offer.
+Search crawlers and the AI fetchers are exempt on pages, so citations still work.
+
+**Why the gate is a Durable Object.** Cloudflare's rate-limiting binding is approximate by design;
+measured against production it let 80 requests through in six seconds with a 60/minute limit, and
+the existing 20/minute backtest binding let 25 through. The binding is a blunt scraper filter, not a
+funnel counter. `GateDO` (`apps/worker/src/app/gate-do.ts`) keeps an exact in-memory window per key
+or address, one instance shared by every location. Verified live: 70 rapid asset-page requests
+returned **60 × 200 and 10 × 429**, with the page and JSON prompts intact.
+
+**Key validation is ready but needs one membership migration.** `settled_insights.api_access(hash)`
+returns `'api'`, `'free'` or null; the SQL is in
+`profitlock-member/payment-service/deploy/api-access.sql` (same SECURITY DEFINER pattern and
+`pl_members_insight_reader` grant as `can_read_mentions`). Until it is applied, a presented key is
+treated as anonymous and limited as such — never as valid. Once applied, keys resolve through the
+60-second cache and paid keys skip load shedding.
+
+GA4 gained `api_plan` and `session_kind` custom dimensions; the next `api_call` pull can separate
+anonymous from keyed demand. Deployed as version `1f529aaa-505c-4ea0-baa9-a39ee66f1a32`; the
+membership migration is the only unapplied piece.
+
 ## 2026-12-14 · agent API telemetry was silently broken (fixed, deployed)
 
 `GA_API_SECRET` had never been set on the Worker, so `api_call` events did not exist and the agent/API

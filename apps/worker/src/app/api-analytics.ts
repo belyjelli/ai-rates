@@ -31,6 +31,8 @@ export interface ApiCall {
   /** For MCP and A2A: the JSON-RPC method, and the tool for tools/call. */
   rpc?: string;
   tool?: string;
+  /** Which gate state the caller was in: no key, a free key, or a paid API key. */
+  plan?: "anonymous" | "free" | "api";
 }
 
 /** The endpoint a request is a call to, or null for anything that is not the API. */
@@ -82,6 +84,12 @@ export function apiCallEvent(call: ApiCall, status: number) {
           api_client: call.client,
           ...(call.rpc ? { api_rpc: call.rpc } : {}),
           ...(call.tool ? { api_tool: call.tool } : {}),
+          ...(call.plan
+            ? {
+                api_plan: call.plan,
+                session_kind: call.plan === "anonymous" ? "anonymous" : "agent_keyed",
+              }
+            : {}),
         },
       },
     ],
