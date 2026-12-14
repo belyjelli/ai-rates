@@ -4,6 +4,20 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-14 · mentions: the tickers were read as a string (deployed)
+
+Every paid member's panel answered `503` after the table read landed: Hyperdrive needs
+`fetch_types: false`, and with type introspection off postgres.js returns the collector's `text[]` as
+its bare literal `"{BTC,GOLD}"`. `mentionsFor` called `.some` on that string, and the handler's catch
+turned the TypeError into "Mentions are unavailable right now". Free members were unaffected: they
+never read the posts. The column is now joined in SQL and split in `app/mentions.ts` (`9838cca`,
+version `0a9ccc14`); the catch also logs its cause. Checked against the real Hyperdrive before the
+deploy: BTC 42/42, NVDA 45/45, XAU 5/5, times and tickers exact and newest first.
+
+Still open: the Worker holds an unused `MENTIONS_CSV_URL` secret from the CSV era. The code no
+longer reads it and the sheet link now lives only in the collector's `deploy/.env`, so it is safe to
+delete (`wrangler secret delete MENTIONS_CSV_URL --name airates`).
+
 ## 2026-12-14 · the settled card: the print an agent must carry (built, not deployed)
 
 `/v1/settled-card`, `/v1/settled-card/{card_id}`, `/card/<asset>` and the `get_settled_card` MCP tool
