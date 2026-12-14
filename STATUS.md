@@ -29,7 +29,10 @@ be throttled before its key can be checked. Once applied, keys resolve through t
 and paid keys skip load shedding; verified with a placeholder key: 65 API calls, all 200.
 
 GA4 gained `api_plan` and `session_kind` custom dimensions; the next `api_call` pull can separate
-anonymous from keyed demand. Deployed as version `cbe03b83-b483-4036-a05a-98d195dad276`; the
+anonymous from keyed demand. The rules themselves are public at **`/access`** ("API access and
+limits"), linked from the footer's resources column, `/agents`, `/auth.md` and every over-limit
+reply; its `.md` copy answers for agents. The rules page shipped in version
+`bcf407dc-e21c-4a31-ba3e-776d816a2d64` (the gate itself last changed in `cbe03b83`); the
 membership migration is the only unapplied piece.
 
 ## 2026-12-14 · agent API telemetry was silently broken (fixed, deployed)

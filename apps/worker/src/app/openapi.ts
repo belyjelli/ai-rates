@@ -281,6 +281,7 @@ as \`Authorization: Bearer <key>\`. Keys are never accepted in a URL. A key is c
 person; there is no agent registration endpoint.
 
 - Endpoints: ${SITE_ORIGIN}/docs
+- Rules and limits: ${SITE_ORIGIN}/access
 - OpenAPI: ${SITE_ORIGIN}/v1/openapi.json
 - Discovery: ${SITE_ORIGIN}/.well-known/api-catalog
 

@@ -2,6 +2,7 @@ import { ASSET_CLASSES, type AssetClass, backtestDaily, dailyWindowStart } from 
 import { VENUES } from "@ai-rates/venues";
 import { referralsFor } from "../referrals/policy";
 import { about } from "../web/about";
+import { ACCESS_PATH, access } from "../web/access";
 import { llmsTxt } from "../web/agent-index";
 import { AGENTS_PATH, agents } from "../web/agents";
 import { BETS_PATH, betsFragment, betsResponse } from "../web/bets";
@@ -1358,6 +1359,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return page(() => glossary({ overview, now }));
     }
 
+    // The data-access rules: what is free, what needs a key and the limits the gate enforces.
+    if (path === ACCESS_PATH) {
+      const overview = await deps.data.overview();
+      return page(() => access({ overview, now }));
+    }
+
     if (path === "/tos") {
       const overview = await deps.data.overview();
       return page(() => tos({ overview, now }));
@@ -1944,6 +1951,7 @@ const SITEMAP_PATHS = [
   AGENTS_PATH,
   "/keys",
   "/glossary",
+  "/access",
 ];
 
 /** Seconds a client is told to wait after a 503. Past the cooldown the edge cache applies to a failed render. */

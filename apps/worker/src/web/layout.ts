@@ -1637,6 +1637,7 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Ma
 <div class="dock-col">
 <p class="dock-head">${trLabel("resources")}</p>
 <a class="keep-case" href="/agents"${path === "/agents" ? ' aria-current="page"' : ""}>${tr("MCP &amp; agents")}</a>
+<a href="/access"${path === "/access" ? ' aria-current="page"' : ""}>${tr("API access &amp; limits")}</a>
 <a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>${trLabel("terminology")}</a>
 <a class="kb-link" href="/keys">${keyboardIcon()}${trLabel("keyboard")}</a>
 <a href="/probe">${trLabel("geo-probe")}</a>

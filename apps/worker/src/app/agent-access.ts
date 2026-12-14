@@ -79,7 +79,7 @@ const LINKS = {
   create_key: createKeyUrl,
   keys: `${MEMBER_ORIGIN}/member/workers`,
   upgrade: upgradeUrl,
-  docs: `${SITE_ORIGIN}/agents`,
+  docs: `${SITE_ORIGIN}/access`,
   openapi: `${SITE_ORIGIN}/v1/openapi.json`,
 } as const;
 

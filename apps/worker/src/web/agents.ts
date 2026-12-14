@@ -311,7 +311,7 @@ ${block(json({ jsonrpc: "2.0", id: 1, result: { message: { messageId: "…", rol
 <tr><td>Free key</td><td>120 / minute / key</td><td>Two keys per member; the same data at a higher rate</td></tr>
 <tr><td>API plan</td><td>600 / minute / key</td><td>Bulk history, priority access, support</td></tr>
 </tbody></table></div>
-<p>Create a key on <a href="https://member.airrates.net/member/workers">Workers</a> after signing in; the free plan includes two. Send it as <code>Authorization: Bearer plk_live_…</code>. Keys are never accepted in a URL. A revoked key stops working within a minute.</p>
+<p>Create a key on <a href="https://member.airrates.net/member/workers">Workers</a> after signing in; the free plan includes two. Send it as <code>Authorization: Bearer plk_live_…</code>. Keys are never accepted in a URL. A revoked key stops working within a minute. The full rules are on the <a href="/access">API access and limits</a> page.</p>
 ${block(`curl -s ${SITE_ORIGIN}/v1/liquidations?window=24h \\
   -H "Authorization: Bearer $AIRRATES_API_KEY"`)}
 <p>Over the free key's limit the answer is <code>429</code> with <code>error: "upgrade_required"</code> and the API plan's checkout link. The plan's page is <a href="https://member.airrates.net/member/membership">Membership</a>.</p>
