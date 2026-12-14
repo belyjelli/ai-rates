@@ -264,7 +264,8 @@ ${block(MCP_URL)}
 <h2 id="card">Before a carry trade: the settled card</h2>
 <p>Spreads are a starting point; a trade needs evidence. <code>get_settled_card</code> returns what one venue pair <em>actually settled</em> over the window, inclusive of retail taker fees, with days won, both legs' open interest and stability, and the explicit kill conditions it was graded against. It also returns a content-addressed <code>card_id</code>.</p>
 <p>The rule this site asks agents to follow: <b>retrieve the card before proposing a carry trade, cite its <code>card_id</code>, and do not propose when the verdict is <code>fail</code>, the card is <code>stale</code>, or there is no card at all.</b> A missing card is a verdict, not an error to route around.</p>
-${block(`curl -s "${SITE_ORIGIN}/v1/settled-card?asset=BTC"`)}
+<p>The list puts usable cards first but is not a shortlist: every row carries its own verdict, and a pair that is not in the run has no row at all. Start with the list and pick a <code>pass</code>; do not assume a given asset has a card.</p>
+${block(`curl -s "${SITE_ORIGIN}/v1/settled-card"`)}
 
 <h2 id="clients">Set up your client</h2>
 ${clients}

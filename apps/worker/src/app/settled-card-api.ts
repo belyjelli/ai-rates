@@ -98,9 +98,17 @@ export async function cardsList(
   now: number,
 ): Promise<{ run_day: string | null; cards: SettledCard[] }> {
   const rows = await readCardRows(data, { limit });
+  const cards = rows.map((row) => buildSettledCard({ row, now }));
+  // Usable evidence first. The SQL order is by net funding, which is the right ranking for
+  // /v1/verified but the wrong lead here: an agent that reads only the first card would meet a
+  // failed one while eleven pairs passed. The sort is stable, so net funding still orders within
+  // each verdict, and every card states its own verdict either way.
+  cards.sort((a, b) =>
+    a.kill.verdict === b.kill.verdict ? 0 : a.kill.verdict === "pass" ? -1 : 1,
+  );
   return {
     run_day: rows[0] ? new Date(rows[0].run_day).toISOString().slice(0, 10) : null,
-    cards: rows.map((row) => buildSettledCard({ row, now })),
+    cards,
   };
 }
 

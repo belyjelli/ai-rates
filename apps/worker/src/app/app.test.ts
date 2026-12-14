@@ -8689,6 +8689,21 @@ describe("the settled card", () => {
     expect(await gone.json()).toMatchObject({ error: "card_not_found" });
   });
 
+  test("the day's list leads with cards that passed, keeping net order inside each group", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [
+        settled({ asset: "THIN", net_funding_usd: 900, thinner_leg_oi_usd: 1_000 }),
+        settled({ asset: "WIDE", net_funding_usd: 300 }),
+        settled({ asset: "TIGHT", net_funding_usd: 200 }),
+      ],
+    });
+    const body = (await (await get("/v1/settled-card", data)).json()) as {
+      cards: { pair: { asset: string }; kill: { verdict: string } }[];
+    };
+    expect(body.cards.map((card) => card.pair.asset)).toEqual(["WIDE", "TIGHT", "THIN"]);
+    expect(body.cards.map((card) => card.kill.verdict)).toEqual(["pass", "pass", "fail"]);
+  });
+
   test("the settled card is a gated surface, and the card pages are not", () => {
     expect(gatedSurface("/v1/settled-card")).toBe("api");
     expect(gatedSurface("/v1/settled-card/sc_2026-09-12_BTC_0123456789ab")).toBe("api");

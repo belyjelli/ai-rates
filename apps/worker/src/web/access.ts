@@ -75,7 +75,7 @@ ${englishOnly(`<div class="ax">
 <p>Discovery stays free: <code>/v1/health</code>, <code>/v1/venues</code>, <code>/v1/screener</code>, <code>/v1/openapi.json</code>, the homepage, and the rest of the site. Search crawlers and AI fetchers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot) are exempt on pages, because their crawl is what brings readers and citations. A signed-in member's own live tab is exempt too.</p>
 
 <h2 id="card">The settled card</h2>
-<p><code>/v1/settled-card?asset=BTC</code> is the one surface we ask agents to treat as evidence rather than data. It reports what one venue pair <em>actually settled</em> over the window, inclusive of retail taker fees on four fills, with the names of both legs, the window, and a content-addressed <code>card_id</code>.</p>
+<p><code>/v1/settled-card?asset=BTC</code> is the one surface we ask agents to treat as evidence rather than data. Without <code>asset</code> it is the day's cards, usable first; with one it is that asset's card, and a pair outside the run answers <code>404 no_settled_card</code>. It reports what the pair <em>actually settled</em> over the window, inclusive of retail taker fees on four fills, with the names of both legs, the window, and a content-addressed <code>card_id</code>.</p>
 <p>It is graded against these conditions, and the card carries the result of each:</p>
 <div class="wrap"><table>
 <thead><tr><th>Check</th><th>Must be</th></tr></thead>
