@@ -125,6 +125,11 @@ function entryTime(entry: TimelineEntry): number {
 /**
  * The collector's posts (migration 067), newest first, as far back as the chart reaches. One query;
  * the asset filter and its aliases stay here, where the chart's own symbols are known.
+ *
+ * THE TICKERS COME AS TEXT, not as an array. Hyperdrive needs `fetch_types: false` (data.ts says why),
+ * and with type introspection off postgres.js hands back a text[] as its bare literal "{BTC,GOLD}".
+ * The panel then called `.some` on that string and every paid read answered 503 (2026-12-14). The
+ * column is joined in SQL and split here, as the other array columns on this client are.
  */
 export async function readMentions(
   connection: string,
@@ -140,11 +145,11 @@ export async function readMentions(
         handler: string;
         content: string;
         url: string | null;
-        tickers: string[] | null;
+        tickers: string | null;
       }[]
     >`
       SELECT id, (extract(epoch FROM posted_at) * 1000)::float8 AS at,
-             handler, content, url, tickers
+             handler, content, url, coalesce(array_to_string(tickers, ','), '') AS tickers
       FROM mentions
       WHERE posted_at > now() - (${hours} || ' hours')::interval
       ORDER BY posted_at DESC`;
@@ -154,7 +159,7 @@ export async function readMentions(
       handler: row.handler,
       content: row.content,
       url: row.url,
-      tickers: row.tickers ?? [],
+      tickers: row.tickers ? row.tickers.split(",") : [],
     }));
   } finally {
     ctx.waitUntil(db.end({ timeout: 3 }));
@@ -239,7 +244,8 @@ export async function handleMentions(
       withLocale(deps.locale, () => mentionsFragment(asked.asset, entries, paid ? "paid" : "free")),
       { headers: { ...headers, "content-type": "text/html; charset=utf-8" } },
     );
-  } catch {
+  } catch (cause) {
+    console.error("mentions request failed", cause);
     return error(503, "Mentions temporarily unavailable");
   }
 }
