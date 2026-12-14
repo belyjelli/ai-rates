@@ -50,22 +50,8 @@ export async function readSentimentDaily(
     prepare: true,
   });
   try {
-    try {
-      const rows = await sql<SentimentDay[]>`
-        SELECT to_char(day, 'YYYY-MM-DD') AS day,
-               score::float8,
-               funding_component::float8,
-               oi_component::float8,
-               liquidation_component::float8,
-               taker_flow_component::float8,
-               readings
-        FROM market_sentiment_daily
-        WHERE day > (now() AT TIME ZONE 'UTC')::date - (${hours} / 24)::int
-        ORDER BY day`;
-      if (rows.length > 0) return [...rows];
-    } catch (error) {
-      if ((error as { code?: string }).code !== "42P01") throw error;
-    }
+    // The collector's daily rollup is not deployed yet. The raw fold is the proven path; when 068
+    // is live this can read market_sentiment_daily instead.
     const rows = await sql<SentimentDay[]>`
       SELECT to_char(date_trunc('day', computed_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
              avg(score)::float8 AS score,
@@ -115,17 +101,23 @@ export async function handleSentimentMap(
 ): Promise<Response | null> {
   const url = new URL(request.url);
   if (url.pathname.replace(/\/+$/, "") !== SENTIMENT_MAP_PATH) return null;
-  if (request.method !== "GET") {
-    return new Response(null, { status: 405, headers: { ...HEADERS, Allow: "GET" } });
+  try {
+    if (request.method !== "GET") {
+      return new Response(null, { status: 405, headers: { ...HEADERS, Allow: "GET" } });
+    }
+    if (url.searchParams.get("window") !== "90d") {
+      return json(400, "window must be 90d");
+    }
+    const pass = request.headers.get(LIVE_PASS_HEADER);
+    if (!pass) return json(401, "A member pass is required");
+    if (!(await deps.signedIn(pass))) return json(401, "The member pass is expired or invalid");
+    const hash = await sha256Hex(pass);
+    if (!(await deps.access(hash))) return json(402, "trial_required");
+    const rows = await deps.daily();
+    return new Response(sentimentMapFragment(rows, deps.now()), { headers: HEADERS });
+  } catch (error) {
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.error(`sentiment-map: ${detail}`);
+    return json(503, "The map is temporarily unavailable");
   }
-  if (url.searchParams.get("window") !== "90d") {
-    return json(400, "window must be 90d");
-  }
-  const pass = request.headers.get(LIVE_PASS_HEADER);
-  if (!pass) return json(401, "A member pass is required");
-  if (!(await deps.signedIn(pass))) return json(401, "The member pass is expired or invalid");
-  const hash = await sha256Hex(pass);
-  if (!(await deps.access(hash))) return json(402, "trial_required");
-  const rows = await deps.daily();
-  return new Response(sentimentMapFragment(rows, deps.now()), { headers: HEADERS });
 }
