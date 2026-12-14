@@ -31,8 +31,16 @@ Tests: 16 unit, 11 route/MCP. `bun test` 1215 pass / 63 skip / 0 fail; three typ
 
 Still open, and owned outside this repo:
 
-- **Collector (`workerpro`)**: per-leg OI, `days_with_settlement`, `max_drawdown_usd` — the card's
-  three null fields. Nothing here needs to change when they land.
+- **Collector (`workerpro`)**: `069_card_evidence.sql` adds the columns the card waits on —
+  `long/short_open_interest_usd`, `days_with_settlement`, `days_won`, `max_drawdown_usd`,
+  `payback_days`. All nullable; the card reads them when present and renders absence as unknown
+  until the run writes them. Nothing else here needs to change.
+- **BTC is absent from almost every nightly run.** Measured 2026-12-14: the 2026-12-13 run has 606
+  pairs and no BTC row; BTC appears on only 2 of the last 13 days. The data is there (72 live BTC
+  markets, 914 daily funding rows since Dec 1) and so are the candidates — 1,326 on Dec 13, with a
+  chosen pair (binance long / hyperliquid short, $2.07B thinner-leg OI). So the gap is in the
+  collector's candidate → backtest write, not in the market data or the card. Worth chasing there:
+  every other asset with a chosen candidate gets a row.
 - **Profitlock worker**: refuse a carry proposal without a fresh `pass` card. The card is evidence;
   this repo cannot enforce the wallet.
 

@@ -86,6 +86,29 @@ describe("a settled card", () => {
     expect(card.evidence.win_rate_definition).toContain("any settlement");
   });
 
+  test("a run that records the counts and risk fills them in", () => {
+    const rich = buildSettledCard({
+      row: row({
+        days_won: 26,
+        days_with_settlement: 29,
+        long_open_interest_usd: 182_400_000,
+        short_open_interest_usd: 41_900_000,
+        max_drawdown_usd: 88.4,
+        payback_days: 12,
+      }),
+      now: NOW,
+    });
+    expect(rich.evidence).toMatchObject({
+      days_won: 26,
+      days_with_settlement: 29,
+      legs_oi_usd: { long: 182_400_000, short: 41_900_000 },
+      risk: { max_drawdown_usd: 88.4, payback_days: 12, available: true },
+    });
+    // The ID's preimage is frozen at v1: these are evidence added later, and a card already cited
+    // must keep the ID it was cited by.
+    expect(rich.card_id).toBe(buildSettledCard({ row: row(), now: NOW }).card_id);
+  });
+
   test("a ticker that is not ASCII still yields an ID the verifier can parse", () => {
     const card = buildSettledCard({ row: row({ asset: "币安人生" }), now: NOW });
     expect(card.card_id).toMatch(/^sc_2026-12-14_x[0-9a-f]{8}_[0-9a-f]{12}$/);

@@ -109,15 +109,32 @@ export function settledCardPage(data: CardPageData): string {
 <p class="notes">${esc(shown.print.fee_model.wording)}</p>`
     : "";
 
+  const daysPositive =
+    shown && shown.evidence.days_won !== null && shown.evidence.days_with_settlement !== null
+      ? `${shown.evidence.days_won} of ${shown.evidence.days_with_settlement} settlement days (${(shown.evidence.win_rate_days * 100).toFixed(1)}%)`
+      : shown
+        ? `${(shown.evidence.win_rate_days * 100).toFixed(1)}% of settlement days`
+        : "";
+
   const evidence = shown
     ? `<h2>What stands behind it</h2>
 <div class="wrap"><table><tbody>
 <tr><th>Liquidated side</th><td>${esc(shown.pair.long.venue)} long / ${esc(shown.pair.short.venue)} short</td></tr>
-<tr><th>Days positive</th><td class="num">${(shown.evidence.win_rate_days * 100).toFixed(1)}% of settlement days</td></tr>
+<tr><th>Days positive</th><td class="num">${daysPositive}</td></tr>
 <tr><th>Pair stability</th><td class="num">${shown.evidence.pair_stability === null ? "not scored" : shown.evidence.pair_stability.toFixed(3)}</td></tr>
 <tr><th>Worst leg's |APR|</th><td class="num">${shown.evidence.worst_leg_abs_apr === null ? "not measured" : pct(shown.evidence.worst_leg_abs_apr)}</td></tr>
-<tr><th>Thinner leg's open interest</th><td class="num">${shown.evidence.thinner_leg_oi_usd === null ? "not reported" : formatUsd(shown.evidence.thinner_leg_oi_usd)}</td></tr>
+<tr><th>Open interest, long / short</th><td class="num">${
+        shown.evidence.legs_oi_usd.long === null || shown.evidence.legs_oi_usd.short === null
+          ? `thinner leg ${shown.evidence.thinner_leg_oi_usd === null ? "not reported" : formatUsd(shown.evidence.thinner_leg_oi_usd)}`
+          : `${formatUsd(shown.evidence.legs_oi_usd.long)} / ${formatUsd(shown.evidence.legs_oi_usd.short)}`
+      }</td></tr>
 <tr><th>Missed settlements</th><td class="num">${shown.evidence.missed_settlements}</td></tr>
+${
+  shown.evidence.risk.available
+    ? `<tr><th>Worst funding drawdown</th><td class="num">${shown.evidence.risk.max_drawdown_usd === null ? "not measured" : formatUsd(shown.evidence.risk.max_drawdown_usd)}</td></tr>
+<tr><th>Round trip repaid in</th><td class="num">${shown.evidence.risk.payback_days === null ? "not repaid in the window" : DAYS(shown.evidence.risk.payback_days)}</td></tr>`
+    : ""
+}
 <tr><th>Deployable at ${(shown.capacity.participation * 100).toFixed(0)}% of that depth</th><td class="num">${formatUsd(shown.capacity.deployable_usd)}</td></tr>
 </tbody></table></div>
 <p class="notes">${esc(shown.evidence.win_rate_definition)}</p>`

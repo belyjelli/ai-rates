@@ -568,6 +568,14 @@ export interface VerifiedPair {
   pair_stability: number | null;
   long_charge_days: number;
   short_charge_days: number;
+  // Recorded by the run when the collector writes migration 069; absent on older rows, and the
+  // card renders absence as unknown rather than zero.
+  long_open_interest_usd?: number | null;
+  short_open_interest_usd?: number | null;
+  days_with_settlement?: number | null;
+  days_won?: number | null;
+  max_drawdown_usd?: number | null;
+  payback_days?: number | null;
 }
 
 /**

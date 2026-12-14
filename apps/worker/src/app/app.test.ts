@@ -8868,6 +8868,28 @@ describe("the settled card page", () => {
     expect(await (await get("/card/BTC", data)).text()).toContain("Stale card");
   });
 
+  test("a run that records the evidence reads as counts, both legs and a drawdown", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [
+        cardRow({
+          days_won: 26,
+          days_with_settlement: 29,
+          long_open_interest_usd: 182_400_000,
+          short_open_interest_usd: 41_900_000,
+          max_drawdown_usd: 88.4,
+          payback_days: 12,
+        }),
+      ],
+      cardLiquidations: async () => [],
+    });
+    const html = await (await get("/card/BTC", data)).text();
+    expect(html).toContain("26 of 29 settlement days");
+    expect(html).toContain("Worst funding drawdown");
+    expect(html).toContain("Round trip repaid in");
+    expect(html).toContain("Open interest, long / short");
+    expect(html).toContain("$182M / $41.9M");
+  });
+
   test("/card names no pair, so it points at the rules instead of guessing one", async () => {
     const res = await get("/card", fakeData().data);
     expect(res.status).toBe(301);

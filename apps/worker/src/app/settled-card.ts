@@ -118,7 +118,7 @@ export interface SettledCard {
     thinner_leg_oi_usd: number | null;
     oi_source: "settled_run";
     legs_oi_usd: { long: number | null; short: number | null };
-    risk: { max_drawdown_usd: number | null; payback_days: number | null; available: false };
+    risk: { max_drawdown_usd: number | null; payback_days: number | null; available: boolean };
   };
   capacity: {
     participation: number;
@@ -145,6 +145,10 @@ const round = (value: number, digits: number): number => {
 
 const finite = (value: number | null | undefined): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
+
+/** A count is a whole number or absent; a fractional one would be a different kind of claim. */
+const count = (value: number | null | undefined): number | null =>
+  typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : null;
 
 /** A run day as `YYYY-MM-DD` UTC: the card's date, and the prefix of its ID. */
 export function runDayKey(runDay: Date | string): string {
@@ -450,15 +454,24 @@ export function buildSettledCard(input: {
       win_rate_definition:
         "Share of days that had any settlement on which net funding was positive, not of the window's length.",
       days_window: days,
-      days_won: null,
-      days_with_settlement: null,
+      days_won: count(row.days_won),
+      days_with_settlement: count(row.days_with_settlement),
       pair_stability: finite(row.pair_stability),
       worst_leg_abs_apr: finite(row.worst_leg_abs_apr),
       missed_settlements: row.missed_settlements,
       thinner_leg_oi_usd: thinnerOi,
       oi_source: "settled_run",
-      legs_oi_usd: { long: null, short: null },
-      risk: { max_drawdown_usd: null, payback_days: null, available: false },
+      legs_oi_usd: {
+        long: finite(row.long_open_interest_usd),
+        short: finite(row.short_open_interest_usd),
+      },
+      risk: {
+        max_drawdown_usd: finite(row.max_drawdown_usd),
+        payback_days: finite(row.payback_days),
+        // "Available" means the run recorded the replay's risk figures at all. A card built from an
+        // older row says so rather than implying a calm pair.
+        available: finite(row.max_drawdown_usd) !== null || finite(row.payback_days) !== null,
+      },
     },
     capacity: {
       participation: DEFAULT_PARTICIPATION,
