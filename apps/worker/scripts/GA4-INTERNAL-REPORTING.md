@@ -25,6 +25,10 @@ aggregate reports under `.local/ga4/`, and does not publish data or change the s
    This stores refreshable ADC credentials in the local gcloud config; the script requests an access
    token on each run. The app uses the user's existing GA4 Viewer permission and does not write to GA.
 
+   `ga:provision` (below) is the one writer and needs Editor access plus the edit scope. Sign in
+   again with both scopes only when provisioning:
+   `--scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/analytics.readonly,https://www.googleapis.com/auth/analytics.edit`
+
 ## Run
 
 Run the last 28 full days against the previous 28 full days:
@@ -65,6 +69,38 @@ bun run ga:evaluate --replay 7
 
 The table shows counts per event, so users may appear in multiple rows. Use a GA4 funnel exploration
 for sequential conversion and a completed acquisition cohort for next-week retention.
+
+## Feature demand heatmap
+
+```sh
+bun run ga:heatmap [days]
+```
+
+Writes `.local/ga4/feature-heatmap.html`, `.md` and `.json` for the last N complete days (default
+28). Rows are `content_group` surfaces; columns are page views, viewers, views trend (second half
+against the first), engaged sessions, interactors, clicks per interactor, tab switches, settings
+changes, signup intent, market-data failures per 100 viewers and scroll depth. Priority weights
+engaged sessions, clicks and failures, so crawler spikes with no engaged sessions do not rank as
+demand. The agent/API panel reads `api_call` events; those only exist when `GA_API_SECRET` is set
+and their parameters are registered as GA4 custom dimensions.
+
+## Agent and API telemetry
+
+The Worker reports one `api_call` event per `/v1/*`, `/mcp` or `/a2a` call through GA4's Measurement
+Protocol (`app/api-analytics.ts`). It stays silent until the Worker secret `GA_API_SECRET` exists.
+
+```sh
+bun run ga:provision --print-secret | npx wrangler secret put GA_API_SECRET
+```
+
+`ga:provision` is idempotent: it checks the six `api_*` custom dimensions and creates a named
+Measurement Protocol secret on the `G-PJNK8JFLTQ` stream if one is missing. A secret's value is only
+returned at creation; use `--rotate` when the Worker's copy is lost. The secret is injected into
+Cloudflare, never written to a repository file. After a call, GA4 Realtime shows `api_call` within
+seconds; the standard reports and `ga:heatmap` pick it up after processing.
+
+Without the secret the heatmap cannot rank the data feeds agents pull — including liquidations — and
+the agent panel says so.
 
 ## Growth dashboard
 

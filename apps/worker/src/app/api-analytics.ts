@@ -96,8 +96,11 @@ export async function reportApiCall(o: {
   fetch: typeof fetch;
 }): Promise<void> {
   const url = `${COLLECT}?measurement_id=${GA_MEASUREMENT_ID}&api_secret=${encodeURIComponent(o.secret)}`;
+  // Called as `o.fetch(...)` this is a method call, and Workers' global fetch rejects it with
+  // "Illegal invocation: function called with incorrect `this` reference". Keep the bare function.
+  const send = o.fetch;
   try {
-    await o.fetch(url, {
+    await send(url, {
       method: "POST",
       body: JSON.stringify(apiCallEvent(o.call, o.status)),
       signal: AbortSignal.timeout(5000),

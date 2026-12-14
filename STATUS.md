@@ -1,8 +1,28 @@
-# AirRates status — 2026-12-13
+# AirRates status — 2026-12-14
 
 This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
+
+## 2026-12-14 · agent API telemetry was silently broken (fixed, deployed)
+
+`GA_API_SECRET` had never been set on the Worker, so `api_call` events did not exist and the agent/API
+surface was unmeasurable in GA4. Provisioning it exposed a second bug: `reportApiCall` called
+`o.fetch(...)`, a method call, and Workers' global `fetch` rejects that with **“Illegal invocation:
+function called with incorrect `this` reference”**. Every event was dropped inside the catch that
+exists so analytics can never break a response. The send is now bound to a bare function, with a
+regression test that fails on the method-call shape.
+
+Provisioning: `bun run ga:provision` creates the six `api_*` custom dimensions (all already existed)
+and the named Measurement Protocol secret on `G-PJNK8JFLTQ`, then the value is piped to
+`wrangler secret put GA_API_SECRET`. The property's user-data-collection acknowledgement was attested
+through the Admin API, which Google requires before a secret may be created. `GA_API_SECRET` is live
+on the Worker. Verification: three real `/v1/*` calls produced **6 `api_call` events in GA4
+Realtime** within 40 seconds. Deployed as version `1cbb31cf-cadc-4e8b-b702-d47eeb4210f6`.
+
+The heatmap itself is local-only: `bun run ga:heatmap` writes `.local/ga4/feature-heatmap.html` and
+is not part of the Worker bundle. Its agent panel stayed empty until this fix; the next pull after
+GA4 processing will carry the endpoint/tool breakdown.
 
 ## 2026-12-13 · English labels and sentences in sentence case (deployed)
 

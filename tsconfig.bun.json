@@ -8,7 +8,9 @@
     "packages/db/src/**/*.ts",
     "scripts/test-wallet/**/*.ts",
     "apps/worker/scripts/growth/**/*.ts",
-    "apps/worker/scripts/ga4-shared.ts"
+    "apps/worker/scripts/ga4-shared.ts",
+    "apps/worker/scripts/ga4-feature-heatmap.ts",
+    "apps/worker/scripts/ga4-provision.ts"
   ],
   "exclude": ["**/*.test.ts"]
 }

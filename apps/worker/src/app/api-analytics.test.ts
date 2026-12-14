@@ -70,6 +70,20 @@ describe("API calls in Google Analytics", () => {
     ]);
   });
 
+  test("the send is the global fetch, not a method of the options object", async () => {
+    // Workers' fetch throws "Illegal invocation" when its receiver is the options object, which is
+    // what `o.fetch(...)` did until 2026-12-14. A plain function sees `this === undefined` only if
+    // the call is unbound, so this fails on the method-call shape.
+    let receiver: unknown = "not called";
+    const send = function (this: unknown) {
+      receiver = this;
+      return new Response(null, { status: 204 });
+    } as unknown as typeof fetch;
+    const call = { endpoint: "/v1/rate", method: "GET", client: "curl" };
+    await reportApiCall({ secret: "s", call, status: 200, fetch: send });
+    expect(receiver).toBeUndefined();
+  });
+
   test("Google down is not an error", async () => {
     const call = { endpoint: "/v1/rates", method: "GET", client: "curl" };
     const down = (async () => {
