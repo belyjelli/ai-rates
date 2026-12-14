@@ -86,6 +86,14 @@ describe("a settled card", () => {
     expect(card.evidence.win_rate_definition).toContain("any settlement");
   });
 
+  test("a ticker that is not ASCII still yields an ID the verifier can parse", () => {
+    const card = buildSettledCard({ row: row({ asset: "币安人生" }), now: NOW });
+    expect(card.card_id).toMatch(/^sc_2026-12-14_x[0-9a-f]{8}_[0-9a-f]{12}$/);
+    // The placeholder is the asset's own hash, so two non-ASCII tickers do not share an ID prefix.
+    const other = buildSettledCard({ row: row({ asset: "币安人生2" }), now: NOW });
+    expect(other.card_id.slice(0, 20)).not.toBe(card.card_id.slice(0, 20));
+  });
+
   test("every check passing is a pass, and one unknown is a fail", () => {
     expect(buildSettledCard({ row: row(), now: NOW }).kill.verdict).toBe("pass");
     const unscored = buildSettledCard({ row: row({ pair_stability: null }), now: NOW });

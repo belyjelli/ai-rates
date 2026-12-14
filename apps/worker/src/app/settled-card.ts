@@ -190,7 +190,13 @@ export function cardId(card: Omit<SettledCard, "card_id" | "links">): string {
     "v1",
   ].join("|");
   const digest = sha256HexSync(preimage).slice(0, 12);
-  return `sc_${card.run_day}_${card.pair.asset.replace(/[^A-Za-z0-9]/g, "")}_${digest}`;
+  // A ticker is not always ASCII (`币安人生` is live today). Stripping to nothing would leave an
+  // empty segment that the verifier cannot parse back, so a non-ASCII asset carries a stable
+  // `x` + 8 hex placeholder instead. `cardById` resolves that form by scanning the run day.
+  const tag =
+    card.pair.asset.replace(/[^A-Za-z0-9]/g, "") ||
+    `x${sha256HexSync(card.pair.asset).slice(0, 8)}`;
+  return `sc_${card.run_day}_${tag}_${digest}`;
 }
 
 /**

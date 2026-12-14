@@ -8689,6 +8689,17 @@ describe("the settled card", () => {
     expect(await gone.json()).toMatchObject({ error: "card_not_found" });
   });
 
+  test("an ID for a ticker that is not ASCII resolves by scanning that night", async () => {
+    const row = settled({ asset: "币安人生" });
+    const card = buildSettledCard({ row, now: NOW });
+    const { data } = fakeData({
+      settledCards: async (options) => (options.runDay ? [row] : []),
+    });
+    const res = await get(`/v1/settled-card/${card.card_id}`, data);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { card_id: string }).card_id).toBe(card.card_id);
+  });
+
   test("the day's list leads with cards that passed, keeping net order inside each group", async () => {
     const { data } = fakeData({
       settledCards: async () => [

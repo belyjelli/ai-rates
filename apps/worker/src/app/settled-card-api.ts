@@ -20,6 +20,8 @@ const CARD_ID = /^sc_(\d{4}-\d{2}-\d{2})_([A-Za-z0-9]+)_([0-9a-f]{12})$/;
 const LIQUIDATION_WINDOW_HOURS = 24 * 7;
 /** One asset may hold a row per class; a card is one pair, so a handful is plenty to choose from. */
 const CLASS_CANDIDATES = 8;
+/** A placeholder ID cannot name its asset, so that lookup compares a whole night's rows. */
+const RUN_SCAN_MAX = 1_000;
 
 export type CardMiss =
   | { error: "no_settled_card"; reason: "no_run" | "asset_not_in_run"; run_day: string | null }
@@ -153,7 +155,12 @@ export async function cardById(
   if (!match) return { error: "bad_card_id" };
   const runDay = match[1] ?? "";
   const asset = (match[2] ?? "").toUpperCase();
-  const rows = await readCardRows(data, { runDay, asset, limit: CLASS_CANDIDATES });
+  // `x` + 8 hex is the placeholder for a ticker that is not ASCII, so the name cannot be recovered
+  // from the ID. Compare against that night's rows instead; it is one small read and only this path.
+  const placeholder = /^X[0-9A-F]{8}$/.test(asset);
+  const rows = placeholder
+    ? await readCardRows(data, { runDay, limit: RUN_SCAN_MAX })
+    : await readCardRows(data, { runDay, asset, limit: CLASS_CANDIDATES });
   if (rows.length === 0) {
     // An ID older than the retention horizon resolves to nothing; it is expired, not forged.
     return { error: "card_not_found" };
