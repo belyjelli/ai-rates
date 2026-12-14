@@ -85,7 +85,7 @@ import {
 } from "./gamma";
 import { GREEKS, greekPanelHref, greekPanelId, greekPlaceholder } from "./greeks";
 import { helpButton, helpHeading, helpPanel } from "./help";
-import { msg, tr, trMsg, withLocale, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg, withLocale } from "./i18n";
 import { icon } from "./icons";
 import { INDEX_PANEL, INDEXES_CSS, IX_VIEW_SCRIPT, indexesPlaceholder, indexTabs } from "./indexes";
 import { layout } from "./layout";

@@ -10,7 +10,7 @@ import {
   scriptActions,
   scriptJson,
 } from "./hotkeys";
-import { msg, scriptStrings, tr, trMsg, trLabel } from "./i18n";
+import { msg, scriptStrings, tr, trLabel } from "./i18n";
 import { layout, MEMBER_URL } from "./layout";
 
 /**

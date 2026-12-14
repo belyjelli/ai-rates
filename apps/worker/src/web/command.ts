@@ -3,7 +3,7 @@ import { VENUES } from "@ai-rates/venues";
 import type { SearchAsset } from "../app/data";
 import { namedBooks } from "./gamma";
 import { ACTIONS, scriptJson } from "./hotkeys";
-import { msg, scriptStrings, tr, trMsg, trLabel } from "./i18n";
+import { msg, scriptStrings, tr, trLabel, trMsg } from "./i18n";
 import { icon, iconMask } from "./icons";
 import { VENUE_TYPE_SHORT } from "./venues";
 

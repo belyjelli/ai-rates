@@ -6856,8 +6856,10 @@ describe("cvd", () => {
       ["USDVND", 25_693],
       ["USDCNH", 6.66865],
     ]);
-    for (const pair of RATE_PAIRS)
-      expect([pair, rateLegs(pair).price(today)! > 1]).toEqual([pair, true]);
+    for (const pair of RATE_PAIRS) {
+      const price = rateLegs(pair).price(today);
+      expect([pair, price !== null && price > 1]).toEqual([pair, true]);
+    }
   });
 
   test("a rate-only pair is a row with its rate and no flow, left out of the market's tiles", async () => {

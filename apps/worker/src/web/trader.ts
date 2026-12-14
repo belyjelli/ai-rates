@@ -12,7 +12,7 @@ import {
 import { TRADER_WINDOWS, type TraderWindow } from "../app/params";
 import { esc, formatPrice, formatUsd, since } from "./format";
 import { timeTicks } from "./funding-chart";
-import { msg, tr, trMsg, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg } from "./i18n";
 import { timeTag } from "./localtime";
 
 /**

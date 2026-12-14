@@ -25,7 +25,7 @@
  * SLOT_FORMAT, the browser's through the payload `slotData` writes, so both read in one language.
  */
 
-import { msg, tr, trMsg, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg } from "./i18n";
 
 /** Month names for every chart's date labels, marked once so each language translates them once. */
 export const MONTHS = [

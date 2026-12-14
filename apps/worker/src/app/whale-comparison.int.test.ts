@@ -82,8 +82,9 @@ test.skipIf(!url)(
         /href="([^"]*venue=bybit[^"]*wall=bid%3A99%3A[^"]*#wall-replay)"/,
       )?.[1];
       expect(link).toBeDefined();
+      if (!link) throw new Error("the page carries no wall replay link");
       const result = await handleApp(
-        new Request(new URL(link!.replaceAll("&amp;", "&"), url)),
+        new Request(new URL(link.replaceAll("&amp;", "&"), url)),
         deps,
       );
       expect(result.status).toBe(200);

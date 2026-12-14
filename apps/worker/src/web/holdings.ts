@@ -15,7 +15,7 @@ import { esc, formatUsd } from "./format";
 import { HOLDINGS_CHART_CSS, sparkline } from "./holdings-charts";
 import { signedPct, signedUsd } from "./holdings-rank";
 import { RICH_LIST_CSS, RICH_SWAP_SCRIPT, richListPanel, richPanelHref } from "./holdings-richlist";
-import { msg, tr, trMsg, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg } from "./i18n";
 import { icon } from "./icons";
 import { layout } from "./layout";
 import { MONTHS } from "./slot-chart";

@@ -28,7 +28,7 @@ import {
 import { type ExpectedMove, expectedMoves, type MoveHorizon } from "./expected-move";
 import { ageText, esc, formatDuration, formatPrice, formatUsd } from "./format";
 import { helpButton, helpPanel } from "./help";
-import { msg, tr, trMsg, trLabel } from "./i18n";
+import { msg, tr, trLabel, trMsg } from "./i18n";
 import { SECTOR_LABELS, sectorOf } from "./sectors";
 import {
   type ExpirySlots,

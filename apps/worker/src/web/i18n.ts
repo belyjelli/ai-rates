@@ -117,9 +117,13 @@ export function trMsg(english: string, values?: Readonly<Record<string, string |
  * the key would merge two senses onto one translation. Capitalising at the label keeps one key to
  * one meaning while the interface reads as written English.
  */
-export function trLabel(english: string, values?: Readonly<Record<string, string | number>>): string {
-  return trMsg(english, values).replace(/^(\s*)(\p{Ll})/u, (_whole, space: string, letter: string) =>
-    space + letter.toUpperCase(),
+export function trLabel(
+  english: string,
+  values?: Readonly<Record<string, string | number>>,
+): string {
+  return trMsg(english, values).replace(
+    /^(\s*)(\p{Ll})/u,
+    (_whole, space: string, letter: string) => space + letter.toUpperCase(),
   );
 }
 
