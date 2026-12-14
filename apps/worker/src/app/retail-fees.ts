@@ -42,3 +42,21 @@ export function retailSchedule(
   }
   return schedule;
 }
+
+/**
+ * One venue's rate and whether it came from the catalog (`verified`) or the retail assumption.
+ *
+ * The settled card has to say which of the two it used for each leg: a card built on an unverified
+ * 5 bps is still honest, but only if it names the assumption, and a reader comparing two cards has
+ * to be able to see that one leg was measured and the other was not.
+ */
+export function retailRate(
+  venueId: string,
+  catalog: readonly Venue[] = VENUES,
+): { takerBps: number; verified: boolean } {
+  const venue = catalog.find((candidate) => candidate.id === venueId);
+  const takerBps = venue?.takerBps;
+  return typeof takerBps === "number" && Number.isFinite(takerBps)
+    ? { takerBps, verified: true }
+    : { takerBps: RETAIL_TAKER_BPS, verified: false };
+}

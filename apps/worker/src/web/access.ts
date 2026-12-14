@@ -1,5 +1,5 @@
 import type { Overview } from "../app/data";
-import { esc } from "./format";
+import { HEADLINE_BAR } from "../app/data";
 import { layout, SITE_ORIGIN } from "./layout";
 import { englishOnly } from "./legal";
 
@@ -51,7 +51,7 @@ ${englishOnly(`<div class="ax">
 <p class="lede">Public data stays public. What changes at volume is the path: a free key for regular reads, the API plan for production systems. The rules below are the same ones the API enforces, and the same ones its over-limit replies quote back.</p>
 
 <nav class="toc" aria-label="On this page">
-<a href="#plans">Plans and limits</a><a href="#surfaces">What is gated</a><a href="#key">Using a key</a><a href="#over">Over the limit</a><a href="#fair">Fair use</a><a href="#get">Getting access</a>
+<a href="#plans">Plans and limits</a><a href="#surfaces">What is gated</a><a href="#card">The settled card</a><a href="#key">Using a key</a><a href="#over">Over the limit</a><a href="#fair">Fair use</a><a href="#get">Getting access</a>
 </nav>
 
 <h2 id="plans">Plans and limits</h2>
@@ -68,11 +68,32 @@ ${englishOnly(`<div class="ax">
 <h2 id="surfaces">What is gated</h2>
 <p>Coverage follows demand. These are the routes where anonymous volume is large enough to cost real capacity:</p>
 <ul>
-<li><code>/v1/liquidations</code>, <code>/v1/rates</code>, <code>/v1/cvd</code>, <code>/v1/arbitrage</code></li>
+<li><code>/v1/liquidations</code>, <code>/v1/rates</code>, <code>/v1/cvd</code>, <code>/v1/arbitrage</code>, <code>/v1/settled-card</code></li>
 <li><code>/mcp</code> and <code>/a2a</code>, the agent endpoints</li>
 <li><code>/liquidations</code> and every <code>/liquidations/&lt;asset&gt;</code> page</li>
 </ul>
 <p>Discovery stays free: <code>/v1/health</code>, <code>/v1/venues</code>, <code>/v1/screener</code>, <code>/v1/openapi.json</code>, the homepage, and the rest of the site. Search crawlers and AI fetchers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot) are exempt on pages, because their crawl is what brings readers and citations. A signed-in member's own live tab is exempt too.</p>
+
+<h2 id="card">The settled card</h2>
+<p><code>/v1/settled-card?asset=BTC</code> is the one surface we ask agents to treat as evidence rather than data. It reports what one venue pair <em>actually settled</em> over the window, inclusive of retail taker fees on four fills, with the names of both legs, the window, and a content-addressed <code>card_id</code>.</p>
+<p>It is graded against these conditions, and the card carries the result of each:</p>
+<div class="wrap"><table>
+<thead><tr><th>Check</th><th>Must be</th></tr></thead>
+<tbody>
+<tr><td>Open interest on the thinner leg</td><td class="num">at least $${HEADLINE_BAR.minThinnerLegOiUsd.toLocaleString("en-US")}</td></tr>
+<tr><td>Worst leg's absolute APR</td><td class="num">below ${HEADLINE_BAR.maxWorstLegAbsApr}%</td></tr>
+<tr><td>Pair stability (the weaker leg)</td><td class="num">at least ${HEADLINE_BAR.minPairStability}</td></tr>
+<tr><td>Missed settlements</td><td class="num">zero</td></tr>
+<tr><td>Net funding after four fills</td><td class="num">above zero</td></tr>
+</tbody></table></div>
+<p>The answer is one of four states, and the difference matters:</p>
+<ul>
+<li><b>pass</b> — every check passed. The card is usable evidence; cite its <code>card_id</code>.</li>
+<li><b>fail</b> — a check failed, or its column was null and therefore unknown. This card is the reason <em>not</em> to trade that pair.</li>
+<li><b>stale</b> — the newest settled run is older than a day. Do not act on it; the nightly run is down.</li>
+<li><b>404 no_settled_card</b> — no run has landed, or this asset is not in it. Absence is a verdict, not an error to route around.</li>
+</ul>
+<p><code>/v1/settled-card/{card_id}</code> re-reads the run and recomputes the figure hash, so an ID can be checked later without storing anything. The card is read-only and never places an order; enforcement belongs to whoever holds the wallet.</p>
 
 <h2 id="key">Using a key</h2>
 <p>Keys look like <code>plk_live_…</code> or <code>plk_test_…</code> and are sent as a bearer token. They are never accepted in a URL.</p>

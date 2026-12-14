@@ -165,6 +165,35 @@ export const ENDPOINTS: Endpoint[] = [
     params: [asset],
   },
   {
+    path: "/v1/settled-card",
+    summary:
+      "The day's settled carry cards, or one asset's: the fee-inclusive funding a venue pair actually settled, the kill conditions it was graded against, and a content-addressed card_id an agent cites before proposing a trade. Returns verdict pass or fail; 404 when no card exists.",
+    params: [
+      {
+        name: "asset",
+        description: "Base asset, for example BTC. Omit for the day's cards.",
+      },
+      {
+        name: "class",
+        description:
+          "The asset's class when a ticker exists in more than one: crypto, equity, commodity, index or fx.",
+      },
+    ],
+  },
+  {
+    path: "/v1/settled-card/{card_id}",
+    summary:
+      "Check a card by ID: recomputes the figure hash and answers whether the card still stands and has not been altered.",
+    params: [
+      {
+        name: "card_id",
+        in: "path",
+        required: true,
+        description: "sc_YYYY-MM-DD_ASSET_xxxxxxxxxxxx, as returned by /v1/settled-card.",
+      },
+    ],
+  },
+  {
     path: "/v1/pairs/{asset}/backtest",
     summary: "What a long/short funding pair paid over past days. Rate limited per address.",
     params: [
@@ -181,15 +210,20 @@ export const ENDPOINTS: Endpoint[] = [
 
 /** The OpenAPI 3.1 description of the API, built from ENDPOINTS. */
 export function openApiSpec(): Record<string, unknown> {
-  const gated = new Set(["/v1/liquidations", "/v1/rates", "/v1/cvd", "/v1/arbitrage"]);
+  const gated = new Set([
+    "/v1/liquidations",
+    "/v1/rates",
+    "/v1/cvd",
+    "/v1/arbitrage",
+    "/v1/settled-card",
+    "/v1/settled-card/{card_id}",
+  ]);
   const paths: Record<string, unknown> = {};
   for (const endpoint of ENDPOINTS) {
     paths[endpoint.path] = {
       get: {
         summary: endpoint.summary,
-        ...(gated.has(endpoint.path) && !endpoint.path.includes("{")
-          ? { security: [{ bearer: [] }] }
-          : {}),
+        ...(gated.has(endpoint.path) ? { security: [{ bearer: [] }] } : {}),
         parameters: endpoint.params.map((p) => ({
           name: p.name,
           in: p.in ?? "query",

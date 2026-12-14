@@ -9,6 +9,7 @@ import { localizeHtml, routeLocale } from "../web/locale-path";
 import { htmlToMarkdown } from "../web/markdown";
 import { bestPair, pivot } from "../web/pages";
 import { BOOK_SCRIPT } from "../web/whales";
+import { gatedSurface } from "./agent-access";
 import {
   forgetNarratorLiquidations,
   handleApp,
@@ -42,12 +43,14 @@ import type {
   ScreenerFilters,
   ScreenerPair,
   VenueStatus,
+  VerifiedPair,
   WhalePosition,
 } from "./data";
 import { EMPTY_TALLY, RATE_PAIRS, rateLegs } from "./data";
 import type { Referral } from "./geo";
 import type { HyperliquidSource, Leader, LeaderBoard, TraderRead } from "./hyperliquid";
 import { DEFAULT_FILTERS } from "./params";
+import { buildSettledCard } from "./settled-card";
 
 const NO_GREEKS = {
   call_delta: null,
@@ -165,6 +168,8 @@ function fakeData(overrides: Partial<DataSource> = {}) {
     hourlyFunding: async () => [],
     verifiedPairs: async () => [],
     bestVerifiedPair: async () => null,
+    settledCards: async () => [],
+    cardLiquidations: async () => [],
     liquidationReplay: async () => [],
     liquidationMap: async () => ({
       cells: [],
@@ -263,6 +268,7 @@ function fakeData(overrides: Partial<DataSource> = {}) {
       tally: EMPTY_TALLY,
     }),
     sentimentHistory: async () => [],
+    sentimentDaily: async () => [],
     positioning: async () => [],
     liquidationAsset: async () => ({
       asset_class: "crypto" as const,
@@ -3520,6 +3526,24 @@ describe("pages", () => {
     expect(html).toContain('document.querySelector("[data-account-label]")');
     // Reachable from anywhere, as the other footer links are.
     expect(await (await get("/screener", data)).text()).toContain("<span>Login</span></a>");
+  });
+
+  test("the masthead offers member sign-up on every entry page", async () => {
+    const { data } = fakeData();
+    // The member on-ramp (owner, 2026-12-14). Measured over the 28 days to 2026-12-13: 2,462 real
+    // public readers produced 40 member-site users and two views of the price page, because sign-up
+    // was linked only from inside a member lock. Pinned whole: the address, the off-origin
+    // target/rel every member link carries, and its place as the nav row's FIRST child — that row
+    // scrolls sideways on a phone, and a destination that scrolls out of view is not a CTA.
+    for (const path of ["/", "/rates", "/chart", "/whales"]) {
+      expect(await (await get(path, data)).text()).toContain(
+        '<div class="wrap bar bar2"><a class="join" href="https://member.airrates.net/member/signup" target="_blank" rel="noopener" data-join>Create a free account</a>',
+      );
+    }
+    // A browser carrying the member site's marker keeps the footer's account link instead, so the
+    // page script drops the CTA rather than offering sign-up to someone already signed up. The page
+    // itself stays cacheable: the removal is the reader's, not the render's.
+    expect(await (await get("/", data)).text()).toContain('document.querySelector("[data-join]")');
   });
 
   test("every page footer links to the Telegram group, off-origin and in a new tab", async () => {
@@ -8494,5 +8518,331 @@ describe("market narrator", () => {
     expect(html).toContain('<section class="narr" id="narr"');
     expect(html).toContain('data-narr-set="expanded"');
     expect(html).toContain('data-narr-typing="off"');
+  });
+});
+
+describe("the settled card", () => {
+  const settled = (over: Partial<VerifiedPair> = {}): VerifiedPair => ({
+    run_day: new Date("2026-09-12T00:00:00Z"),
+    asset: "BTC",
+    asset_class: "crypto" as const,
+    long_venue_id: "bybit",
+    long_symbol: "BTCUSDT",
+    short_venue_id: "gate",
+    short_symbol: "BTC_USDT",
+    size_usd: 10_000,
+    days: 30,
+    net_funding_usd: 412.77,
+    net_funding_apr_percent: 50.2,
+    win_rate_days: 0.897,
+    avg_daily_usd: 13.76,
+    long_settlements: 90,
+    short_settlements: 88,
+    missed_settlements: 0,
+    thinner_leg_oi_usd: 41_900_000,
+    worst_leg_abs_apr: 61.2,
+    pair_stability: 0.81,
+    long_charge_days: 30,
+    short_charge_days: 29,
+    ...over,
+  });
+
+  test("the day's cards come back under one run, with the attribution the API adds", async () => {
+    const { data } = fakeData({ settledCards: async () => [settled(), settled({ asset: "ETH" })] });
+    const res = await get("/v1/settled-card", data);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("public, max-age=60");
+    const body = (await res.json()) as {
+      run_day: string;
+      count: number;
+      cards: { card_id: string; kill: { verdict: string } }[];
+      attribution: string;
+    };
+    expect(body.run_day).toBe("2026-09-12");
+    expect(body.count).toBe(2);
+    expect(body.cards[0]?.kill.verdict).toBe("pass");
+    expect(body.cards[0]?.card_id.startsWith("sc_2026-09-12_BTC_")).toBe(true);
+    expect(body.attribution).toContain("airrates.net");
+  });
+
+  test("one asset's card carries the fee-inclusive print and what the liquidation feeds saw", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [settled()],
+      cardLiquidations: async () => [
+        {
+          venue_id: "gate",
+          venue_symbol: "BTC_USDT",
+          notional_usd: 1_930_000,
+          longs_usd: 1_410_000,
+          shorts_usd: 520_000,
+          events: 812,
+        },
+      ],
+    });
+    const res = await get("/v1/settled-card?asset=BTC", data);
+    expect(res.status).toBe(200);
+    const card = (await res.json()) as {
+      card_id: string;
+      print: { funding_gross_usd: number; fees_usd: number; funding_net_usd: number };
+      liquidation_context: {
+        coverage: string;
+        uncovered_legs: { venue: string }[];
+        cells: { notional_usd: number }[];
+      } | null;
+      kill: { checks: { id: string; status: string }[] };
+    };
+    expect(card.print.fees_usd).toBe(21);
+    expect(card.print.funding_net_usd).toBe(391.77);
+    expect(card.print.funding_net_usd).toBeLessThan(card.print.funding_gross_usd);
+    expect(card.liquidation_context?.coverage).toBe("full");
+    // The fake reports a gate total only; bybit is covered but quiet, which is a zero, not a gap.
+    expect(card.liquidation_context?.cells.map((cell) => cell.notional_usd)).toEqual([
+      0, 1_930_000,
+    ]);
+    expect(card.kill.checks).toHaveLength(5);
+    expect(card.card_id.startsWith("sc_2026-09-12_BTC_")).toBe(true);
+  });
+
+  test("a liquidations read that fails leaves the block null rather than failing the card", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [settled()],
+      cardLiquidations: async () => {
+        throw new Error("liquidations unavailable");
+      },
+    });
+    const res = await get("/v1/settled-card?asset=BTC", data);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { liquidation_context: unknown }).liquidation_context).toBeNull();
+  });
+
+  test("no run and no asset are told apart, because one is a pipeline fault and one is a verdict", async () => {
+    const empty = fakeData({ settledCards: async () => [] });
+    const none = await get("/v1/settled-card?asset=DOGE", empty.data);
+    expect(none.status).toBe(404);
+    expect(await none.json()).toMatchObject({
+      error: "no_settled_card",
+      reason: "no_run",
+    });
+
+    // A run exists (the list sees it) but this asset is not in it: the second call, with an asset,
+    // comes back empty while the list call does not.
+    let calls = 0;
+    const { data } = fakeData({
+      settledCards: async (options) => {
+        calls++;
+        return options.asset ? [] : [settled()];
+      },
+    });
+    const absent = await get("/v1/settled-card?asset=DOGE", data);
+    expect(absent.status).toBe(404);
+    expect(await absent.json()).toMatchObject({
+      error: "no_settled_card",
+      reason: "asset_not_in_run",
+      run_day: "2026-09-12",
+    });
+    expect(calls).toBe(2);
+  });
+
+  test("a missing table reads as no run, not as a server error", async () => {
+    const { data } = fakeData({
+      settledCards: async () => {
+        const error = new Error('relation "market_pair_backtests" does not exist');
+        (error as { code?: string }).code = "42P01";
+        throw error;
+      },
+    });
+    const res = await get("/v1/settled-card?asset=BTC", data);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ error: "no_settled_card", reason: "no_run" });
+  });
+
+  test("an asset address that cannot be a ticker is refused before the database", async () => {
+    const { data } = fakeData();
+    expect((await get("/v1/settled-card?asset=b%20d", data)).status).toBe(400);
+    expect((await get("/v1/settled-card?asset=BTC&class=stocks", data)).status).toBe(400);
+  });
+
+  test("a card ID verifies by recomputing the figures", async () => {
+    const row = settled();
+    const card = buildSettledCard({ row, now: NOW });
+    const { data } = fakeData({
+      settledCards: async () => [row],
+      cardLiquidations: async () => [],
+    });
+    const ok = await get(`/v1/settled-card/${card.card_id}`, data);
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { card_id: string }).card_id).toBe(card.card_id);
+
+    // One hex digit changed: the figures no longer describe the ID.
+    const flipped = card.card_id.slice(0, -1) + (card.card_id.endsWith("a") ? "b" : "a");
+    const edited = await get(`/v1/settled-card/${flipped}`, data);
+    expect(edited.status).toBe(404);
+    expect(await edited.json()).toMatchObject({ error: "card_mismatch" });
+
+    expect((await get("/v1/settled-card/not-a-card", data)).status).toBe(400);
+  });
+
+  test("an ID from a run that is no longer kept is not found, not a mismatch", async () => {
+    const { data } = fakeData({ settledCards: async () => [] });
+    const gone = await get("/v1/settled-card/sc_2025-01-01_BTC_0123456789ab", data);
+    expect(gone.status).toBe(404);
+    expect(await gone.json()).toMatchObject({ error: "card_not_found" });
+  });
+
+  test("the settled card is a gated surface, and the card pages are not", () => {
+    expect(gatedSurface("/v1/settled-card")).toBe("api");
+    expect(gatedSurface("/v1/settled-card/sc_2026-09-12_BTC_0123456789ab")).toBe("api");
+    expect(gatedSurface("/card/BTC")).toBeNull();
+  });
+});
+
+describe("the settled card over MCP", () => {
+  const settled = (): VerifiedPair => ({
+    run_day: new Date("2026-09-12T00:00:00Z"),
+    asset: "BTC",
+    asset_class: "crypto" as const,
+    long_venue_id: "bybit",
+    long_symbol: "BTCUSDT",
+    short_venue_id: "gate",
+    short_symbol: "BTC_USDT",
+    size_usd: 10_000,
+    days: 30,
+    net_funding_usd: 412.77,
+    net_funding_apr_percent: 50.2,
+    win_rate_days: 0.897,
+    avg_daily_usd: 13.76,
+    long_settlements: 90,
+    short_settlements: 88,
+    missed_settlements: 0,
+    thinner_leg_oi_usd: 41_900_000,
+    worst_leg_abs_apr: 61.2,
+    pair_stability: 0.81,
+    long_charge_days: 30,
+    short_charge_days: 29,
+  });
+
+  test("tools/list names it and tools/call returns the same card the REST route returns", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [settled()],
+      cardLiquidations: async () => [],
+    });
+    const post = (body: unknown) =>
+      handleApp(
+        new Request("https://airates.test/mcp", { method: "POST", body: JSON.stringify(body) }),
+        { data, now: () => NOW },
+      );
+    const list = (await (await post({ jsonrpc: "2.0", id: 1, method: "tools/list" })).json()) as {
+      result: { tools: { name: string }[] };
+    };
+    expect(list.result.tools.map((tool) => tool.name)).toContain("get_settled_card");
+
+    const call = (await (
+      await post({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "get_settled_card", arguments: { asset: "BTC" } },
+      })
+    ).json()) as { result: { content: { text: string }[]; isError?: boolean } };
+    const card = JSON.parse(call.result.content[0]?.text ?? "{}") as {
+      card_id: string;
+      print: { fees_usd: number };
+      attribution: string;
+    };
+    expect(card.card_id.startsWith("sc_2026-09-12_BTC_")).toBe(true);
+    expect(card.print.fees_usd).toBe(21);
+    expect(card.attribution).toContain("airrates.net");
+  });
+
+  test("a miss is an error that says not to propose, not a spread with no evidence", async () => {
+    const { data } = fakeData({ settledCards: async () => [] });
+    const call = (await (
+      await handleApp(
+        new Request("https://airates.test/mcp", {
+          method: "POST",
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 3,
+            method: "tools/call",
+            params: { name: "get_settled_card", arguments: { asset: "BTC" } },
+          }),
+        }),
+        { data, now: () => NOW },
+      )
+    ).json()) as { result: { content: { text: string }[]; isError?: boolean } };
+    expect(call.result.isError).toBe(true);
+    expect(call.result.content[0]?.text).toContain("Do not propose a carry trade");
+  });
+});
+
+describe("the settled card page", () => {
+  const cardRow = (over: Partial<VerifiedPair> = {}): VerifiedPair => ({
+    run_day: new Date("2026-09-12T00:00:00Z"),
+    asset: "BTC",
+    asset_class: "crypto" as const,
+    long_venue_id: "bybit",
+    long_symbol: "BTCUSDT",
+    short_venue_id: "gate",
+    short_symbol: "BTC_USDT",
+    size_usd: 10_000,
+    days: 30,
+    net_funding_usd: 412.77,
+    net_funding_apr_percent: 50.2,
+    win_rate_days: 0.897,
+    avg_daily_usd: 13.76,
+    long_settlements: 90,
+    short_settlements: 88,
+    missed_settlements: 0,
+    thinner_leg_oi_usd: 41_900_000,
+    worst_leg_abs_apr: 61.2,
+    pair_stability: 0.81,
+    long_charge_days: 30,
+    short_charge_days: 29,
+    ...over,
+  });
+
+  test("the page is the same card, rendered: verdict, print, checks and ID", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [cardRow()],
+      cardLiquidations: async () => [],
+    });
+    const res = await get("/card/BTC", data);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Pass: the settled print clears every check");
+    expect(html).toContain("Net after fees");
+    expect(html).toContain("−$21");
+    expect(html).toContain("thinner leg oi");
+    expect(html).toContain("sc_2026-09-12_BTC_");
+    expect(html).toContain("Verify this ID");
+  });
+
+  test("a failing card says not to trade, and an empty run says there is no card", async () => {
+    const shallow = fakeData({
+      settledCards: async () => [cardRow({ thinner_leg_oi_usd: 1_000 })],
+      cardLiquidations: async () => [],
+    });
+    expect(await (await get("/card/BTC", shallow.data)).text()).toContain(
+      "Fail: do not trade this pair",
+    );
+
+    const empty = fakeData({ settledCards: async () => [] });
+    expect(await (await get("/card/BTC", empty.data)).text()).toContain(
+      "No card: no settled run yet",
+    );
+  });
+
+  test("a stale run is called out rather than presented as current", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [cardRow({ run_day: new Date("2026-09-01T00:00:00Z") })],
+      cardLiquidations: async () => [],
+    });
+    expect(await (await get("/card/BTC", data)).text()).toContain("Stale card");
+  });
+
+  test("/card names no pair, so it points at the rules instead of guessing one", async () => {
+    const res = await get("/card", fakeData().data);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("/access#card");
   });
 });

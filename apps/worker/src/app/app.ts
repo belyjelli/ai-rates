@@ -52,6 +52,7 @@ import { referralCta } from "../web/referral";
 import { referralLinks } from "../web/referral-links";
 import { sentiment } from "../web/sentiment";
 import { settings } from "../web/settings";
+import { CARD_PATH, settledCardPage } from "../web/settled-card-page";
 import { telegramAlerts } from "../web/telegram-alerts";
 import { tos } from "../web/tos";
 import { PNL_WINDOW_OF, WINNERS_ROWS } from "../web/trader";
@@ -138,10 +139,16 @@ import {
 } from "./params";
 import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
-import type { Study } from "./settled-insights";
+import {
+  type CardMiss,
+  cardById,
+  cardForAsset,
+  cardsList,
+  parseCardAsset,
+  parseCardClass,
+} from "./settled-card-api";
 
 export interface AppDeps {
-  publicStudy?: () => Promise<Study | null>;
   data: DataSource;
   now: () => number;
   log?: (message: string) => void;
@@ -1159,10 +1166,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         now,
       };
       if (panel !== null) return page(() => liquidationsPanel(view, panel));
-      const study = await deps.publicStudy?.().catch(() => null);
-      return page(() =>
-        liquidations({ ...view, study, overview, active: address ? "price" : "whales" }),
-      );
+      return page(() => liquidations({ ...view, overview, active: address ? "price" : "whales" }));
     }
 
     // Holdings (web/holdings.ts): the idea grid with its topics, each investor's page and each
@@ -1320,11 +1324,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     if (path === "/sentiment") {
       const params = parseSentimentParams(url.searchParams);
       const { hours } = SENTIMENT_WINDOWS[params.window];
-      const [overview, history] = await Promise.all([
+      const [overview, history, daily] = await Promise.all([
         deps.data.overview(),
         deps.data.sentimentHistory(hours),
+        deps.data.sentimentDaily(30 * 24),
       ]);
-      return page(() => sentiment({ overview, history, params, now }));
+      return page(() => sentiment({ overview, history, daily, params, now }));
     }
 
     if (path === "/about") {
@@ -1611,6 +1616,14 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return json({ count: pairs.length, runDay: pairs[0]?.run_day ?? null, pairs });
     }
 
+    // The settled card (app/settled-card.ts): one pair, one run day, a verdict and an ID. It lives
+    // HERE, inside handleApp, on purpose. A handler dispatched from index.ts (as /insights and the
+    // sentiment fragment are) runs before the agent gate and the edge cache, so it would bypass
+    // both and give the crawler flood an uncapped per-request database read on the hottest surface.
+    if (path === "/v1/settled-card" || path.startsWith("/v1/settled-card/")) {
+      return settledCardsRequest(url, deps, now, path);
+    }
+
     if (path === "/v1/rates") {
       const params = parseHeatmapParams(url.searchParams);
       const cells = await deps.data.heatmap({
@@ -1835,6 +1848,28 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           now,
         }),
       );
+    }
+
+    // `/card` alone names no pair; the rules page explains the grading a card is held to.
+    if (path === CARD_PATH) return redirect("/access#card");
+
+    // The card as a page (/card/BTC): the human copy of the same object, so a reader who follows a
+    // card link lands on the evidence rather than on JSON. It reads the card once and renders the
+    // verdict, the print and the checks; the raw copy stays the API's own.
+    if (segments[0] === "card") {
+      const address = assetAddress(segments.slice(1));
+      if (!address) {
+        const asked = askedAsset(segments.slice(1));
+        return page(
+          () => pages.notFound(path, now, tr("{asset} is not an asset address.", { asset: asked })),
+          404,
+        );
+      }
+      const [overview, card] = await Promise.all([
+        deps.data.overview(),
+        cardForAsset(deps.data, address.asset, address.assetClass, now).catch(() => null),
+      ]);
+      return page(() => settledCardPage({ overview, asset: address.asset, card, now }));
     }
 
     if (path === "/sitemap.xml") {
@@ -2178,6 +2213,60 @@ function cvdQuery(params: URLSearchParams): {
     interval: parseCvdParams(params).interval,
     limit: Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 1000) : 100,
   };
+}
+
+/**
+ * `/v1/settled-card`: the day's cards, one asset's, or one ID checked.
+ *
+ * The four states are deliberate and the errors are not interchangeable. `no_settled_card` means
+ * there is no run or this asset is not in it — an agent must not propose. `card_mismatch` means the
+ * ID does not describe the figures we rebuild now, which is the honest answer to a tampered or
+ * reformatted card. `card_not_found` means the run is past retention.
+ */
+async function settledCardsRequest(
+  url: URL,
+  deps: AppDeps,
+  now: number,
+  path: string,
+): Promise<Response> {
+  if (path.startsWith("/v1/settled-card/")) {
+    const id = decodeURIComponent(path.slice("/v1/settled-card/".length)).replace(/\/+$/, "");
+    const result = await cardById(deps.data, id, now);
+    return "error" in result ? cardMiss(result) : json(result, 200, 60);
+  }
+  const asked = url.searchParams.get("asset");
+  if (asked === null) {
+    const list = await cardsList(deps.data, VERIFIED_LIMIT, now);
+    return json({ run_day: list.run_day, count: list.cards.length, cards: list.cards }, 200, 60);
+  }
+  const asset = parseCardAsset(asked);
+  if (!asset) {
+    return json({ error: "bad_request", detail: "asset must be a ticker such as BTC" }, 400, 0);
+  }
+  const assetClass = parseCardClass(url.searchParams.get("class"));
+  if (assetClass === undefined) {
+    return json(
+      {
+        error: "bad_request",
+        detail: "class must be crypto, equity, commodity, index or fx",
+      },
+      400,
+      0,
+    );
+  }
+  const result = await cardForAsset(deps.data, asset, assetClass, now);
+  return "error" in result ? cardMiss(result) : json(result, 200, 60);
+}
+
+/** A miss, with 404 for "no such card" and 400 for a malformed request. */
+function cardMiss(miss: CardMiss): Response {
+  const status =
+    miss.error === "no_settled_card" ||
+    miss.error === "card_not_found" ||
+    miss.error === "card_mismatch"
+      ? 404
+      : 400;
+  return json(miss, status, 0);
 }
 
 function json(body: unknown, status = 200, maxAge = API_MAX_AGE): Response {

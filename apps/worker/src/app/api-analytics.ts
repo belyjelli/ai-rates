@@ -38,6 +38,10 @@ export interface ApiCall {
 /** The endpoint a request is a call to, or null for anything that is not the API. */
 export function apiEndpoint(url: URL): string | null {
   const path = url.pathname;
+  // A card's ID is a content hash: reporting it raw would mint one dimension value per card and
+  // exhaust GA4's custom-dimension cardinality. The template keeps one value for the endpoint while
+  // still separating it from the list and per-asset calls.
+  if (/^\/v1\/settled-card\/[^/]+$/.test(path)) return "/v1/settled-card/{card_id}";
   if (path.startsWith("/v1/")) return path.slice(0, 100);
   if (path === MCP_PATH || path === A2A_PATH) return path;
   return null;

@@ -250,6 +250,18 @@ export interface SentimentPoint {
   taker_flow_component: number | null;
 }
 
+/** One UTC day of the sentiment map: the day's means, and how many 30-minute readings made them. */
+export interface SentimentDay {
+  /** YYYY-MM-DD, UTC. */
+  day: string;
+  score: number;
+  funding_component: number | null;
+  oi_component: number | null;
+  liquidation_component: number | null;
+  taker_flow_component: number | null;
+  readings: number;
+}
+
 export interface HeatmapOptions {
   /** Assets per page. The grid is rendered as HTML strings under a 10ms CPU budget, so it pages. */
   limit: number;
@@ -556,6 +568,19 @@ export interface VerifiedPair {
   pair_stability: number | null;
   long_charge_days: number;
   short_charge_days: number;
+}
+
+/**
+ * One market's forced closes over a window, for the settled card's liquidation block. `venue_symbol`
+ * is carried so the caller can match the exact pair rather than trusting venue alone.
+ */
+export interface CardLiquidationRow {
+  venue_id: string;
+  venue_symbol: string;
+  notional_usd: number;
+  longs_usd: number;
+  shorts_usd: number;
+  events: number;
 }
 
 /**
@@ -1785,6 +1810,27 @@ export interface DataSource {
   /** The newest nightly ranking of pairs by what they actually settled. Empty until a run lands. */
   verifiedPairs(limit: number): Promise<VerifiedPair[]>;
   /**
+   * Rows for the settled card, from one run. With no arguments it is the same newest-run ranking
+   * `verifiedPairs` returns; `asset` narrows to one asset (across classes unless `assetClass` pins
+   * one), and `runDay` reads that night instead of the newest, which is how a card ID is checked
+   * after a later run has landed.
+   */
+  settledCards(options: {
+    asset?: string;
+    assetClass?: AssetClass | null;
+    runDay?: string;
+    limit: number;
+  }): Promise<VerifiedPair[]>;
+  /**
+   * Forced closes for the two markets a card names, summed per venue and symbol over the window.
+   * One indexed read of `liquidations`; only gate and okx have rows, which is why coverage is
+   * reported rather than implied.
+   */
+  cardLiquidations(
+    legs: readonly { venueId: string; symbol: string }[],
+    windowHours: number,
+  ): Promise<CardLiquidationRow[]>;
+  /**
    * The newest run's best pair that clears HEADLINE_BAR. Null when none does, which is a real answer
    * about the market rather than a fault.
    */
@@ -1923,6 +1969,8 @@ export interface DataSource {
   }): Promise<WhaleData>;
   /** Fear/greed readings over the trailing window, oldest first, for the /sentiment chart. */
   sentimentHistory(hours: number): Promise<SentimentPoint[]>;
+  /** The same readings folded to UTC days, for the map (about 90 rows for 90 days). */
+  sentimentDaily(hours: number): Promise<SentimentDay[]>;
   /**
    * Hyperliquid positions of at least $100k in one asset, largest first, for the /liquidations
    * whale map. Only accounts read in the last three hours: an older row may be a closed position.
@@ -3314,6 +3362,56 @@ export function createDataSource(
         -- Total order: LIMIT over a partial one drops and repeats rows between requests.
         ORDER BY net_funding_usd DESC, asset, asset_class
         LIMIT ${limit}`;
+      return [...rows];
+    },
+
+    async settledCards({ asset, assetClass, runDay, limit }) {
+      const sql = connect();
+      // One run, never a mix: the same rule verifiedPairs follows. `runDay` exists so a card ID can
+      // be checked against the night it was issued even after a newer run has landed.
+      if (runDay !== undefined) {
+        const rows = await sql<VerifiedPair[]>`
+          SELECT * FROM market_pair_backtests
+          WHERE run_day = ${runDay}::date
+            AND upper(asset) = ${(asset ?? "").toUpperCase()}
+            ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
+          ORDER BY net_funding_usd DESC, asset, asset_class
+          LIMIT ${limit}`;
+        return [...rows];
+      }
+      if (asset !== undefined) {
+        const rows = await sql<VerifiedPair[]>`
+          SELECT * FROM market_pair_backtests
+          WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
+            AND upper(asset) = ${asset.toUpperCase()}
+            ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
+          ORDER BY net_funding_usd DESC, asset, asset_class
+          LIMIT ${limit}`;
+        return [...rows];
+      }
+      const rows = await sql<VerifiedPair[]>`
+        SELECT * FROM market_pair_backtests
+        WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
+        ORDER BY net_funding_usd DESC, asset, asset_class
+        LIMIT ${limit}`;
+      return [...rows];
+    },
+
+    async cardLiquidations(legs, windowHours) {
+      if (legs.length === 0) return [];
+      const sql = connect();
+      const rows = await sql<CardLiquidationRow[]>`
+        SELECT venue_id,
+               venue_symbol,
+               sum(coalesce(notional_usd, 0))::float8 AS notional_usd,
+               sum(coalesce(notional_usd, 0)) FILTER (WHERE side = 'long')::float8 AS longs_usd,
+               sum(coalesce(notional_usd, 0)) FILTER (WHERE side = 'short')::float8 AS shorts_usd,
+               count(*)::int AS events
+        FROM liquidations
+        WHERE liquidated_at > now() - (${windowHours} || ' hours')::interval
+          AND venue_id IN ${sql(legs.map((leg) => leg.venueId))}
+          AND venue_symbol IN ${sql(legs.map((leg) => leg.symbol))}
+        GROUP BY venue_id, venue_symbol`;
       return [...rows];
     },
 
@@ -5182,6 +5280,42 @@ export function createDataSource(
         FROM market_sentiment
         WHERE computed_at > now() - (${hours} || ' hours')::interval
         ORDER BY computed_at`;
+      return [...rows];
+    },
+
+    async sentimentDaily(hours) {
+      // The collector's rollup (migration 068) is the read model: ~90 rows for 90 days. A database
+      // that has not applied it yet falls back to folding the 30-minute series, so the page still
+      // renders during the deploy window.
+      try {
+        const rows = await connect()<SentimentDay[]>`
+          SELECT to_char(day, 'YYYY-MM-DD') AS day,
+                 score::float8,
+                 funding_component::float8,
+                 oi_component::float8,
+                 liquidation_component::float8,
+                 taker_flow_component::float8,
+                 readings
+          FROM market_sentiment_daily
+          WHERE day > (now() AT TIME ZONE 'UTC')::date - (${hours} / 24)::int
+          ORDER BY day`;
+        if (rows.length > 0) return [...rows];
+      } catch (error) {
+        if ((error as { code?: string }).code !== "42P01") throw error;
+      }
+      // UTC days, not the session's timezone: a tile is one UTC day on every server.
+      const rows = await connect()<SentimentDay[]>`
+        SELECT to_char(date_trunc('day', computed_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
+               avg(score)::float8 AS score,
+               avg(funding_component)::float8 AS funding_component,
+               avg(oi_component)::float8 AS oi_component,
+               avg(liquidation_component)::float8 AS liquidation_component,
+               avg(taker_flow_component)::float8 AS taker_flow_component,
+               count(*)::int AS readings
+        FROM market_sentiment
+        WHERE computed_at > now() - (${hours} || ' hours')::interval
+        GROUP BY 1
+        ORDER BY 1`;
       return [...rows];
     },
 

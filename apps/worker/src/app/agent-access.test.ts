@@ -27,6 +27,8 @@ describe("agent access gate", () => {
     expect(gatedSurface("/v1/rates/")).toBe("api");
     expect(gatedSurface("/v1/cvd")).toBe("api");
     expect(gatedSurface("/v1/arbitrage")).toBe("api");
+    expect(gatedSurface("/v1/settled-card")).toBe("api");
+    expect(gatedSurface("/v1/settled-card/sc_2026-09-12_BTC_0123456789ab")).toBe("api");
     expect(gatedSurface("/mcp")).toBe("api");
     expect(gatedSurface("/liquidations")).toBe("page");
     expect(gatedSurface("/liquidations/ETH")).toBe("page");

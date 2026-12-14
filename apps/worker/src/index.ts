@@ -43,7 +43,7 @@ import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
-import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
+import { handleSentimentMap, readSentimentAccess, readSentimentDaily } from "./app/sentiment-map";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
@@ -208,27 +208,6 @@ async function handle(
     IncomingRequestCfProperties
   >;
 
-  const insights = await handleInsights(request, {
-    locale: pathLocale ?? requestLocale(request),
-    read: (hash, api) =>
-      readPaidStudy(
-        (
-          (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE ??
-          env.HYPERDRIVE
-        ).connectionString,
-        hash,
-        api,
-        ctx,
-      ),
-    limit: async () =>
-      (
-        await env.BACKTEST_LIMITER.limit({
-          key: `insights:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
-        })
-      ).success,
-  });
-  if (insights) return localizeHtml(insights, pathLocale);
-
   // The mentions of a charted asset (app/mentions.ts): a signed-in member's own request, answered
   // here ahead of the edge cache and never stored. The spot ETF flows are open to every member; the
   // accounts' posts are read only for a pass with an active paid grant, which is answered where the
@@ -256,6 +235,26 @@ async function handle(
     now: Date.now,
   });
   if (mentions) return mentions;
+
+  // The private 90-day sentiment map (app/sentiment-map.ts): only a member with an active trial or
+  // paid plan. It is answered ahead of the edge cache and never stored.
+  const sentimentMap = await handleSentimentMap(request, {
+    signedIn: (pass) =>
+      livePassValid(
+        pass,
+        databaseLookup(memberConnection, (promise) => ctx.waitUntil(promise), !!membership),
+        Date.now,
+        !membership,
+      ),
+    access: (hash) =>
+      readSentimentAccess(memberConnection, hash, (promise) => ctx.waitUntil(promise)),
+    daily: () =>
+      readSentimentDaily(env.HYPERDRIVE.connectionString, 90 * 24, (promise) =>
+        ctx.waitUntil(promise),
+      ),
+    now: Date.now,
+  });
+  if (sentimentMap) return sentimentMap;
 
   const probe = await handleProbe(request, env);
   if (probe) return probe;
@@ -457,7 +456,6 @@ async function handle(
       return await withSecurityHeaders(
         await handleApp(request, {
           data,
-          publicStudy: () => readPublicStudy(getMembershipSql()),
           now: Date.now,
           // A shed render's refusals are the plan working, one per shed request: in a scraper's
           // burst they would bury the lines worth reading.

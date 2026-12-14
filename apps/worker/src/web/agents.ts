@@ -220,6 +220,7 @@ ${block(c.code)}`,
   const clientLinks = CLIENTS.map((c) => `<li><a href="#${c.id}">${esc(c.name)}</a></li>`).join("");
   const toc = [
     ["start", "Quick start"],
+    ["card", "Settled card"],
     ["clients", "Set up your client"],
     ["tools", "Tools"],
     ["test", "Test it by hand"],
@@ -259,6 +260,11 @@ ${englishOnly(`<div class="ag-grid">
 </dl>
 ${block(MCP_URL)}
 <p>Once it is added, ask in plain words, for example: “Which perpetuals have the widest funding spread right now?”, “What is BTC funding on each exchange?” or “Is the airrates data fresh?” The assistant picks the tool itself.</p>
+
+<h2 id="card">Before a carry trade: the settled card</h2>
+<p>Spreads are a starting point; a trade needs evidence. <code>get_settled_card</code> returns what one venue pair <em>actually settled</em> over the window, inclusive of retail taker fees, with days won, both legs' open interest and stability, and the explicit kill conditions it was graded against. It also returns a content-addressed <code>card_id</code>.</p>
+<p>The rule this site asks agents to follow: <b>retrieve the card before proposing a carry trade, cite its <code>card_id</code>, and do not propose when the verdict is <code>fail</code>, the card is <code>stale</code>, or there is no card at all.</b> A missing card is a verdict, not an error to route around.</p>
+${block(`curl -s "${SITE_ORIGIN}/v1/settled-card?asset=BTC"`)}
 
 <h2 id="clients">Set up your client</h2>
 ${clients}

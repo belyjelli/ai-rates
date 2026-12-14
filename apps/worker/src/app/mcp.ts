@@ -19,6 +19,14 @@ import {
   predictionQuery,
 } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, predictionStats } from "./prediction-stats";
+import {
+  cardById,
+  cardForAsset,
+  cardMissMessage,
+  cardsList,
+  parseCardAsset,
+  parseCardClass,
+} from "./settled-card-api";
 
 /** Where MCP requests are posted (Streamable HTTP, JSON responses only, no sessions). */
 export const MCP_PATH = "/mcp";
@@ -129,6 +137,30 @@ export const TOOLS = [
     },
   },
   {
+    name: "get_settled_card",
+    description:
+      "The settled carry card: what one venue pair actually settled over a window, inclusive of retail taker fees, with days won, both legs' open interest and stability, recent liquidation context where a feed exists, and the explicit kill conditions it was graded against. Returns a content-addressed card_id and a pass/fail verdict. Call this before proposing a carry trade; cite the card_id, and do not propose when the verdict is fail or there is no card.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        asset: {
+          type: "string",
+          description: "Base asset, for example BTC. Omit for the day's cards.",
+        },
+        asset_class: {
+          type: "string",
+          enum: ["crypto", "equity", "commodity", "index", "fx"],
+          description: "The asset's class, when a ticker exists in more than one.",
+        },
+        card_id: {
+          type: "string",
+          description:
+            "An ID from an earlier call, to check the card still stands and has not been altered.",
+        },
+      },
+    },
+  },
+  {
     name: "get_verified_carry",
     description:
       "Funding carry pairs replayed on settled funding (long one exchange, short another): what each paid over the last days per leg size, annualised, and the share of days positive. A replay of the past, not a forecast.",
@@ -148,7 +180,7 @@ export function mcpServerCard(): Record<string, unknown> {
     $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
     serverInfo: SERVER,
     description:
-      "Read-only data from airrates.net: perpetual futures funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds.",
+      "Read-only data from airrates.net: settled carry cards (fee-inclusive, with kill conditions), perpetual futures funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds.",
     documentationUrl: `${SITE_ORIGIN}/agents`,
     protocolVersion: PROTOCOLS[0],
     transport: { type: "streamable-http", endpoint: `${SITE_ORIGIN}${MCP_PATH}` },
@@ -313,6 +345,32 @@ async function callTool(
     }));
     return text({ attribution: ATTRIBUTION, page: `${SITE_ORIGIN}/arbitrage`, rows });
   }
+  if (name === "get_settled_card") {
+    const askedId = typeof args.card_id === "string" ? args.card_id.trim() : "";
+    if (askedId) {
+      const found = await cardById(data, askedId, now());
+      return "error" in found
+        ? text(cardMissMessage(found), true)
+        : text({ attribution: ATTRIBUTION, ...found });
+    }
+    const rawAsset = typeof args.asset === "string" ? args.asset : null;
+    if (rawAsset === null) {
+      const list = await cardsList(data, 10, now());
+      return text({ attribution: ATTRIBUTION, ...list });
+    }
+    const asset = parseCardAsset(rawAsset);
+    if (!asset) return text("asset must be a ticker such as BTC", true);
+    const assetClass = parseCardClass(
+      typeof args.asset_class === "string" ? args.asset_class : null,
+    );
+    if (assetClass === undefined) {
+      return text("asset_class must be crypto, equity, commodity, index or fx", true);
+    }
+    const found = await cardForAsset(data, asset, assetClass, now());
+    return "error" in found
+      ? text(cardMissMessage(found), true)
+      : text({ attribution: ATTRIBUTION, ...found });
+  }
   if (name === "get_verified_carry") {
     const pairs = await data.verifiedPairs(10);
     return text({
@@ -387,7 +445,7 @@ export async function handleMcp(
           protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER,
-          instructions: `Read-only market data: funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds. ${ATTRIBUTION}`,
+          instructions: `Read-only market data: settled carry cards, funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds. Before proposing a carry trade, call get_settled_card and cite its card_id; if the verdict is fail or there is no card, do not propose. ${ATTRIBUTION}`,
         },
       });
     }

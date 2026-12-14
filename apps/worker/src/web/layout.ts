@@ -17,7 +17,6 @@ import {
   switchHref,
   tr,
   trLabel,
-  trMsg,
 } from "./i18n";
 import { ICON_CSS, icon, iconMask } from "./icons";
 import { INSTALL_CSS, INSTALL_HEAD } from "./install";
@@ -25,6 +24,7 @@ import { LIVE_SCRIPT } from "./live";
 import { localTimeScript } from "./localtime";
 import { NARRATOR_CSS, NARRATOR_HEAD_SCRIPT, narratorScript, narratorStrip } from "./narrator";
 import { ROW_LINK_SCRIPT } from "./row-link";
+import { SENTIMENT_SCRIPT } from "./sentiment-script";
 import { SHARE_CSS, shareBar, shareScript } from "./share";
 import { SHARE_CARD_ALT, SHARE_CARD_HEIGHT, SHARE_CARD_PATH, SHARE_CARD_WIDTH } from "./share-card";
 import { TAB_SCRIPT } from "./tabs";
@@ -60,6 +60,9 @@ const NAV = [
  * mid-screener keeps their filters rather than losing them to an auth redirect.
  */
 export const MEMBER_URL = "https://member.airrates.net/";
+
+/** The member site's sign-up page. The masthead CTA opens it; the footer's account link opens MEMBER_URL. */
+export const MEMBER_SIGNUP_URL = "https://member.airrates.net/member/signup";
 
 /** The airrates Telegram group, @airratesnet: off-origin like the member area, so a new tab too. */
 export const TELEGRAM_URL = "https://t.me/airratesnet";
@@ -209,6 +212,13 @@ a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .mast nav a[aria-current=page] .nav-key{background:var(--muted)}
 .mast nav a:hover .nav-key{background:var(--accent)}
 @media (hover:none) and (pointer:coarse){.mast nav .nav-key{display:none}}
+/* The member on-ramp (owner, 2026-12-14). Measured on GA4 for the 28 days to 2026-12-13: 2,462 real
+   readers on the public site, 40 on member.airrates.net, two who saw the price. The sign-up link lived
+   only behind a member lock, so it is now in the masthead — and FIRST in the nav row, because that row
+   scrolls sideways on a phone: a destination that scrolls out of view is not a CTA. It is removed in a
+   browser carrying the member marker (pageScript), so a signed-in reader sees the account link instead. */
+.mast .join{flex-shrink:0;margin-right:10px;padding:0 8px;background:var(--accent);color:var(--bg);border:0;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.mast .join:hover{background:var(--ink);color:var(--bg)}
 .status{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .status.stale{color:var(--warn)}
 /* The header's fear/greed badge, and the same tones used on /sentiment's headline and chart. */
@@ -1422,6 +1432,41 @@ input[type=checkbox]{accent-color:var(--accent)}
 .sent-table th{text-align:left;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;font-weight:400;padding:4px 12px 4px 0;border-bottom:1px solid var(--rule)}
 .sent-table td{padding:4px 12px 4px 0;border-bottom:1px solid var(--rule);color:var(--ink)}
 .sent-table td:first-child{color:var(--muted)}
+/* The sentiment map: a UTC-day calendar of the same bands as the score, server-rendered. */
+.sent-map{border:1px solid var(--rule);background:var(--panel);margin:0 0 14px;padding:10px 12px}
+.sent-map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:10px}
+.sent-map-head h2{font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;margin:0}
+.sent-map-head p{color:var(--dim);margin-top:3px}
+.sent-90{border:1px solid var(--rule);color:var(--muted);padding:2px 8px;font:inherit;background:none;cursor:pointer}
+.sent-90:hover{border-color:var(--accent);color:var(--accent)}
+.sent-cal-wrap{overflow-x:auto;padding-bottom:2px}
+.sent-months{position:relative;height:12px;margin-left:21px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-size:9px}
+.sent-months span{position:absolute;top:0;white-space:nowrap}
+.sent-cal-main{display:flex;gap:5px}
+.sent-wd{display:grid;grid-template-rows:repeat(7,16px);gap:3px;width:16px;color:var(--dim);font-size:9px;text-transform:uppercase;align-items:center}
+.sent-wd span{line-height:16px}
+.sent-cal-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,16px);grid-auto-columns:16px;gap:3px}
+.sent-tile{display:block;width:16px;height:16px}
+.sent-blank{background:rgba(var(--ink-rgb),.03);box-shadow:inset 0 0 0 1px #1b1b1b}
+.sent-t-ef{background:rgba(var(--short-rgb),.95)}
+.sent-t-f{background:rgba(var(--short-rgb),.42)}
+.sent-t-n{background:rgba(var(--ink-rgb),.14)}
+.sent-t-g{background:rgba(var(--long-rgb),.42)}
+.sent-t-eg{background:rgba(var(--long-rgb),.95)}
+.sent-legend{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--dim);flex-wrap:wrap;font-size:10px}
+.sent-sw{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:3px}
+.sent-mix{margin-top:9px}
+.sent-mix-bar{display:flex;height:40px;border:1px solid var(--rule);overflow:hidden}
+.sent-mix-bar span{display:block}
+.sent-mix p{color:var(--dim);font-size:10px;margin-top:3px;line-height:1.45}
+.sent-lock{border:1px solid var(--rule);border-left:3px solid var(--accent);padding:12px 14px;margin-top:12px;background:var(--band)}
+.sent-lock[hidden]{display:none}
+.sent-lock h3{font:700 17px/1.25 var(--mono);letter-spacing:-.01em;margin:0 0 6px}
+.sent-lock p{color:var(--muted);max-width:60ch;margin:0 0 8px}
+.sent-lock-ways{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sent-lock-ways .btn{display:inline-block;border:1px solid var(--rule);padding:3px 9px;color:var(--ink)}
+.sent-lock-ways .btn:hover{border-color:var(--accent);color:var(--accent)}
+.sent-lock-ways .btn.alt{border-color:var(--accent);color:var(--accent)}
 /* Pair page funding comparison. The plot stretches its SVG to the box, so strokes stay hairline with
    non-scaling-stroke and the axis labels are HTML placed by percentage rather than SVG text. */
 .fchart{margin:0 0 12px;padding:8px 10px 6px;border:1px solid var(--rule);background:var(--panel)}
@@ -1534,7 +1579,7 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 // everyone); a click flips it to UTC, the clock funding settles by, and the choice is remembered.
 // The click also tells localtime.ts, whose script redraws every chart time in the same zone.
 const pageScript = () =>
-  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const ac=document.querySelector("[data-account-label]");if(ac&&document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1")){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
+  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const mb=document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1"),ac=document.querySelector("[data-account-label]");if(ac&&mb){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};if(mb){const jn=document.querySelector("[data-join]");jn&&jn.remove()};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
 
 /** The clock's tooltips, for the page script: the zone is the browser's, filled in there. */
 const clockStrings = () => ({
@@ -1610,7 +1655,7 @@ ${narrator ? `<script>${NARRATOR_HEAD_SCRIPT}</script>\n` : ""}<style>${CSS}${TH
 <body data-rendered="${now}" data-build="${esc(BUILD.commit ?? "")}">
 <header class="mast">
 <div class="wrap bar"><a class="brand" href="/">airrates<small>${tr("What settled. Not what might.")}</small></a><span class="status" data-live="status">${status}</span>${sentimentBadge}${shareBar()}${searchButton()}<button type="button" class="clock" id="clock">--:--:--</button></div>
-${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><nav aria-label="Main">${nav}</nav></div>
+${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><a class="join" href="${MEMBER_SIGNUP_URL}" target="_blank" rel="noopener" data-join>${tr("Create a free account")}</a><nav aria-label="Main">${nav}</nav></div>
 </header>
 <main class="wrap" data-loading="${esc(tr("Loading…"))}">${body}</main>
 <footer class="dock"><div class="wrap dock-bar">
@@ -1653,6 +1698,7 @@ ${narrator ? `<script>${narratorScript()}</script>\n` : ""}<script>${hotkeyScrip
 <script>${searchScript()}</script>
 <script>${HELP_SCRIPT}</script>
 <script>${LIVE_SCRIPT}</script>
+<script>${SENTIMENT_SCRIPT}</script>
 <script>${awaitScript()}</script>
 <script>${TAB_SCRIPT}</script>
 <script>${ROW_LINK_SCRIPT}</script>

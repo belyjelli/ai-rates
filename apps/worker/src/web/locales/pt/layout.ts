@@ -55,6 +55,7 @@ export const layout: Catalog = {
   about: "sobre",
   "referral links": "links de indicação",
   "MCP &amp; agents": "MCP e agentes",
+  "API access &amp; limits": "Acesso à API e limites",
   "legal &amp; privacy": "legal e privacidade",
   terms: "termos",
   Language: "Idioma",

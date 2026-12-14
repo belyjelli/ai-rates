@@ -46,6 +46,7 @@ const API_GATED = new Set([
   "/v1/rates",
   "/v1/cvd",
   "/v1/arbitrage",
+  "/v1/settled-card",
   "/mcp",
   "/a2a",
 ]);
@@ -61,7 +62,9 @@ export function keyFrom(request: Request): string | null {
 /** Whether an address is behind the gate: a high-volume API route or a liquidation page. */
 export function gatedSurface(pathname: string): "api" | "page" | null {
   const path = pathname.replace(/\/+$/, "") || "/";
-  if (API_GATED.has(path)) return "api";
+  // The card is gated as a prefix as well as a path: `/v1/settled-card/{id}` must not be the one
+  // uncapped read on the surface, or a crawler walking IDs would get the whole history for free.
+  if (API_GATED.has(path) || path.startsWith("/v1/settled-card/")) return "api";
   if (path === "/liquidations" || path.startsWith("/liquidations/")) return "page";
   return null;
 }

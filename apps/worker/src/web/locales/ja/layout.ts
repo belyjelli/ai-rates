@@ -56,6 +56,7 @@ export const layout: Catalog = {
   about: "概要",
   "referral links": "紹介リンク",
   "MCP &amp; agents": "MCP とエージェント",
+  "API access &amp; limits": "API アクセスと制限",
   "legal &amp; privacy": "法的事項とプライバシー",
   terms: "利用規約",
   Language: "言語",

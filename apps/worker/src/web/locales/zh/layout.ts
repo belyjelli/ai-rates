@@ -53,6 +53,7 @@ export const layout: Catalog = {
   about: "关于",
   "referral links": "邀请链接",
   "MCP &amp; agents": "MCP 与智能体",
+  "API access &amp; limits": "API 访问与限制",
   "legal &amp; privacy": "法律与隐私",
   terms: "服务条款",
   Language: "语言",

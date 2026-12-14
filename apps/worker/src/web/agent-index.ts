@@ -136,6 +136,14 @@ export const AGENT_PAGES: readonly AgentPage[] = [
     api: "/v1/pairs/<asset>/backtest",
   },
   {
+    path: "/card/<asset>",
+    title: "Settled carry card",
+    answers:
+      "What one venue pair actually settled, inclusive of fees, and the kill conditions it passed. The evidence an agent should hold before proposing a carry trade.",
+    api: "/v1/settled-card?asset=<asset>",
+    mcp: "get_settled_card",
+  },
+  {
     path: "/price-pair/<asset>",
     title: "Price convergence",
     answers: "The price gap for one asset between two exchanges over time.",
@@ -343,6 +351,7 @@ ${AGENT_TABS.map((t) => `- [${t.title}](${SITE_ORIGIN}${t.page}.md?panel=${t.id}
 ## API and MCP
 
 - [OpenAPI description](${SITE_ORIGIN}/v1/openapi.json): the JSON API. No key or sign-up. The backtest and prediction stats endpoints are rate limited per address. [How access works](${SITE_ORIGIN}/auth.md).
+- [Settled card](${SITE_ORIGIN}/v1/settled-card?asset=BTC): the fee-inclusive funding one venue pair actually settled, the kill conditions it was graded against, and a content-addressed \`card_id\`. Call it before proposing a carry trade: cite the ID, and do not propose when the verdict is \`fail\` or there is no card. MCP tool \`get_settled_card\`.
 - MCP server (streamable HTTP, no auth): ${SITE_ORIGIN}/mcp. [Server card](${SITE_ORIGIN}/.well-known/mcp/server-card.json).
 - [API skill for agents](${SITE_ORIGIN}/.well-known/agent-skills/airrates-api/SKILL.md)
 - [MCP and agents guide](${SITE_ORIGIN}/agents.md)

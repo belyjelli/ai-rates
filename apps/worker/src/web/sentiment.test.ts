@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { Overview, SentimentPoint } from "../app/data";
+import type { Overview, SentimentDay, SentimentPoint } from "../app/data";
 import type { SentimentParams } from "../app/params";
-import { sentiment } from "./sentiment";
+import { sentiment, sentimentMapFragment } from "./sentiment";
 
 const NOW = Date.parse("2026-09-24T14:30:00Z");
 const overview: Overview = {
@@ -13,6 +13,17 @@ const overview: Overview = {
   sentiment_score: 62,
   sentiment_label: "greed",
 };
+
+const day = (over: Partial<SentimentDay> = {}): SentimentDay => ({
+  day: "2026-09-24",
+  score: 62,
+  funding_component: 64,
+  oi_component: 57,
+  liquidation_component: 43,
+  taker_flow_component: 33,
+  readings: 48,
+  ...over,
+});
 
 const point = (over: Partial<SentimentPoint>): SentimentPoint => ({
   computed_at: new Date(NOW - 60 * 60_000),
@@ -129,5 +140,29 @@ describe("sentiment", () => {
       const y = 160 - 8 - (score / 100) * (160 - 16);
       expect(html).toContain(`y1="${y}"`);
     }
+  });
+
+  test("the free map is 30 UTC days and carries the trial button, never the 90-day fragment", () => {
+    const html = sentiment({
+      overview,
+      history: [point({})],
+      daily: [day({ score: 62 })],
+      params: { window: "7d" },
+      now: NOW,
+    });
+    expect(html).toContain("30-day sentiment map");
+    expect(html).toContain("data-sent-90");
+    expect(html).toContain("data-sent-lock hidden");
+    expect(html).toContain('title="24 Sep · 62 greed"');
+    expect(html).toContain("30-day mix · 100% greed");
+    expect(html).not.toContain("90-day sentiment map");
+  });
+
+  test("the 90-day fragment is the member copy, with no trial button", () => {
+    const html = sentimentMapFragment([day({ score: 20 })], NOW);
+    expect(html).toContain("90-day sentiment map");
+    expect(html).toContain("90-day mix · 100% extreme fear");
+    expect(html).not.toContain("data-sent-90");
+    expect(html).not.toContain("data-sent-lock");
   });
 });
