@@ -105,6 +105,7 @@ export const site: Catalog = {
   Copy: "คัดลอก",
   "Post on X": "โพสต์บน X",
   "Copy line + link": "คัดลอกบรรทัด + ลิงก์",
+  "Referral code: {code}": "รหัสแนะนำ: {code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "อ้างอิงตัวเลขพร้อมลิงก์กลับไปยังที่มา Funding เปลี่ยนทุกนาที บรรทัดนี้จึงบอกว่าเป็นจริง ณ เวลาใด: {stamp} ไม่ใช่คำแนะนำทางการเงิน",
   "{count} characters left with the link": "เหลือ {count} ตัวอักษรเมื่อรวมลิงก์",

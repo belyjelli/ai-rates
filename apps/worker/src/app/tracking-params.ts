@@ -9,9 +9,11 @@
  * cached `/liquidations`. The address the reader sees keeps them, so GA still counts the campaign.
  *
  * `ref` is not here: app/visits.ts counts it, and the CVD history page reads a `ref` of its own.
+ * `rc` is the referral code a share link carries for the member sign-up handoff: the browser script
+ * reads it, but the page itself never does, so it must not fragment the cache.
  */
 const TRACKING =
-  /^(utm_[a-z_]+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_ga|_gl)$/i;
+  /^(utm_[a-z_]+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|twclid|ttclid|li_fat_id|igshid|mc_cid|mc_eid|_ga|_gl|rc)$/i;
 
 /**
  * The address without its tracking parameters, or null when it carries none. The rest of the query is

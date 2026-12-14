@@ -2229,9 +2229,9 @@ ${feeField("fee_short", tr("Short taker fee"), params?.shortTakerBps ?? null)}
 }
 
 /**
- * A post on X with the result already written, linking back with `ref=x` so the visit counts under
- * its source (app/visits.ts). The text carries the page's own figure and nothing larger: net of fees
- * when both were entered, otherwise funding alone, and it says which.
+ * A post on X with the result already written, linking back to the same view. The server renders a
+ * plain link; the masthead's share script adds a signed-in member's referral code as `rc` when there
+ * is one. No source tag is added.
  */
 function shareOnX(
   asset: string,
@@ -2261,7 +2261,7 @@ function shareOnX(
           "{asset} funding carry, long {long} / short {short}: {net} on {size} per leg over the last {span}, after fees. Replayed from settled funding:",
           values,
         );
-  const link = `${origin}${pairHref(asset, assetClass)}${backtestToQuery(params)}&ref=x`;
+  const link = `${origin}${pairHref(asset, assetClass)}${backtestToQuery(params)}`;
   const cite = citeMark(
     // The post ends on a colon that leads into the link; the quoted line stands alone, so it ends on
     // a full stop -- in either script.
@@ -2269,7 +2269,7 @@ function shareOnX(
     `${pairHref(asset, assetClass)}${backtestToQuery(params)}`,
   );
   const intent = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`;
-  return `<div class="cta">${cite}<a class="btn" href="${esc(intent)}" target="_blank" rel="noopener">${tr("Share on X")}</a><span class="dim">${tr("opens a post with this result and a link back to it")}</span></div>`;
+  return `<div class="cta">${cite}<a class="btn" href="${esc(intent)}" target="_blank" rel="noopener" data-share-referral>${tr("Share on X")}</a><span class="dim">${tr("opens a post with this result and a link back to it")}</span></div>`;
 }
 
 /** Trims a bps figure for prose: "4.5" stays, "5.0" reads as "5". */

@@ -8,6 +8,10 @@
  *
  * Modelled on askthetape.com's "Share your line" and "Cite / embed" dialogs, in this site's terms.
  *
+ * A SIGNED-IN MEMBER's existing referral code rides on the link as `rc` and in the post text; the
+ * page's handoff script passes it to the member sign-up links as `ref`. A visitor without a code
+ * shares a plain link: no source tag is added for anyone.
+ *
  * WHERE THE LINES COME FROM. The server marks each quotable figure with `citeMark`, inside the
  * region that live refresh replaces, so a line is always the page's current number and never one
  * the reader can no longer see. The dialog gathers every mark in document order; a page with none
@@ -89,6 +93,7 @@ const shareStrings = () =>
     citeNote: tr(
       "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.",
     ),
+    referral: tr("Referral code: {code}"),
     left: tr("{count} characters left with the link"),
     sheet: tr("What settled. Not what might."),
     more: tr("+{count} more"),
@@ -160,6 +165,34 @@ export const shareScript = (): string => String.raw`(() => {
   const labelsOf = (p) => $$(":scope > :not(svg)", p).filter((l) => l instanceof HTMLElement);
   const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
+  // A signed-in member's existing referral code, read once. It is never generated here: a member who
+  // has not made one shares the plain page link. The marker cookie only avoids the request for
+  // visitors who are not members; the answer itself is decided by the member session.
+  const refReady = (() => {
+    if (!/(?:^|;\s*)airrates_member=1(?:;|$)/.test(document.cookie)) return Promise.resolve("");
+    return fetch("https://member.airrates.net/api/referral", { credentials: "include", headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && typeof j.code === "string" && /^[A-F0-9]{12}$/i.test(j.code) ? j.code.toUpperCase() : ""))
+      .catch(() => "");
+  })();
+
+  // A page can carry its own pre-written X post (the backtest result). Add the same code to that
+  // link when the member has one, so every share from the site reaches sign-up with it.
+  refReady.then((code) => {
+    if (!code) return;
+    for (const a of $$("a[data-share-referral]")) {
+      try {
+        const u = new URL(a.href);
+        const target = new URL(u.searchParams.get("url"));
+        target.searchParams.set("rc", code);
+        u.searchParams.set("url", target.toString());
+        const text = u.searchParams.get("text") || "";
+        if (!text.includes(code)) u.searchParams.set("text", text + "\n\n" + T.referral.replace("{code}", code));
+        a.href = u.toString();
+      } catch (e) {}
+    }
+  });
+
   // A figure's trading chart, when one has replaced its SVG panels (kchart.ts): the host beside it.
   const tradingChart = (f) => {
     const anchor = f.parentElement;
@@ -192,12 +225,15 @@ export const shareScript = (): string => String.raw`(() => {
   addEventListener("hashchange", later);
   sync();
 
-  // The link back: this page, its filters and tab, tagged so a visit from X counts under its source.
-  const backLink = (href) => {
+  // The link back: this page, its filters and tab. A signed-in member's referral code rides in "rc",
+  // which the page hands to the member sign-up links. No source tag is added when there is no code:
+  // a plain share stays a plain link.
+  const backLink = (href, code) => {
     const u = new URL(href || location.href, location.href);
-    u.searchParams.set("ref", "x");
+    if (code) u.searchParams.set("rc", code);
     return u.toString();
   };
+  const withRef = (line, code) => (code ? line + "\n\n" + T.referral.replace("{code}", code) : line);
   const stamp = () => new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
   const dialog = (label, inner) => {
@@ -224,9 +260,9 @@ export const shareScript = (): string => String.raw`(() => {
       button.textContent = T.selectCopy;
     }
   };
-  const postOnX = (line, link, kind) => {
+  const postOnX = (line, link, kind, code) => {
     ga("share_x", { kind });
-    open("https://x.com/intent/post?text=" + encodeURIComponent(line) + "&url=" + encodeURIComponent(link), "_blank", "noopener");
+    open("https://x.com/intent/post?text=" + encodeURIComponent(withRef(line, code)) + "&url=" + encodeURIComponent(link), "_blank", "noopener");
   };
 
   // ---- cite -----------------------------------------------------------------------------------
@@ -252,7 +288,8 @@ export const shareScript = (): string => String.raw`(() => {
   // X counts any link as 23 characters, plus the space before it.
   const room = (t) => 280 - 24 - [...t].length;
 
-  citeBtn.addEventListener("click", () => {
+  citeBtn.addEventListener("click", async () => {
+    const code = await refReady;
     const picks = lines();
     ga("cite_open", { lines: picks.length });
     const list = picks.map((p, i) => '<label><input type="radio" name="cite" value="' + i + '"' + (i === 0 ? " checked" : "") + "><span>" + escH(p.text) + "</span></label>").join("");
@@ -267,12 +304,12 @@ export const shareScript = (): string => String.raw`(() => {
     const choose = (i) => {
       const p = picks[i] || picks[0];
       area.value = p.text;
-      link = backLink(p.href);
+      link = backLink(p.href, code);
       linkEl.textContent = link;
       recount();
     };
     const recount = () => {
-      const left = room(area.value);
+      const left = room(withRef(area.value, code));
       count.textContent = T.left.replace("{count}", left);
       count.parentElement.classList.toggle("over", left < 0);
     };
@@ -280,8 +317,8 @@ export const shareScript = (): string => String.raw`(() => {
     $$("input[name=cite]", dlg).forEach((r) => r.addEventListener("change", () => choose(Number(r.value))));
     choose(0);
     $("[data-copy-link]", dlg).onclick = (e) => copyText(e.currentTarget, link, "cite_link");
-    $("[data-copy-all]", dlg).onclick = (e) => copyText(e.currentTarget, area.value.trim() + "\n" + link, "cite_line");
-    $("[data-post]", dlg).onclick = () => postOnX(area.value.trim(), link, "cite");
+    $("[data-copy-all]", dlg).onclick = (e) => copyText(e.currentTarget, withRef(area.value.trim(), code) + "\n" + link, "cite_line");
+    $("[data-post]", dlg).onclick = () => postOnX(area.value.trim(), link, "cite", code);
   });
 
   // ---- chart image ----------------------------------------------------------------------------
@@ -503,7 +540,8 @@ export const shareScript = (): string => String.raw`(() => {
     const fig = pickChart();
     if (!fig) { sync(); return; }
     ga("share_chart_open", { page: location.pathname });
-    const link = backLink();
+    const code = await refReady;
+    const link = backLink(undefined, code);
     const title = fig.dataset.shareTitle || text($(".fchart-title", fig)) || text($("main h1")) || document.title;
     const cite = lines()[0];
     const line = cite ? cite.text : title;
@@ -519,7 +557,7 @@ export const shareScript = (): string => String.raw`(() => {
     const ready = new Promise((ok) => cv.toBlob((b) => ok(b), "image/png"));
     ready.then((b) => { blob = b; if (b) imgEl.src = URL.createObjectURL(b); else imgEl.alt = T.noImage; });
     $("[data-copy-link]", dlg).onclick = (e) => copyText(e.currentTarget, link, "chart_link");
-    $("[data-post]", dlg).onclick = () => postOnX(line, link, "chart");
+    $("[data-post]", dlg).onclick = () => postOnX(line, link, "chart", code);
     $("[data-dl]", dlg).onclick = async () => {
       const b = blob || (await ready);
       if (!b) return;
@@ -539,4 +577,31 @@ export const shareScript = (): string => String.raw`(() => {
       } catch (err) { button.textContent = T.blocked; }
     };
   });
+})();`;
+
+/**
+ * Takes a referral code from a shared public page and carries it into the member site's sign-up
+ * links. The share dialog puts the code in `rc` so it does not mix with `ref`, the page-view source
+ * tag; this script maps it to the member form's `ref`. Session storage keeps it while the reader
+ * moves between pages, and a signed-in member is skipped so they cannot refer themselves.
+ */
+export const referralHandoffScript = (): string => String.raw`(() => {
+  if (/(?:^|;\s*)airrates_member=1(?:;|$)/.test(document.cookie)) return;
+  const KEY = "airrates_ref";
+  const CODE = /^[A-F0-9]{12}$/i;
+  const params = new URLSearchParams(location.search);
+  const raw = params.get("rc") || params.get("ref") || "";
+  let code = CODE.test(raw) ? raw.toUpperCase() : "";
+  try {
+    if (code) sessionStorage.setItem(KEY, code);
+    else code = (sessionStorage.getItem(KEY) || "").toUpperCase();
+  } catch (e) {}
+  if (!CODE.test(code)) return;
+  for (const a of document.querySelectorAll('a[href*="member.airrates.net/member/signup"]')) {
+    try {
+      const u = new URL(a.href);
+      u.searchParams.set("ref", code);
+      a.href = u.toString();
+    } catch (e) {}
+  }
 })();`;

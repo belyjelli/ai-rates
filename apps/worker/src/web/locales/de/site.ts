@@ -110,6 +110,7 @@ export const site: Catalog = {
   Copy: "Kopieren",
   "Post on X": "Auf X posten",
   "Copy line + link": "Zeile + Link kopieren",
+  "Referral code: {code}": "Empfehlungscode: {code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "Zitiere die Zahl und verlinke, wo sie stand. Das Funding ändert sich jede Minute, deshalb sagt die Zeile, wann sie galt: {stamp}. Keine Anlageberatung.",
   "{count} characters left with the link": "Zeichen übrig mit Link: {count}",

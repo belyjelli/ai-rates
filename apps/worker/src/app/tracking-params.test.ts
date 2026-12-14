@@ -13,6 +13,9 @@ describe("the page cache ignores campaign tags and click ids", () => {
     expect(plain("https://airrates.net/rates?UTM_Campaign=launch&gclid=1&_gl=2")).toBe(
       "https://airrates.net/rates",
     );
+    expect(plain("https://airrates.net/chart/BTC?rc=ABCDEF123456")).toBe(
+      "https://airrates.net/chart/BTC",
+    );
   });
 
   test("an address without them, and one with only ref, is left alone", () => {

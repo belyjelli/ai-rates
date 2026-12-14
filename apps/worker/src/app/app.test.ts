@@ -4314,14 +4314,14 @@ describe("pages", () => {
     expect(html.match(/, 7d avg <span/g)).toHaveLength(2);
     // Entry and exit at the books is the price-pair page's question, one link away.
     expect(html).toContain('href="/price-pair/BTC"');
-    // Sharing posts the page's own figure, before fees since none were entered, and links back with
-    // where the visit came from.
+    // Sharing posts the page's own figure, before fees since none were entered, and links back to
+    // the same view without a source tag.
     expect(html).toContain('<a class="btn" href="https://x.com/intent/post?text=');
     expect(html).toContain(
       encodeURIComponent("$6.00 on $10,000 per leg over the last 7 days, before fees"),
     );
     expect(html).toContain(
-      `url=${encodeURIComponent("https://airates.test/pair/BTC?long=gate&short=okx&days=7&ref=x")}`,
+      `url=${encodeURIComponent("https://airates.test/pair/BTC?long=gate&short=okx&days=7")}`,
     );
   });
 

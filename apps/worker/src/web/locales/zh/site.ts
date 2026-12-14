@@ -103,6 +103,7 @@ export const site: Catalog = {
   Copy: "复制",
   "Post on X": "发布到 X",
   "Copy line + link": "复制文字和链接",
+  "Referral code: {code}": "邀请码：{code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "引用数字，并链接回它的出处。资金费率每分钟都在变化，所以这句话注明了它成立的时间：{stamp}。不构成投资建议。",
   "{count} characters left with the link": "含链接还可输入 {count} 个字符",

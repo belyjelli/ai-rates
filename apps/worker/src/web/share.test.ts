@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { withLocale } from "./i18n";
-import { shareScript } from "./share";
+import { referralHandoffScript, shareScript } from "./share";
 
 const SHARE_SCRIPT = shareScript();
 
@@ -48,5 +48,26 @@ describe("the masthead's chart button", () => {
   test("only HTML labels are laid over a plot: an SVG's own shapes are not labels", () => {
     expect(SHARE_SCRIPT).toContain("l instanceof HTMLElement");
     expect(SHARE_SCRIPT).not.toContain('for (const l of $$(":scope > :not(svg)", p))');
+  });
+});
+
+describe("a signed-in member's referral code", () => {
+  test("the share link carries no source tag, and the member's code only when there is one", () => {
+    expect(SHARE_SCRIPT).not.toContain('searchParams.set("ref", "x")');
+    expect(SHARE_SCRIPT).toContain('searchParams.set("rc", code)');
+    expect(SHARE_SCRIPT).toContain("airrates_member=1");
+    expect(SHARE_SCRIPT).toContain("https://member.airrates.net/api/referral");
+    expect(SHARE_SCRIPT).toContain("T.referral.replace");
+    expect(SHARE_SCRIPT).toContain("data-share-referral");
+  });
+
+  test("the handoff script carries the code from a shared page to the member sign-up links", () => {
+    const script = referralHandoffScript();
+    expect(() => new Function(script)).not.toThrow();
+    expect(script).not.toContain("${");
+    expect(script).toContain("sessionStorage.setItem(KEY, code)");
+    expect(script).toContain('u.searchParams.set("ref", code)');
+    expect(script).toContain('a[href*="member.airrates.net/member/signup"]');
+    expect(script).toContain("airrates_member=1");
   });
 });

@@ -25,7 +25,7 @@ import { localTimeScript } from "./localtime";
 import { NARRATOR_CSS, NARRATOR_HEAD_SCRIPT, narratorScript, narratorStrip } from "./narrator";
 import { ROW_LINK_SCRIPT } from "./row-link";
 import { SENTIMENT_SCRIPT } from "./sentiment-script";
-import { SHARE_CSS, shareBar, shareScript } from "./share";
+import { referralHandoffScript, SHARE_CSS, shareBar, shareScript } from "./share";
 import { SHARE_CARD_ALT, SHARE_CARD_HEIGHT, SHARE_CARD_PATH, SHARE_CARD_WIDTH } from "./share-card";
 import { TAB_SCRIPT } from "./tabs";
 import { THEME_CSS, THEME_HEAD_SCRIPT } from "./themes";
@@ -1703,6 +1703,7 @@ ${narrator ? `<script>${narratorScript()}</script>\n` : ""}<script>${hotkeyScrip
 <script>${TAB_SCRIPT}</script>
 <script>${ROW_LINK_SCRIPT}</script>
 <script>${shareScript()}</script>
+<script>${referralHandoffScript()}</script>
 <script>${WEBMCP_SCRIPT}</script>
 <script>${INTERACTION_SCRIPT}</script>
 ${path === "/chart" || path.startsWith("/chart/") || path === "/rates" || path === "/liquidations" || path.startsWith("/liquidations/") || options.marketUnavailable ? `<script>${MARKET_ANALYTICS_SCRIPT}</script>` : ""}

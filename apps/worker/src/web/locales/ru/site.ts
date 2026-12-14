@@ -113,6 +113,7 @@ export const site: Catalog = {
   Copy: "Копировать",
   "Post on X": "Опубликовать в X",
   "Copy line + link": "Копировать строку и ссылку",
+  "Referral code: {code}": "Реферальный код: {code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "Цитируйте число и ссылайтесь на источник. Фандинг меняется каждую минуту, поэтому в строке указано, когда это было верно: {stamp}. Не является инвестиционной рекомендацией.",
   "{count} characters left with the link": "Осталось символов с учётом ссылки: {count}",

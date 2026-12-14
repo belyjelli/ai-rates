@@ -109,6 +109,7 @@ export const site: Catalog = {
   Copy: "복사",
   "Post on X": "X에 게시",
   "Copy line + link": "문장 + 링크 복사",
+  "Referral code: {code}": "추천 코드: {code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "수치를 인용하고, 그 수치를 읽은 곳으로 링크하세요. 펀딩비는 매분 바뀌므로 문장에 그 수치가 유효했던 시점을 적습니다: {stamp}. 투자 조언이 아닙니다.",
   "{count} characters left with the link": "링크 포함 {count}자 남음",

@@ -110,6 +110,7 @@ export const site: Catalog = {
   Copy: "コピー",
   "Post on X": "X に投稿",
   "Copy line + link": "文とリンクをコピー",
+  "Referral code: {code}": "紹介コード: {code}",
   "Quote the number, link back to where it was read. Funding moves every minute, so the line says when it was true: {stamp}. Not financial advice.":
     "数値を引用し、読み取った場所へリンクしてください。資金調達率は毎分変わるため、文にはいつ時点の値かを記しています：{stamp}。投資助言ではありません。",
   "{count} characters left with the link": "リンク込みで残り{count}文字",
