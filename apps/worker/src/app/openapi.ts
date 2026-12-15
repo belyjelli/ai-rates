@@ -179,6 +179,12 @@ export const ENDPOINTS: Endpoint[] = [
           "The asset's class when a ticker exists in more than one: crypto, equity, commodity, index or fx.",
       },
       {
+        name: "long",
+        description:
+          "Exchange id of the long leg. With `short`, selects that pair's card from the run instead of the asset's best; both are required together.",
+      },
+      { name: "short", description: "Exchange id of the short leg. See `long`." },
+      {
         name: "from",
         description:
           "API plan. First run day (YYYY-MM-DD) of a history read; defaults to 30 days before `to`.",

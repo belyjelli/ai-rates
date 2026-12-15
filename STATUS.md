@@ -18,6 +18,27 @@ The Worker's unused `MENTIONS_CSV_URL` secret, a leftover from the CSV era, was 
 2026-12-14. The sheet link now lives only in the collector's `deploy/.env`; the collector's job still
 reads it and writes the table (116 posts every five minutes).
 
+## 2026-12-16 · the card can name the pair a desk trades (built, not deployed)
+
+The run stored **one pair per asset** — the widest spread. That answers "what was best" and not "what
+did the pair I trade settle", so a desk running binance/bybit could never hold a card for its own pair
+and the order precondition refused every entry. Measured on the live database: BTC's widest pair was
+`mexc/bullet`, and `bullet` publishes no funding history at all, so the backtest job also dropped BTC
+from the run entirely — one bug, two symptoms.
+
+Migration `070_pair_backtests_multi_pair.sql` widens the key to include both legs. The job now stores
+each asset's widest pairs **and** its deepest pairs (by thinner-leg OI), because those answer the two
+different questions; five and three per asset, about 3.3k rows a night, all restricted to markets with
+a full seven-day funding history. `/v1/settled-card?asset=BTC&long=binance&short=bybit` selects that
+pair's card; without the pair it is the asset's best. `/v1/verified` and the homepage still show one
+row per asset. The worker's `settled_card` tool takes `long`/`short` for the same reason.
+
+**Sequencing matters:** `070` is not applied. The running collector's insert targets the old key, so
+the migration ships with the new collector binary, which applies it at boot before the jobs run.
+
+Validated read-only against production before shipping: 3,277 candidate rows over 622 assets, BTC
+storing `binance/bybit`, `binance/mexc`, `bybit/mexc` among its eight pairs.
+
 ## 2026-12-14 · the settled card: the print an agent must carry (built, not deployed)
 
 `/v1/settled-card`, `/v1/settled-card/{card_id}`, `/card/<asset>` and the `get_settled_card` MCP tool

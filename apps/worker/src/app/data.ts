@@ -1831,6 +1831,13 @@ export interface DataSource {
     from?: string;
     to?: string;
     /**
+     * The pair to select, when a caller names one. The run stores several pairs per asset (migration
+     * 070), so a card is identified by its two venues as well as its asset; without them the best pair
+     * for the asset answers.
+     */
+    long?: string;
+    short?: string;
+    /**
      * Rank rows that clear the published bar above the rest, before net funding. Used by the card
      * list only: with hundreds of pairs a night, the ten highest net funding are usually the ones
      * the bar rejects, so a plain net ordering would show a page of failures while a dozen pairs
@@ -3374,16 +3381,23 @@ export function createDataSource(
     async verifiedPairs(limit) {
       // Only the newest run: mixing nights would rank a pair's Tuesday against another's Friday.
       // A failed run therefore leaves last night's ranking standing rather than emptying the page.
+      // The run stores several pairs per asset (migration 070); this ranking is one row per asset, the
+      // pair that settled the most, so an asset cannot take three of the ten places.
       const rows = await connect()<VerifiedPair[]>`
-        SELECT * FROM market_pair_backtests
-        WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
+        WITH best AS (
+          SELECT DISTINCT ON (asset_class, asset) *
+          FROM market_pair_backtests
+          WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
+          ORDER BY asset_class, asset, net_funding_usd DESC
+        )
+        SELECT * FROM best
         -- Total order: LIMIT over a partial one drops and repeats rows between requests.
         ORDER BY net_funding_usd DESC, asset, asset_class
         LIMIT ${limit}`;
       return [...rows];
     },
 
-    async settledCards({ asset, assetClass, runDay, from, to, verifiedFirst, limit }) {
+    async settledCards({ asset, assetClass, runDay, from, to, long, short, verifiedFirst, limit }) {
       const sql = connect();
       // One run by default, never a mix: the same rule verifiedPairs follows. `runDay` checks a card
       // ID against the night it was issued; `from`/`to` is the paid history read and is the only
@@ -3406,11 +3420,17 @@ export function createDataSource(
                         AND net_funding_usd > 0) DESC NULLS LAST,
                       net_funding_usd DESC, asset, asset_class`
         : sql`ORDER BY run_day DESC, net_funding_usd DESC, asset, asset_class`;
+      const pair =
+        long !== undefined && short !== undefined
+          ? sql`AND lower(long_venue_id) = ${long.toLowerCase()}
+                 AND lower(short_venue_id) = ${short.toLowerCase()}`
+          : sql``;
       const rows = await sql<VerifiedPair[]>`
         SELECT * FROM market_pair_backtests
         WHERE ${when}
           ${asset !== undefined ? sql`AND upper(asset) = ${asset.toUpperCase()}` : sql``}
           ${assetClass ? sql`AND asset_class = ${assetClass}` : sql``}
+          ${pair}
         ${order}
         LIMIT ${limit}`;
       return [...rows];
@@ -3437,15 +3457,22 @@ export function createDataSource(
     async bestVerifiedPair() {
       const bar = HEADLINE_BAR;
       // A NULL risk column fails its comparison, so a pair we cannot vouch for never heads the page.
+      // Several pairs per asset, so the headline is one row per asset: the best qualifying pair for
+      // each, then the single best of those.
       const [row] = await connect()<VerifiedPair[]>`
-        SELECT * FROM market_pair_backtests
-        WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
-          AND thinner_leg_oi_usd >= ${bar.minThinnerLegOiUsd}::float8
-          AND worst_leg_abs_apr < ${bar.maxWorstLegAbsApr}::float8
-          AND pair_stability >= ${bar.minPairStability}::float8
-          AND missed_settlements = 0
-          -- Pays more than the round trip costs at the retail taker fee.
-          AND net_funding_usd > size_usd * ${(bar.roundTripFills * bar.retailTakerBps) / 10_000}::float8
+        WITH qualifying AS (
+          SELECT DISTINCT ON (asset_class, asset) *
+          FROM market_pair_backtests
+          WHERE run_day = (SELECT max(run_day) FROM market_pair_backtests)
+            AND thinner_leg_oi_usd >= ${bar.minThinnerLegOiUsd}::float8
+            AND worst_leg_abs_apr < ${bar.maxWorstLegAbsApr}::float8
+            AND pair_stability >= ${bar.minPairStability}::float8
+            AND missed_settlements = 0
+            -- Pays more than the round trip costs at the retail taker fee.
+            AND net_funding_usd > size_usd * ${(bar.roundTripFills * bar.retailTakerBps) / 10_000}::float8
+          ORDER BY asset_class, asset, net_funding_usd DESC
+        )
+        SELECT * FROM qualifying
         ORDER BY net_funding_usd DESC, asset, asset_class
         LIMIT 1`;
       return row ?? null;
@@ -3457,23 +3484,27 @@ export function createDataSource(
         WITH latest_run AS (
           SELECT max(run_day) AS run_day FROM market_pair_backtests
         ),
-        ranked AS (
-          SELECT pair.*
+        -- One row per asset: the run stores several pairs per asset, and a ranking that let one asset
+        -- take three places would not be a ranking of assets.
+        best AS (
+          SELECT DISTINCT ON (pair.asset_class, pair.asset) pair.*
           FROM market_pair_backtests pair, latest_run
           WHERE pair.run_day = latest_run.run_day
-          ORDER BY pair.net_funding_usd DESC, pair.asset, pair.asset_class
+          ORDER BY pair.asset_class, pair.asset, pair.net_funding_usd DESC
+        ),
+        ranked AS (
+          SELECT * FROM best
+          ORDER BY net_funding_usd DESC, asset, asset_class
           LIMIT ${limit}
         ),
         headline AS (
-          SELECT pair.*
-          FROM market_pair_backtests pair, latest_run
-          WHERE pair.run_day = latest_run.run_day
-            AND pair.thinner_leg_oi_usd >= ${bar.minThinnerLegOiUsd}::float8
-            AND pair.worst_leg_abs_apr < ${bar.maxWorstLegAbsApr}::float8
-            AND pair.pair_stability >= ${bar.minPairStability}::float8
-            AND pair.missed_settlements = 0
-            AND pair.net_funding_usd > pair.size_usd * ${(bar.roundTripFills * bar.retailTakerBps) / 10_000}::float8
-          ORDER BY pair.net_funding_usd DESC, pair.asset, pair.asset_class
+          SELECT * FROM best
+          WHERE thinner_leg_oi_usd >= ${bar.minThinnerLegOiUsd}::float8
+            AND worst_leg_abs_apr < ${bar.maxWorstLegAbsApr}::float8
+            AND pair_stability >= ${bar.minPairStability}::float8
+            AND missed_settlements = 0
+            AND net_funding_usd > size_usd * ${(bar.roundTripFills * bar.retailTakerBps) / 10_000}::float8
+          ORDER BY net_funding_usd DESC, asset, asset_class
           LIMIT 1
         )
         SELECT ranked.*, false AS is_headline FROM ranked

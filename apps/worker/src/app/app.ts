@@ -2279,7 +2279,21 @@ async function settledCardsRequest(
   }
   const assetClass = parseCardClass(url.searchParams.get("class"));
   if (assetClass === undefined) return badClass();
-  const result = await cardForAsset(deps.data, asset, assetClass, now);
+  // A pair is named by its two venues, both or neither. Naming one leaves the question open, so it is
+  // refused rather than answered with a different pair than the caller asked for.
+  const long = url.searchParams.get("long");
+  const short = url.searchParams.get("short");
+  if ((long === null) !== (short === null)) {
+    return json({ error: "bad_request", detail: "long and short must be given together" }, 400, 0);
+  }
+  let pair: { long: string; short: string } | undefined;
+  if (long !== null && short !== null) {
+    if (!VENUE_PARAM.test(long) || !VENUE_PARAM.test(short)) {
+      return json({ error: "bad_request", detail: "long and short must be exchange ids" }, 400, 0);
+    }
+    pair = { long, short };
+  }
+  const result = await cardForAsset(deps.data, asset, assetClass, now, pair);
   return "error" in result ? cardMiss(result) : json(result, 200, 60);
 }
 
@@ -2321,10 +2335,14 @@ function cardsCsvResponse(
   });
 }
 
+/** An exchange id, as /v1/exchanges and the card's own legs carry it. */
+const VENUE_PARAM = /^[a-z0-9][a-z0-9._-]{0,23}$/i;
+
 /** A miss, with 404 for "no such card" and 400 for a malformed request. */
 function cardMiss(miss: CardMiss): Response {
   const status =
     miss.error === "no_settled_card" ||
+    miss.error === "pair_not_in_run" ||
     miss.error === "card_not_found" ||
     miss.error === "card_mismatch"
       ? 404

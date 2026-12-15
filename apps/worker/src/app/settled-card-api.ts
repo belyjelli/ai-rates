@@ -20,11 +20,14 @@ const CARD_ID = /^sc_(\d{4}-\d{2}-\d{2})_([A-Za-z0-9]+)_([0-9a-f]{12})$/;
 const LIQUIDATION_WINDOW_HOURS = 24 * 7;
 /** One asset may hold a row per class; a card is one pair, so a handful is plenty to choose from. */
 const CLASS_CANDIDATES = 8;
+/** Rows read for the list, before keeping one card per asset. */
+const LIST_SCAN = 60;
 /** A placeholder ID cannot name its asset, so that lookup compares a whole night's rows. */
 const RUN_SCAN_MAX = 1_000;
 
 export type CardMiss =
   | { error: "no_settled_card"; reason: "no_run" | "asset_not_in_run"; run_day: string | null }
+  | { error: "pair_not_in_run"; asset: string; long: string; short: string; run_day: string | null }
   | { error: "bad_asset" }
   | { error: "bad_class" }
   | { error: "bad_card_id" }
@@ -101,7 +104,9 @@ export async function cardsList(
 ): Promise<{ run_day: string | null; cards: SettledCard[] }> {
   // The bar is applied in SQL so the limit picks from the passing pairs first; fetching by net and
   // sorting afterwards would still only ever see the top ten, which is the set the bar rejects.
-  const rows = await readCardRows(data, { limit, verifiedFirst: true });
+  // The run stores several pairs per asset; the list is a list of assets, so the scan is wider than
+  // the answer and the best card per asset survives the dedupe.
+  const rows = await readCardRows(data, { limit: LIST_SCAN, verifiedFirst: true });
   const cards = rows.map((row) => buildSettledCard({ row, now }));
   // Usable evidence first. The SQL order is by net funding, which is the right ranking for
   // /v1/verified but the wrong lead here: an agent that reads only the first card would meet a
@@ -110,34 +115,59 @@ export async function cardsList(
   cards.sort((a, b) =>
     a.kill.verdict === b.kill.verdict ? 0 : a.kill.verdict === "pass" ? -1 : 1,
   );
+  const seen = new Set<string>();
+  const unique = cards.filter((card) => {
+    const key = `${card.pair.asset_class}\u0000${card.pair.asset}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   return {
     run_day: rows[0] ? new Date(rows[0].run_day).toISOString().slice(0, 10) : null,
-    cards,
+    cards: unique.slice(0, limit),
   };
 }
 
-/** One asset's card: the newest run, one class unless the caller pinned it. */
+/**
+ * One asset's card: the newest run, one class unless the caller pinned it, and one pair when the caller
+ * names both venues. The run stores several pairs per asset, so naming a pair selects its card rather
+ * than the asset's best.
+ */
 export async function cardForAsset(
   data: DataSource,
   asset: string,
   assetClass: AssetClass | null,
   now: number,
+  pair?: { long: string; short: string },
 ): Promise<SettledCard | CardMiss> {
   const rows = await readCardRows(data, {
     asset,
     assetClass,
+    ...(pair ? { long: pair.long, short: pair.short } : {}),
     limit: CLASS_CANDIDATES,
   });
   const [row] = rows;
   if (!row) {
-    // Distinguish "no run has ever landed" from "this asset is not in the newest run": the first
-    // tells an agent the pipeline is down, the second is a verdict about one pair.
+    // Distinguish "no run has ever landed" from "this asset is not in the newest run" from "the pair
+    // the caller named is not one the run replayed": three different answers for three different fixes.
     const any = await readCardRows(data, { limit: 1 });
-    return {
-      error: "no_settled_card",
-      reason: any.length === 0 ? "no_run" : "asset_not_in_run",
-      run_day: any[0] ? new Date(any[0].run_day).toISOString().slice(0, 10) : null,
-    };
+    const runDay = any[0] ? new Date(any[0].run_day).toISOString().slice(0, 10) : null;
+    if (any.length === 0) {
+      return { error: "no_settled_card", reason: "no_run", run_day: null };
+    }
+    if (pair) {
+      const forAsset = await readCardRows(data, { asset, assetClass, limit: 1 });
+      if (forAsset.length > 0) {
+        return {
+          error: "pair_not_in_run",
+          asset,
+          long: pair.long,
+          short: pair.short,
+          run_day: runDay,
+        };
+      }
+    }
+    return { error: "no_settled_card", reason: "asset_not_in_run", run_day: runDay };
   }
   return cardFor(row, now, await liquidationFor(data, row));
 }
@@ -300,6 +330,9 @@ export function cardMissMessage(miss: CardMiss): string {
   }
   if (miss.error === "card_mismatch") {
     return "That ID does not describe the figures replayed now, so the card was altered or is not a card. Fetch a current one.";
+  }
+  if (miss.error === "pair_not_in_run") {
+    return `${miss.asset} was replayed on ${miss.run_day ?? "the latest run"}, but not as ${miss.long} long / ${miss.short} short. Do not propose that pair on this card.`;
   }
   if (miss.error === "bad_asset") return "asset must be a ticker such as BTC";
   if (miss.error === "bad_class") return "class must be crypto, equity, commodity, index or fx";

@@ -8745,6 +8745,71 @@ describe("the settled card", () => {
     expect(body.cards.map((card) => card.kill.verdict)).toEqual(["pass", "pass", "fail"]);
   });
 
+  test("the list is one card per asset, even when the run stores several pairs", async () => {
+    const { data } = fakeData({
+      settledCards: async () => [
+        settled({ asset: "BTC", long_venue_id: "binance", short_venue_id: "bybit" }),
+        settled({ asset: "BTC", long_venue_id: "okx", short_venue_id: "gate" }),
+        settled({ asset: "ETH" }),
+      ],
+    });
+    const body = (await (await get("/v1/settled-card", data)).json()) as {
+      count: number;
+      cards: { pair: { asset: string } }[];
+    };
+    expect(body.count).toBe(2);
+    expect(body.cards.map((card) => card.pair.asset)).toEqual(["BTC", "ETH"]);
+  });
+
+  test("naming a pair selects that pair's card from the run", async () => {
+    const seen: unknown[] = [];
+    const { data } = fakeData({
+      settledCards: async (options) => {
+        seen.push(options);
+        return [settled({ long_venue_id: "binance", short_venue_id: "bybit" })];
+      },
+    });
+    const res = await get("/v1/settled-card?asset=BTC&long=binance&short=bybit", data);
+    expect(res.status).toBe(200);
+    expect(seen[0]).toMatchObject({ asset: "BTC", long: "binance", short: "bybit" });
+    const card = (await res.json()) as { pair: { long: { venue: string } } };
+    expect(card.pair.long.venue).toBe("binance");
+  });
+
+  test("a pair the run did not replay says so, and is not confused with a missing asset", async () => {
+    const { data } = fakeData({
+      settledCards: async (options) =>
+        options.long ? [] : [settled({ long_venue_id: "binance", short_venue_id: "bybit" })],
+    });
+    const res = await get("/v1/settled-card?asset=BTC&long=okx&short=gate", data);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({
+      error: "pair_not_in_run",
+      asset: "BTC",
+      long: "okx",
+      short: "gate",
+    });
+
+    const missing = fakeData({
+      settledCards: async (options) => {
+        if (options.long) return [];
+        if (options.asset) return [];
+        return [settled()];
+      },
+    });
+    expect(
+      await (await get("/v1/settled-card?asset=BTC&long=okx&short=gate", missing.data)).json(),
+    ).toMatchObject({ error: "no_settled_card", reason: "asset_not_in_run" });
+  });
+
+  test("half a pair, or an id that is not one, is refused", async () => {
+    const { data } = fakeData({ settledCards: async () => [settled()] });
+    expect((await get("/v1/settled-card?asset=BTC&long=binance", data)).status).toBe(400);
+    expect((await get("/v1/settled-card?asset=BTC&long=binance&short=x%20y", data)).status).toBe(
+      400,
+    );
+  });
+
   test("the settled card is a gated surface, and the card pages are not", () => {
     expect(gatedSurface("/v1/settled-card")).toBe("api");
     expect(gatedSurface("/v1/settled-card/sc_2026-09-12_BTC_0123456789ab")).toBe("api");
