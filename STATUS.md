@@ -31,12 +31,13 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
   OAuth token has only `zone:read` (no cache purge). Query-string copies show the new payloads;
   normal URLs will refresh when the cached TTL expires. Top AI landing URLs were requested after
   deploy to warm the edge cache.
-- **External blocker:** Cloudflare edge returns `403` ("Your request was blocked") for the
-  `PerplexityBot` user agent (and for GPTBot/ClaudeBot/CCBot/Bytespider, as policy intends);
-  `Perplexity-User` returns 200. The Cloudflare-managed robots block also still prepends a second
-  `User-agent: *` Content-Signal (`use=reference`) and blocks Google-Extended/GoogleOther etc. The
-  current token cannot read or change zone firewall/bot settings; allow PerplexityBot and consolidate
-  the managed signal in the Cloudflare dashboard.
+- **Accepted constraint (not an open item):** Cloudflare edge returns `403` ("Your request was
+  blocked") for the `PerplexityBot` user agent (and for GPTBot/ClaudeBot/CCBot/Bytespider, as policy
+  intends); `Perplexity-User` returns 200. The owner confirmed the Perplexity board will not change:
+  treat `PerplexityBot` as a fixed external block and do not schedule work for it. The
+  Cloudflare-managed robots block also prepends its own `User-agent: *` Content-Signal
+  (`use=reference`) and blocks Google-Extended/GoogleOther etc.; that managed behaviour is likewise
+  accepted as the current platform default.
 - **Next-layer GEO changes (deployed):** `ai-rates` `6dd52c2` deployed as version
   `d30453fb-4f06-4da5-97b7-c389bc540daf`. Agent briefs now render as a visible, collapsed
   `<details class="agent-glance">` block in the HTML as well as the Markdown template, with a source
@@ -47,8 +48,7 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
   in the sitemap. `bun test` 1,246 pass / 63 skip / 0 fail; typecheck and Biome pass.
 - **Still open (after next layer):** daily cascade-event pages and a curated `/cascades` index;
   UA-level crawler telemetry (200/429/503/cache); stale-if-error on chart/API reads; weekly prompt
-  citation test set; hosted analytics for AI-source funnel beyond GA4; Cloudflare dashboard changes
-  to allow PerplexityBot and remove the managed Content-Signal duplicate.
+  citation test set; hosted analytics for AI-source funnel beyond GA4.
 
 ## 2026-12-14 · mentions: the tickers were read as a string (deployed)
 
