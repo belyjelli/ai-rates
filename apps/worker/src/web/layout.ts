@@ -95,6 +95,7 @@ const DATASET_PATHS = [
   "/whales",
   "/holdings",
   "/card",
+  "/cascades",
 ];
 
 /**

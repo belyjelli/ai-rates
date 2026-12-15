@@ -6,6 +6,12 @@ import { ACCESS_PATH, access } from "../web/access";
 import { llmsTxt } from "../web/agent-index";
 import { AGENTS_PATH, agents } from "../web/agents";
 import { BETS_PATH, betsFragment, betsResponse } from "../web/bets";
+import {
+  CASCADES_PATH,
+  cascadeAssetPage,
+  cascadeEventPage,
+  cascadesIndexPage,
+} from "../web/cascades-page";
 import { SEARCH_PATH, searchJson } from "../web/command";
 import { convergencePage } from "../web/convergence-page";
 import { crowdFragment, isCrowdPanel } from "../web/crowd";
@@ -1840,6 +1846,70 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       );
     }
 
+    // Liquidation cascades as permanent, citable pages: the watch's stored events, indexed by
+    // recency and by asset, with one page per event.
+    if (path === CASCADES_PATH) {
+      const [overview, cascades] = await Promise.all([
+        deps.data.overview(),
+        deps.data.recentCascades(24).catch(() => null),
+      ]);
+      return page(() => cascadesIndexPage({ overview, cascades, now }));
+    }
+    if (segments[0] === "cascades") {
+      let parts = segments.slice(1);
+      let at: number | null = null;
+      const last = parts.at(-1);
+      if (parts.length >= 2 && last !== undefined && /^\d{12,16}$/.test(last)) {
+        at = Number(last);
+        parts = parts.slice(0, -1);
+      }
+      const address = assetAddress(parts);
+      if (!address) {
+        const asked = askedAsset(segments.slice(1));
+        return page(
+          () => pages.notFound(path, now, tr("{asset} is not an asset address.", { asset: asked })),
+          404,
+        );
+      }
+      if (at === null) {
+        const [overview, list] = await Promise.all([
+          deps.data.overview(),
+          deps.data.recentCascades(168).catch(() => null),
+        ]);
+        const own =
+          list?.filter(
+            (c) =>
+              c.base === address.asset &&
+              (address.assetClass === null || c.asset_class === address.assetClass),
+          ) ?? null;
+        return page(() =>
+          cascadeAssetPage({
+            overview,
+            asset: address.asset,
+            assetClass: address.assetClass,
+            path,
+            cascades: own,
+            now,
+          }),
+        );
+      }
+      const [overview, list] = await Promise.all([
+        deps.data.overview(),
+        deps.data.recentCascades(24 * 31).catch(() => null),
+      ]);
+      const event =
+        list?.find(
+          (c) =>
+            c.base === address.asset &&
+            (address.assetClass === null || c.asset_class === address.assetClass) &&
+            c.started_at.getTime() === at,
+        ) ?? null;
+      if (!event) {
+        return page(() => pages.notFound(path, now, "No cascade lives at this address."), 404);
+      }
+      return page(() => cascadeEventPage({ overview, event, path, now }));
+    }
+
     // `/card` alone names no pair; the rules page explains the grading a card is held to.
     if (path === CARD_PATH) return redirect("/access#card");
 
@@ -1882,6 +1952,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
           assetHref(c.base, c.asset_class),
           `/liquidations/${tail}`,
           `/card/${tail}`,
+          `/cascades/${tail}`,
           ...chart,
         ];
       });
@@ -1996,6 +2067,7 @@ const SITEMAP_PATHS = [
   "/whales",
   "/holdings",
   "/liquidations",
+  "/cascades",
   "/alerts",
   "/sentiment",
   "/markets",

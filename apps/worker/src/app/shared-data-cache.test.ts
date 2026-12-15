@@ -53,8 +53,55 @@ test("CVD reads share a completed result and keep different windows, assets and 
   await data().cvdDetail({ ...detail, spans: [96] });
   expect(details).toBe(2);
   expect(
-    [...saved.values()].every((r) => r.headers.get("cache-control") === "public, max-age=60"),
+    [...saved.values()].every((r) => r.headers.get("cache-control") === "public, max-age=600"),
   ).toBe(true);
+});
+
+test("a failed fresh load serves the last good shared read for up to ten minutes", async () => {
+  const saved = new Map<string, Response>();
+  const cache = {
+    match: async (key: Request) => saved.get(key.url)?.clone(),
+    put: async (key: Request, response: Response) => {
+      saved.set(key.url, response);
+    },
+  };
+  let clock = 0;
+  let fail = false;
+  let reads = 0;
+  const newest = new Date("2026-12-01T08:00:00Z");
+  const source: DataSource = {
+    ...createDataSource(() => {
+      throw new Error("unexpected database read");
+    }),
+    cvd: async () => {
+      reads++;
+      if (fail) throw new Error("database unavailable");
+      return {
+        newest,
+        rows: [],
+        bars: [],
+        asset_class: null,
+        spot: false,
+        futures_venues: [],
+        spot_venues: [],
+      };
+    },
+  };
+  const data = sharedDataReads(source, cache, () => clock);
+  const opts = { base: "BTC", assetClass: null, windowHours: 24, barMinutes: 15 };
+  await data.cvd(opts);
+  clock = 61_000;
+  fail = true;
+  const stale = await data.cvd(opts);
+  expect(reads).toBe(2);
+  expect(stale.newest?.getTime()).toBe(newest.getTime());
+  // Past ten minutes the stale copy is released rather than passed off as current.
+  clock = 601_000;
+  await expect(data.cvd(opts)).rejects.toThrow("database unavailable");
+  expect(reads).toBe(3);
+  fail = false;
+  await data.cvd(opts);
+  expect(reads).toBe(4);
 });
 
 test("liquidation and whale reads share across cache-key variants within the TTL", async () => {

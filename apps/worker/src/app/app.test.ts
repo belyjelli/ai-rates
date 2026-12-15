@@ -7673,9 +7673,11 @@ describe("api", () => {
     expect(listed).toContain("<loc>https://airrates.net/ko/markets/exchange/okx</loc>");
     expect(listed).toContain("<loc>https://airrates.net/pair/BTC</loc>");
     expect(listed).toContain("<loc>https://airrates.net/price-pair/BTC</loc>");
-    // Its liquidations and settled card too; not its chart, which is the bare /chart.
+    // Its liquidations, settled card and cascade page too; not its chart, which is the bare /chart.
     expect(listed).toContain("<loc>https://airrates.net/liquidations/BTC</loc>");
     expect(listed).toContain("<loc>https://airrates.net/card/BTC</loc>");
+    expect(listed).toContain("<loc>https://airrates.net/cascades</loc>");
+    expect(listed).toContain("<loc>https://airrates.net/cascades/BTC</loc>");
     expect(listed).not.toContain("/chart/BTC");
     const stock = await (
       await get(
@@ -9100,5 +9102,68 @@ describe("settled card history (paid)", () => {
     ]) {
       expect((await asPlan(path, data, "api")).status).toBe(400);
     }
+  });
+});
+
+describe("cascade pages", () => {
+  const started = new Date(NOW - 30 * 60_000);
+  const event = {
+    base: "SNDK",
+    asset_class: "equity" as const,
+    started_at: started,
+    last_minute: new Date(started.getTime() + 2 * 60_000),
+    long_usd: 0,
+    short_usd: 2_000_000,
+    events: 40,
+    venues: "gate,okx",
+    per_minute: 8_000,
+    mark_detected: 860,
+    mark_1h: 880,
+    mark_4h: 820,
+  };
+  const data = fakeData({ recentCascades: async () => [event] });
+
+  test("/cascades lists stored events and links to permanent event pages", async () => {
+    const res = await get("/cascades", data.data);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("<h1>Liquidation cascades</h1>");
+    expect(html).toContain(`href="/cascades/equity/SNDK/${started.getTime()}"`);
+    expect(html).toContain("$2.0M");
+    expect(html).toContain("shorts 100%");
+    expect(html).toContain('class="agent-glance"');
+    expect(html).toContain('"@type":"Dataset"');
+  });
+
+  test("/cascades/<asset> shows one asset's events and an empty state when quiet", async () => {
+    const own = await get("/cascades/equity/SNDK", data.data);
+    expect(own.status).toBe(200);
+    const html = await own.text();
+    expect(html).toContain("SNDK liquidation cascades");
+    expect(html).toContain(`/cascades/equity/SNDK/${started.getTime()}`);
+    const quiet = await get("/cascades/BTC", data.data);
+    expect(quiet.status).toBe(200);
+    expect(await quiet.text()).toContain("No cascade was stored in this window.");
+  });
+
+  test("one event has its own citable page, and a missing event is a 404", async () => {
+    const res = await get(`/cascades/equity/SNDK/${started.getTime()}`, data.data);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("<h1>SNDK liquidation cascade</h1>");
+    expect(html).toContain("Short-led");
+    expect(html).toContain("$2.0M");
+    expect(html).toContain("880");
+    const missing = await get("/cascades/equity/SNDK/1234567890123", data.data);
+    expect(missing.status).toBe(404);
+  });
+
+  test("its Markdown copy carries the figures and citation footer", async () => {
+    const html = await (await get("/cascades", data.data)).text();
+    const markdown = htmlToMarkdown(html, "https://airrates.net/cascades") ?? "";
+    expect(markdown).toContain("In figures");
+    expect(markdown).toContain("SNDK");
+    expect(markdown).toContain("Plans and trial: https://member.airrates.net/member/membership");
+    expect(markdown).not.toContain("VISIBLE-ONLY");
   });
 });

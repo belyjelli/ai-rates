@@ -45,7 +45,8 @@
   // cookies and no addresses. Included on Workers Free; read with apps/worker/scripts/visits.ts.
   "analytics_engine_datasets": [
     { "binding": "ANAL", "dataset": "airrates" },
-    { "binding": "SERVICE_LOAD", "dataset": "airrates_service_load" }
+    { "binding": "SERVICE_LOAD", "dataset": "airrates_service_load" },
+    { "binding": "CRAWLER", "dataset": "airrates_crawlers" }
   ],
   "hyperdrive": [
     // airates-vaultdeck, read-only role. Its origin is a Workers VPC service over a Cloudflare Tunnel

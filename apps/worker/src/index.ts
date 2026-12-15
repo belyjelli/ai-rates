@@ -12,6 +12,7 @@ import { apiEndpoint, clientName, reportApiCall, rpcOf } from "./app/api-analyti
 import { handleApp, unavailableResponse } from "./app/app";
 import { betsSource } from "./app/bets";
 import { wwwRedirect } from "./app/canonical-host";
+import { crawlerPoint } from "./app/crawler-telemetry";
 import { createDataSource, readEtfFlows } from "./app/data";
 import { EDGE_CACHE_DEFAULTS, EdgeCache } from "./app/edge-cache";
 import { GateDO, gate } from "./app/gate-do";
@@ -162,6 +163,9 @@ export default {
             degraded || !response || response.status === 429 || response.status >= 500 ? 1 : 0,
           ],
         });
+        const crawlerDataset = (env as Env & { CRAWLER?: AnalyticsEngineDataset }).CRAWLER;
+        const point = crawlerPoint(request, response, Date.now() - began);
+        if (crawlerDataset && point) crawlerDataset.writeDataPoint(point);
       } catch {}
     }
     if (endpoint !== null && env.GA_API_SECRET) {

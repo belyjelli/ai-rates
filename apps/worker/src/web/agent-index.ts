@@ -150,6 +150,18 @@ export const AGENT_PAGES: readonly AgentPage[] = [
     api: "/v1/price-pair/<asset>",
   },
   {
+    path: "/cascades",
+    title: "Liquidation cascades",
+    answers:
+      "Recent liquidation cascades across assets: when forced closes clustered, how much was liquidated, on which exchanges, and what the price did an hour and four hours after it ended.",
+  },
+  {
+    path: "/cascades/<asset>",
+    title: "One asset's liquidation cascades",
+    answers:
+      "One asset's recent liquidation cascades, each with its size, side, exchanges, the price when first seen, and the moves an hour and four hours after it ended.",
+  },
+  {
     path: "/sentiment",
     title: "Fear and greed",
     answers: "The crypto fear and greed index and its history.",
