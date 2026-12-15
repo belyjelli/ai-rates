@@ -17,7 +17,7 @@ import { signedPct, signedUsd } from "./holdings-rank";
 import { RICH_LIST_CSS, RICH_SWAP_SCRIPT, richListPanel, richPanelHref } from "./holdings-richlist";
 import { msg, tr, trLabel, trMsg } from "./i18n";
 import { icon } from "./icons";
-import { layout } from "./layout";
+import { layout, SITE_ORIGIN } from "./layout";
 import { MONTHS } from "./slot-chart";
 import { tabBar } from "./tabs";
 
@@ -482,7 +482,10 @@ const panelLabel = (panel: HoldingsPanel) =>
  * returns, filing date and heaviest holdings, labelled, with the address of its own page. The visible
  * page shows them as cards with sparklines.
  */
-function holdingsAgentBrief(cards: readonly PortfolioCard[]): string {
+function holdingsAgentBrief(
+  cards: readonly PortfolioCard[],
+  context: { asOf?: Date | null; canonical?: string },
+): string {
   return agentBrief(() => {
     if (cards.length === 0) return "";
     const pct = (value: number | null) => (value === null ? "" : signedPct(value));
@@ -514,7 +517,7 @@ function holdingsAgentBrief(cards: readonly PortfolioCard[]): string {
         ]),
       ),
     ].join("\n");
-  });
+  }, context);
 }
 
 export function holdingsPage(options: {
@@ -542,7 +545,7 @@ ${filled ? investorsPanel(cards) : lazyPlaceholder(href)}
     now,
     body: `<h1>${tr("Holdings")}</h1>
 <p class="lede">${tr("What well-known investors hold: each one's latest 13F filing with the SEC, or their wallets on chain, with how the portfolio has done against the S&amp;P 500.")}</p>
-${holdingsAgentBrief(cards)}
+${holdingsAgentBrief(cards, { asOf: new Date(now), canonical: `${SITE_ORIGIN}/holdings` })}
 ${tabBar({ name: "holdings", tabs: HOLDINGS_PANELS.map((id) => ({ id, label: panelLabel(id) })), activeId: "investors" })}
 ${panels}
 <style>${HOLDINGS_CSS}

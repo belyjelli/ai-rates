@@ -7385,6 +7385,10 @@ describe("api", () => {
     expect(html).toMatch(/<meta name="data-as-of" content="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z">/);
     const home = await (await get("/", data)).text();
     expect(home).toContain('href="https://airrates.net/index.md"');
+    // The same figures are in visible HTML for crawlers that do not follow the Markdown link.
+    expect(home).toContain('<details class="agent-glance">');
+    expect(home).toContain("At a glance");
+    expect(home).toContain("Plans and trial");
   });
 
   test("pages name their canonical address and publisher, and API answers credit the source", async () => {
@@ -7669,8 +7673,9 @@ describe("api", () => {
     expect(listed).toContain("<loc>https://airrates.net/ko/markets/exchange/okx</loc>");
     expect(listed).toContain("<loc>https://airrates.net/pair/BTC</loc>");
     expect(listed).toContain("<loc>https://airrates.net/price-pair/BTC</loc>");
-    // Its liquidations too; not its chart, which is the bare /chart.
+    // Its liquidations and settled card too; not its chart, which is the bare /chart.
     expect(listed).toContain("<loc>https://airrates.net/liquidations/BTC</loc>");
+    expect(listed).toContain("<loc>https://airrates.net/card/BTC</loc>");
     expect(listed).not.toContain("/chart/BTC");
     const stock = await (
       await get(

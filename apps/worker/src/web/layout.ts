@@ -94,6 +94,7 @@ const DATASET_PATHS = [
   "/markets",
   "/whales",
   "/holdings",
+  "/card",
 ];
 
 /**
@@ -1572,6 +1573,16 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 .about-log li+li{margin-top:4px}
 /* Reduced motion: a still outline in place of the live-refresh fade, cleared on the next refresh. */
 .chg{outline:1px solid var(--muted);outline-offset:-1px}.chg-up{outline-color:var(--up)}.chg-down{outline-color:#ff4757}
+/* The visible "At a glance" brief: the agent figures in HTML, collapsed until a reader opens it. */
+.agent-glance{margin:8px 0 12px;border:1px solid var(--rule);background:var(--panel);padding:6px 8px;font-size:12px}
+.agent-glance>summary{cursor:pointer;color:var(--accent);font-weight:700}
+.agent-glance[open]>summary{margin-bottom:6px}
+.agent-glance h2{font-size:12px;margin:12px 0 4px;text-transform:uppercase}
+.agent-glance p{margin:0 0 8px;line-height:1.45}
+.agent-glance table{border-collapse:collapse;width:100%;margin:0 0 10px;font-size:12px}
+.agent-glance th,.agent-glance td{border-top:1px solid var(--rule);padding:4px 6px 4px 0;text-align:left;vertical-align:top}
+.agent-glance th{color:var(--muted);font-weight:400}
+.agent-glance .agent-glance-meta{color:var(--muted);font-size:11px;border-top:1px solid var(--rule);padding-top:6px;margin-top:6px}
 @media (max-width:860px){.status{font-size:11px}.legs .short{text-align:left}}
 `;
 

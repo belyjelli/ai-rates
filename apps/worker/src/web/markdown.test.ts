@@ -42,9 +42,22 @@ describe("htmlToMarkdown", () => {
     );
   });
 
-  test("ends with the source, and gives nothing for a page without <main>", () => {
-    expect(md.trimEnd().endsWith("Source: https://airrates.net/rates")).toBe(true);
+  test("ends with the source, canonical, data time and plans link, and gives nothing without <main>", () => {
+    expect(md.trimEnd()).toEndWith(
+      "---\nSource: https://airrates.net/rates\nCanonical: https://airrates.net/rates\nData as of: page render time\nPlans and trial: https://member.airrates.net/member/membership",
+    );
     expect(htmlToMarkdown("<html><body>x</body></html>", "https://airrates.net/")).toBeNull();
+  });
+
+  test("drops the visible glance and the hidden member-loading placeholder", () => {
+    const withGlance = htmlToMarkdown(
+      `<main><details class="agent-glance"><summary>At a glance</summary><p>VISIBLE-ONLY</p></details><template data-agent><h2>In figures</h2><p>AGENT-FACT</p></template><p class="notes member-lock-wait" hidden>Loading the member view…</p><p>keep</p></main>`,
+      "https://airrates.net/liquidations/BTC",
+    );
+    expect(withGlance).toContain("AGENT-FACT");
+    expect(withGlance).not.toContain("VISIBLE-ONLY");
+    expect(withGlance).not.toContain("Loading the member view");
+    expect(withGlance).toContain("keep");
   });
 });
 
@@ -74,6 +87,9 @@ describe("the header an assistant reads first", () => {
     expect(md).toContain("mcp: get_asset_funding (server https://airrates.net/mcp)");
     expect(md).toContain(
       'cite: "airrates, https://airrates.net/rates?tf=7d, data as of 2026-11-18 04:21 UTC"',
+    );
+    expect(md).toContain(
+      "Canonical: https://airrates.net/rates\nData as of: 2026-11-18 04:21 UTC\nPlans and trial: https://member.airrates.net/member/membership",
     );
   });
 

@@ -70,6 +70,10 @@ export function htmlToMarkdown(html: string, url: string): string | null {
   const main = fragment ? html : /<main\b[^>]*>(.*)<\/main>/is.exec(html)?.[1];
   if (main === undefined) return null;
   const body = main
+    // The visible copy of a page's brief duplicates the agent template; the Markdown copy keeps only
+    // the template. The hidden "Loading the member view…" placeholder is browser-only UI noise.
+    .replace(/<details class="agent-glance"[\s\S]*?<\/details>/gis, "")
+    .replace(/<p class="notes member-lock-wait"[^>]*>.*?<\/p>/gis, "")
     // A page's brief for assistants (web/agent-brief.ts) is the one template whose content is read.
     .replace(/<template data-agent>(.*?)<\/template>/gis, "$1")
     // The asset pickers (liquidations, whales, chart, option books): hundreds of rows that are a
@@ -111,7 +115,16 @@ export function htmlToMarkdown(html: string, url: string): string | null {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return `${header(html, url, title ? decode(title) : null)}${text}\n\n---\nSource: ${url}\n`;
+  const address = new URL(url);
+  const canonical = `${address.origin}${address.pathname === "/" ? "/" : address.pathname.replace(/\/$/, "")}`;
+  const asOf = /<meta name="data-as-of" content="([^"]+)"/.exec(html)?.[1] ?? null;
+  const footer = [
+    `Source: ${url}`,
+    `Canonical: ${canonical}`,
+    `Data as of: ${asOf ? `${asOf.slice(0, 16).replace("T", " ")} UTC` : "page render time"}`,
+    "Plans and trial: https://member.airrates.net/member/membership",
+  ].join("\n");
+  return `${header(html, url, title ? decode(title) : null)}${text}\n\n---\n${footer}\n`;
 }
 
 /**

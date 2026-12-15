@@ -9,6 +9,7 @@ import type {
   WhaleWall,
 } from "../app/data";
 import {
+  WHALE_DEFAULT_INTERVAL,
   WHALE_INTERVAL_KEYS,
   WHALE_INTERVALS,
   WHALE_VENUES,
@@ -23,7 +24,7 @@ import { freshness, gammaZones, publisher, signedUsd, unitSymbol } from "./gamma
 import { helpButton, helpHeading, helpPanel } from "./help";
 import { tr, trLabel } from "./i18n";
 import { icon } from "./icons";
-import { layout } from "./layout";
+import { layout, SITE_ORIGIN } from "./layout";
 import { timeTag, timeTitle, zoneTag } from "./localtime";
 import { assetKey, assetName } from "./pages";
 import { PICK_SCRIPT } from "./picker";
@@ -738,7 +739,12 @@ export const BOOK_SCRIPT = `(() => {
  * large taker orders over the window, labelled, and every tracked market's totals. The visible page
  * draws them on a chart and lists the markets in a picker.
  */
-function whalesAgentBrief(book: WhaleData, venue: string, window: string): string {
+function whalesAgentBrief(
+  book: WhaleData,
+  venue: string,
+  window: string,
+  context: { asOf?: Date | null; canonical?: string },
+): string {
   return agentBrief(() => {
     const market = book.market;
     const parts = ["<h2>In figures</h2>"];
@@ -814,7 +820,7 @@ function whalesAgentBrief(book: WhaleData, venue: string, window: string): strin
       "<p>Walls can be pulled before price reaches them; a wall is a visible order, not a commitment. Not financial advice.</p>",
     );
     return parts.join("\n");
-  });
+  }, context);
 }
 
 export function whales(data: {
@@ -1052,11 +1058,15 @@ ${takerCell(t)}
         ? `<p>${tr("Proven whale orders in {venue}'s book for {asset}. {venue} publishes only its 20 nearest price buckets a side, here {step} wide, each with how many orders it holds. A wall is a bucket whose average order is at least {floor}, so at least one order in it is that big; a {bid} sits below the price, an {ask} above it. It stays a wall while the bucket still holds what that order was proven to. A whale order sharing a bucket with many small ones cannot be proven, and is not drawn.", { venue, asset: label, step: stepText(step), floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is one account's market order in one block, of at least the same {floor}; the table names the account. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the order. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The markets are the top forty by open interest summed across every exchange we collect, among those {venue} lists, its HIP-3 markets included (gold is xyz:GOLD). The floor scales with that open interest.", { venue })}</p>`
         : `<p>${tr("Large resting limit orders in Binance's USD-M book for {asset}: one price level holding at least {floor} for at least a minute. A {bid} is buy orders below the price, an {ask} sell orders above it. Each line runs from when the collector first saw the wall to when it went, and is thicker the bigger it is.", { asset: label, floor, bid: `<span class="cvd-up">${tr("bid wall")}</span>`, ask: `<span class="cvd-down">${tr("ask wall")}</span>` })}</p><p>${tr("Each circle is a large market order: every fill on one side in the same millisecond, counted as one burst, of at least the same {floor}. Blue is a taker buying, red a taker selling; the bigger the circle, the bigger the burst. The chart draws the 200 largest in the window.", { floor })}</p><p>${tr("A wall that ends is filled if the price reached it and pulled if it was cancelled first. Pulled walls are hidden by default: most are spoofs or quotes moving with the price. Walls are a snapshot of visible liquidity, not a floor or a ceiling, and not a forecast; any of them can be gone the moment the price gets near.")}</p><p>${tr("The forty markets are the top forty by open interest summed across every exchange we collect, read on Binance. The floor scales with that open interest. After every collector restart the book relearns levels far from the price as they change, so the oldest far walls can take an hour or two to reappear.")}</p>`;
 
+  const variant =
+    params.venue !== WHALE_VENUES[0] || params.interval !== WHALE_DEFAULT_INTERVAL || params.pulled;
+  const variantTitle = variant ? ` · ${venue} · ${window}` : "";
   return layout({
-    title:
+    title: `${
       asset === "BTC" && assetClass === "crypto"
         ? tr("Whale orders: BTC order book walls and large trades")
-        : `${asset} ${tr("whale orders")}`,
+        : `${asset} ${tr("whale orders")}`
+    }${variantTitle}`,
     description: tr(
       "Large resting limit orders and large market orders on Binance, Hyperliquid and Bybit futures, drawn over the price: where the walls sit, how big, whether they were filled or pulled, and who hit them.",
     ),
@@ -1066,7 +1076,10 @@ ${takerCell(t)}
     overview,
     now,
     body: `${helpHeading("h1", tr("Whale orders"), "whales", help)}
-${whalesAgentBrief(book, venue, window)}
+${whalesAgentBrief(book, venue, window, {
+  asOf: new Date(now),
+  canonical: `${SITE_ORIGIN}${selfPath}`,
+})}
 <div class="lq-controls wh-controls">${picker}${bookButton}${venueStrip}${windowStrip}${pulledToggle}</div>
 ${
   book.market === null

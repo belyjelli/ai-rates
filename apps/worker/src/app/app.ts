@@ -1878,7 +1878,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
             ? encodeURIComponent(c.base)
             : `${c.asset_class}/${encodeURIComponent(c.base)}`;
         const chart = c.asset_class === "crypto" && c.base === "BTC" ? [] : [`/chart/${tail}`];
-        return [assetHref(c.base, c.asset_class), `/liquidations/${tail}`, ...chart];
+        return [
+          assetHref(c.base, c.asset_class),
+          `/liquidations/${tail}`,
+          `/card/${tail}`,
+          ...chart,
+        ];
       });
       // Since 2026-11-19 also every exchange, world index and investor page, and the backtest and
       // price-gap pages of the 50 crypto assets with the most open interest. Each list that fails to

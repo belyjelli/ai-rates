@@ -47,6 +47,7 @@ import {
   DEFAULT_FILTERS,
   DEFAULT_HEATMAP_LIMIT,
   filtersToQuery,
+  GAMMA_DEFAULT_BOOK,
   HEATMAP_TIMEFRAMES,
   heatmapToQuery,
   MAX_TAKER_FEE_BPS,
@@ -88,7 +89,7 @@ import { helpButton, helpHeading, helpPanel } from "./help";
 import { htmlLang, msg, tr, trLabel, trMsg, withLocale } from "./i18n";
 import { icon } from "./icons";
 import { INDEX_PANEL, INDEXES_CSS, IX_VIEW_SCRIPT, indexesPlaceholder, indexTabs } from "./indexes";
-import { layout } from "./layout";
+import { layout, SITE_ORIGIN } from "./layout";
 import { IVWALLS_PANEL_ID, LEVELS_PANEL_ID, levelsPanelHref, levelsPlaceholder } from "./levels";
 import { FEEDS, liquidationFeedTable } from "./liquidation-feeds";
 import { MACRO_PANELS, type MacroPanel, macroPanel, macroPlaceholder, macroTabs } from "./macro";
@@ -239,6 +240,7 @@ function verifiedTable(verified: VerifiedPair[]): string {
 function spreadsAgentBrief(
   pairs: readonly ScreenerPair[],
   verified: readonly VerifiedPair[] = [],
+  context: { asOf?: Date | null; canonical?: string } = {},
 ): string {
   return agentBrief(() => {
     const parts = [
@@ -326,7 +328,7 @@ function spreadsAgentBrief(
       `<p>As JSON: <a href="/v1/screener">/v1/screener</a> (live spreads, with filters) and <a href="/v1/verified">/v1/verified</a> (replayed carry); MCP tool get_top_spreads. Stability runs from 0.5 to about 0.88: how steadily the weaker leg kept its funding direction over 30 days. Not financial advice.</p>`,
     );
     return parts.join("\n");
-  });
+  }, context);
 }
 
 export function home(data: {
@@ -355,7 +357,10 @@ export function home(data: {
     path: "/",
     overview: data.overview,
     now: data.now,
-    body: `${spreadsAgentBrief(data.pairs, data.verified)}
+    body: `${spreadsAgentBrief(data.pairs, data.verified, {
+      asOf: new Date(data.now),
+      canonical: `${SITE_ORIGIN}/`,
+    })}
 <h1>${tr("Crypto funding rate arbitrage across perp exchanges")}</h1>
 ${hero}
 <section id="market-views">
@@ -508,7 +513,10 @@ export function screener(data: {
     overview: data.overview,
     now: data.now,
     body: `${helpHeading("h1", tr("Funding spread screener"), "screener", `<p>${tr("For each asset, the cheapest market to hold long and the richest to hold short, on different exchanges. Each leg must pass the filters.")}</p>`)}
-${spreadsAgentBrief(data.pairs)}
+${spreadsAgentBrief(data.pairs, [], {
+  asOf: new Date(data.now),
+  canonical: `${SITE_ORIGIN}/screener`,
+})}
 ${screenerControls(data.filters)}
 <script>${PICKER_SCRIPT}</script>
 <script>${SCREENER_SCRIPT}</script>
@@ -1117,8 +1125,12 @@ ${exchanges}
     : gammaPlaceholder(params, gammaParams);
   const gammaLazy = gammaFilled ? "" : ` data-lazy="${esc(gammaPanelHref(params, gammaParams))}"`;
 
+  const gammaBook =
+    gammaParams.currency && gammaParams.currency !== GAMMA_DEFAULT_BOOK
+      ? ` · ${gammaParams.currency} options`
+      : "";
   return layout({
-    title: tr("Crypto funding rates on every exchange"),
+    title: `${tr("Crypto funding rates on every exchange")}${gammaBook}`,
     description: tr(
       "Live perpetual futures funding rates for every asset on every exchange in one grid, as APR now or averaged over 7, 30 or 60 days, with options gamma, macro and prediction market tabs.",
     ),
@@ -1309,6 +1321,7 @@ ${side("sell", r.sell_venue_id, r.sell_symbol, r.sell_price, r.sell_inverted, { 
 ${agentBrief(
   () =>
     `<h2>In figures</h2><p>For each asset, the exchange with the lowest ask and the one with the highest bid, at the top of each order book; the gap is in basis points of the price (1 bp = 0.01%). These are quotable gaps, not fillable trades: they leave out the book below the best level, taker fees and the transfers a real position needs, and the widest gaps sit on the thinnest books. As JSON: <a href="/v1/arbitrage">/v1/arbitrage</a>.</p>`,
+  { asOf: new Date(now), canonical: `${SITE_ORIGIN}/arbitrage` },
 )}
 ${arbitrageControls(params)}
 <script>${PICKER_SCRIPT}</script>

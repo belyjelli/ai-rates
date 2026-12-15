@@ -2829,125 +2829,131 @@ const AGENT_WINDOW: Record<LiquidationWindow, string> = {
  * visible page carries these in the picker and the heat grid, which read as bare numbers to a model.
  */
 export function liquidationsAgentBrief(data: LiquidationView & { overview: Overview }): string {
-  return agentBrief(() => {
-    const { map, params, asset, addressed } = data;
-    const window = AGENT_WINDOW[params.window];
-    const sum = (pick: (venue: LiquidationTotals) => number) =>
-      map.totals.reduce((total, venue) => total + pick(venue), 0);
-    const total = sum((venue) => venue.notional_usd);
-    const longs = sum((venue) => venue.long_usd);
-    const shorts = sum((venue) => venue.short_usd);
-    const feeds = map.totals.map((venue) => esc(venueName(venue.venue_id))).join(", ");
-    const parts: string[] = [];
-    const link = (entry: LiquidationAssetSummary) =>
-      `<a href="/liquidations/${assetPathFor(entry.asset, entry.asset_class)}.md">${esc(entry.asset)}</a>`;
-    const one = addressed && asset !== null ? map.every.find((e) => e.asset === asset) : undefined;
-    const count = (n: number, noun: string) =>
-      `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`;
+  return agentBrief(
+    () => {
+      const { map, params, asset, addressed } = data;
+      const window = AGENT_WINDOW[params.window];
+      const sum = (pick: (venue: LiquidationTotals) => number) =>
+        map.totals.reduce((total, venue) => total + pick(venue), 0);
+      const total = sum((venue) => venue.notional_usd);
+      const longs = sum((venue) => venue.long_usd);
+      const shorts = sum((venue) => venue.short_usd);
+      const feeds = map.totals.map((venue) => esc(venueName(venue.venue_id))).join(", ");
+      const parts: string[] = [];
+      const link = (entry: LiquidationAssetSummary) =>
+        `<a href="/liquidations/${assetPathFor(entry.asset, entry.asset_class)}.md">${esc(entry.asset)}</a>`;
+      const one =
+        addressed && asset !== null ? map.every.find((e) => e.asset === asset) : undefined;
+      const count = (n: number, noun: string) =>
+        `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`;
+      // A zero side is "—", matching the page's "quiet bucket is silence, never $0" rule.
+      const amount = (n: number) => (n > 0 ? money(n) : "—");
 
-    parts.push(`<h2>In figures</h2>`);
-    if (!(total > 0)) {
-      parts.push(`<p>No liquidation was reported in the last ${window}.</p>`);
-    } else {
-      parts.push(
-        `<p>In the last ${window}, ${money(total)} of perpetual futures positions were liquidated across ${count(map.every.length, "asset")} on ${count(map.totals.length, "exchange")}, in ${count(
-          sum((v) => v.events),
-          "liquidation",
-        )}: longs ${money(longs)} (${share(longs, longs + shorts)}), shorts ${money(shorts)} (${share(shorts, longs + shorts)}). These are the exchanges whose liquidation feeds airrates reads (${feeds}), not the whole market.</p>`,
-      );
-    }
-    if (one) {
-      parts.push(
-        `<p>${esc(one.asset)} (${esc(one.asset_class)}) in the last ${window}: ${money(one.notional_usd)} liquidated on ${count(one.venues, "exchange")} in ${count(one.events, "liquidation")}, longs ${money(one.long_usd)} (${share(one.long_usd, one.long_usd + one.short_usd)}), shorts ${money(one.short_usd)} (${share(one.short_usd, one.long_usd + one.short_usd)}).</p>`,
-      );
-    }
-    if (data.whaleSummary || (data.whales && data.whales.length > 0)) {
-      const near = data.whaleSummary ?? whalesNearMark(data.whales ?? [], "1m");
-      if (near.positions > 0) {
+      parts.push(`<h2>In figures</h2>`);
+      if (!(total > 0)) {
+        parts.push(`<p>No liquidation was reported in the last ${window}.</p>`);
+      } else {
         parts.push(
-          `<p>Whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX${one ? ` in ${esc(one.asset)}` : ""}: ${count(near.positions, "position")}; ${money(near.longs)} in longs and ${money(near.shorts)} in shorts have liquidation prices within 5% of their market’s mark price.</p>`,
+          `<p>In the last ${window}, ${money(total)} of perpetual futures positions were liquidated across ${count(map.every.length, "asset")} on ${count(map.totals.length, "exchange")}, in ${count(
+            sum((v) => v.events),
+            "liquidation",
+          )}: longs ${amount(longs)} (${share(longs, longs + shorts)}), shorts ${amount(shorts)} (${share(shorts, longs + shorts)}). These are the exchanges whose liquidation feeds airrates reads (${feeds}), not the whole market.</p>`,
         );
       }
-    }
-    const assetTotals = one ? data.assetMap?.totals : undefined;
-    if (one && assetTotals && assetTotals.length > 0) {
-      // The asset read carries no time per exchange today; the column shows only when it does.
-      const timed = assetTotals.some((venue) => venue.last_at !== null);
-      parts.push(`<h2>${esc(one.asset)} by exchange, last ${window}</h2>`);
-      parts.push(
-        agentTable(
-          ["Exchange", "Liquidated", "Longs", "Shorts", "Liquidations"].concat(
-            timed ? ["Last liquidation"] : [],
-          ),
-          [...assetTotals]
-            .sort((a, b) => b.notional_usd - a.notional_usd)
-            .map((venue) =>
-              [
-                esc(venueName(venue.venue_id)),
-                money(venue.notional_usd),
-                money(venue.long_usd),
-                money(venue.short_usd),
-                venue.events.toLocaleString("en-US"),
-              ].concat(timed ? [utcMinute(venue.last_at)] : []),
+      if (one) {
+        parts.push(
+          `<p>${esc(one.asset)} (${esc(one.asset_class)}) in the last ${window}: ${money(one.notional_usd)} liquidated on ${count(one.venues, "exchange")} in ${count(one.events, "liquidation")}, longs ${amount(one.long_usd)} (${share(one.long_usd, one.long_usd + one.short_usd)}), shorts ${amount(one.short_usd)} (${share(one.short_usd, one.long_usd + one.short_usd)}).</p>`,
+        );
+      }
+      if (data.whaleSummary || (data.whales && data.whales.length > 0)) {
+        const near = data.whaleSummary ?? whalesNearMark(data.whales ?? [], "1m");
+        if (near.positions > 0) {
+          parts.push(
+            `<p>Whale positions of $1M or more watched on Hyperliquid, Lighter and dYdX${one ? ` in ${esc(one.asset)}` : ""}: ${count(near.positions, "position")}; ${amount(near.longs)} in longs and ${amount(near.shorts)} in shorts have liquidation prices within 5% of their market’s mark price.</p>`,
+          );
+        }
+      }
+      const assetTotals = one ? data.assetMap?.totals : undefined;
+      if (one && assetTotals && assetTotals.length > 0) {
+        // The asset read carries no time per exchange today; the column shows only when it does.
+        const timed = assetTotals.some((venue) => venue.last_at !== null);
+        parts.push(`<h2>${esc(one.asset)} by exchange, last ${window}</h2>`);
+        parts.push(
+          agentTable(
+            ["Exchange", "Liquidated", "Longs", "Shorts", "Liquidations"].concat(
+              timed ? ["Last liquidation"] : [],
             ),
-        ),
-      );
-    }
-    if (map.every.length > 0) {
-      const top = map.every.slice(0, 25);
-      parts.push(`<h2>Most liquidated assets, last ${window}</h2>`);
-      parts.push(
-        agentTable(
-          ["Asset", "Class", "Liquidated", "Longs", "Shorts", "Liquidations", "Exchanges"],
-          top.map((entry) => [
-            link(entry),
-            esc(entry.asset_class),
-            money(entry.notional_usd),
-            money(entry.long_usd),
-            money(entry.short_usd),
-            entry.events.toLocaleString("en-US"),
-            String(entry.venues),
-          ]),
-        ),
-      );
-    }
-    if (map.totals.length > 0) {
-      parts.push(`<h2>Every asset by exchange, last ${window}</h2>`);
-      parts.push(
-        agentTable(
-          [
-            "Exchange",
-            "Liquidated",
-            "Longs",
-            "Shorts",
-            "Liquidations",
-            "Markets",
-            "Last liquidation",
-          ],
-          [...map.totals]
-            .sort((a, b) => b.notional_usd - a.notional_usd)
-            .map((venue) => [
-              esc(venueName(venue.venue_id)),
-              money(venue.notional_usd),
-              money(venue.long_usd),
-              money(venue.short_usd),
-              venue.events.toLocaleString("en-US"),
-              String(venue.markets),
-              utcMinute(venue.last_at),
+            [...assetTotals]
+              .sort((a, b) => b.notional_usd - a.notional_usd)
+              .map((venue) =>
+                [
+                  esc(venueName(venue.venue_id)),
+                  amount(venue.notional_usd),
+                  amount(venue.long_usd),
+                  amount(venue.short_usd),
+                  venue.events.toLocaleString("en-US"),
+                ].concat(timed ? [utcMinute(venue.last_at)] : []),
+              ),
+          ),
+        );
+      }
+      if (map.every.length > 0) {
+        const top = map.every.slice(0, 25);
+        parts.push(`<h2>Most liquidated assets, last ${window}</h2>`);
+        parts.push(
+          agentTable(
+            ["Asset", "Class", "Liquidated", "Longs", "Shorts", "Liquidations", "Exchanges"],
+            top.map((entry) => [
+              link(entry),
+              esc(entry.asset_class),
+              amount(entry.notional_usd),
+              amount(entry.long_usd),
+              amount(entry.short_usd),
+              entry.events.toLocaleString("en-US"),
+              String(entry.venues),
             ]),
-        ),
+          ),
+        );
+      }
+      if (map.totals.length > 0) {
+        parts.push(`<h2>Every asset by exchange, last ${window}</h2>`);
+        parts.push(
+          agentTable(
+            [
+              "Exchange",
+              "Liquidated",
+              "Longs",
+              "Shorts",
+              "Liquidations",
+              "Markets",
+              "Last liquidation",
+            ],
+            [...map.totals]
+              .sort((a, b) => b.notional_usd - a.notional_usd)
+              .map((venue) => [
+                esc(venueName(venue.venue_id)),
+                amount(venue.notional_usd),
+                amount(venue.long_usd),
+                amount(venue.short_usd),
+                venue.events.toLocaleString("en-US"),
+                String(venue.markets),
+                utcMinute(venue.last_at),
+              ]),
+          ),
+        );
+      }
+      const all = `window=${params.window}`;
+      const own = one ? `assets=${encodeURIComponent(one.asset)}&${all}` : null;
+      const ownLine = own
+        ? `${esc(one?.asset ?? "")} as JSON: <a href="/v1/liquidations?${own}">/v1/liquidations?${own}</a>. `
+        : "";
+      parts.push(
+        `<p>${ownLine}Every asset as JSON: <a href="/v1/liquidations?${all}">/v1/liquidations?${all}</a>. The tabs below are the page as people see it.</p>`,
       );
-    }
-    const all = `window=${params.window}`;
-    const own = one ? `assets=${encodeURIComponent(one.asset)}&${all}` : null;
-    const ownLine = own
-      ? `${esc(one?.asset ?? "")} as JSON: <a href="/v1/liquidations?${own}">/v1/liquidations?${own}</a>. `
-      : "";
-    parts.push(
-      `<p>${ownLine}Every asset as JSON: <a href="/v1/liquidations?${all}">/v1/liquidations?${all}</a>. The tabs below are the page as people see it.</p>`,
-    );
-    return parts.join("\n");
-  });
+      return parts.join("\n");
+    },
+    { asOf: new Date(data.now) },
+  );
 }
 
 export function liquidations(
