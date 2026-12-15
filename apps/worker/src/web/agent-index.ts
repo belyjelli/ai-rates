@@ -357,6 +357,12 @@ ${AGENT_TABS.map((t) => `- [${t.title}](${SITE_ORIGIN}${t.page}.md?panel=${t.id}
 - [MCP and agents guide](${SITE_ORIGIN}/agents.md)
 - [Crypto prediction stats](${SITE_ORIGIN}/v1/prediction-stats?asset=BTC): Predict.fun Up/Down odds, book spread and changes alongside funding, open interest, taker flow and reported liquidations. MCP tool \`get_prediction_stats\`.
 
+## Plans, trial and accounts
+
+- [Membership plans](https://member.airrates.net/member/membership): free live data and public cascade alerts; a free account adds alerts and two API keys. Verifying your email starts a 14-day trial of the 90-day sentiment map, no card required. Insights is $95/month or $969/year for settled funding history, fee-adjusted tables and member tabs; API is $199/month or $2,029.80/year for 600 requests/minute, bulk history and CSV exports. Paid in USDT or USDC on BNB Smart Chain or Base.
+- [Create a free account](https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership): the same page a person should use; there is no separate agent registration.
+- [API access and limits](${SITE_ORIGIN}/access): every plan's allowance, what is free, and how keys work.
+
 ## Reference
 
 - [Terminology](${SITE_ORIGIN}/glossary.md): ${AGENT_PAGES.find((p) => p.path === "/glossary")?.answers}

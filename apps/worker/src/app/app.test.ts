@@ -7359,7 +7359,7 @@ describe("api", () => {
   test("robots.txt allows crawlers and names the sitemap and the AI index", async () => {
     const res = await get("/robots.txt", fakeData().data);
     expect(await res.text()).toBe(
-      "User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n\n# For AI assistants: what each page answers and its Markdown copy, https://airrates.net/llms.txt\nSitemap: https://airrates.net/sitemap.xml\n",
+      "# airrates.net — search engines and AI answers are welcome; model training is not.\nUser-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n\n# AI answer and search crawlers: read, quote and cite the pages.\nUser-agent: OAI-SearchBot\nUser-agent: ChatGPT-User\nUser-agent: PerplexityBot\nUser-agent: Perplexity-User\nUser-agent: Claude-SearchBot\nUser-agent: Claude-User\nUser-agent: Googlebot\nUser-agent: Bingbot\nAllow: /\n\n# Model-training crawlers.\nUser-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: CCBot\nUser-agent: Bytespider\nUser-agent: Applebot-Extended\nUser-agent: meta-externalagent\nDisallow: /\n\n# For AI assistants: what each page answers and its Markdown copy, https://airrates.net/llms.txt\nSitemap: https://airrates.net/sitemap.xml\n",
     );
   });
 
@@ -7484,6 +7484,9 @@ describe("api", () => {
     }
     expect(page).toContain("/.well-known/agent-card.json");
     expect(page).toContain("/.well-known/ai-catalog.json");
+    expect(page).toContain("Plans and trial");
+    expect(page).toContain("14-day trial");
+    expect(page).toContain("member.airrates.net/member/membership");
     // Every page's footer menu links it.
     expect(await (await get("/docs", data)).text()).toContain('href="/agents"');
     for (const path of ["/mcp", "/a2a"]) {

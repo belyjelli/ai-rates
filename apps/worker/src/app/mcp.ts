@@ -180,7 +180,7 @@ export function mcpServerCard(): Record<string, unknown> {
     $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
     serverInfo: SERVER,
     description:
-      "Read-only data from airrates.net: settled carry cards (fee-inclusive, with kill conditions), perpetual futures funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds.",
+      "Read-only data from airrates.net: settled carry cards (fee-inclusive, with kill conditions), perpetual futures funding rates and spreads, replayed carry, liquidations, cumulative volume delta, price gaps and Predict.fun crypto odds. Free live reads need no key; a free account adds alerts and two API keys and starts a 14-day trial of the 90-day sentiment map, and paid plans are at https://member.airrates.net/member/membership.",
     documentationUrl: `${SITE_ORIGIN}/agents`,
     protocolVersion: PROTOCOLS[0],
     transport: { type: "streamable-http", endpoint: `${SITE_ORIGIN}${MCP_PATH}` },

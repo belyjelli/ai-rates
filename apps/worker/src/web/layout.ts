@@ -112,6 +112,10 @@ function discoverability(
   asOf: Date | null,
 ): string {
   const url = `${SITE_ORIGIN}${path === "/" ? "/" : path.replace(/\/$/, "")}`;
+  const markdown = `${url === `${SITE_ORIGIN}/` ? `${SITE_ORIGIN}/index` : url}.md`;
+  // A driver may hand the timestamp over as text; an unreadable one is left out, not printed wrong.
+  const time = asOf === null ? Number.NaN : new Date(asOf).getTime();
+  const read = Number.isFinite(time) ? `${new Date(time).toISOString().slice(0, 19)}Z` : null;
   const graph: Record<string, unknown>[] = [
     {
       "@type": "WebSite",
@@ -136,6 +140,11 @@ function discoverability(
       creator: { "@id": `${SITE_ORIGIN}/#org` },
       isAccessibleForFree: true,
       citation: `airrates, ${url}`,
+      ...(read ? { dateModified: read } : {}),
+      distribution: [
+        { "@type": "DataDownload", encodingFormat: "text/html", contentUrl: url },
+        { "@type": "DataDownload", encodingFormat: "text/markdown", contentUrl: markdown },
+      ],
     });
   }
   // "<" is escaped so no field can close the script element.
@@ -149,10 +158,6 @@ function discoverability(
   const alternates = LOCALES.filter((other) => other !== locale)
     .map((other) => `\n<meta property="og:locale:alternate" content="${OG_LOCALE[other]}">`)
     .join("");
-  const markdown = `${url === `${SITE_ORIGIN}/` ? `${SITE_ORIGIN}/index` : url}.md`;
-  // A driver may hand the timestamp over as text; an unreadable one is left out, not printed wrong.
-  const time = asOf === null ? Number.NaN : new Date(asOf).getTime();
-  const read = Number.isFinite(time) ? `${new Date(time).toISOString().slice(0, 19)}Z` : null;
   return `<link rel="canonical" href="${esc(url)}">${isLocalizable(path) ? hreflangLinks(path) : ""}
 <link rel="alternate" type="text/markdown" href="${esc(markdown)}">${read ? `\n<meta name="data-as-of" content="${read}">` : ""}
 <meta property="og:site_name" content="airrates">
@@ -1583,9 +1588,26 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 const SITE_CSS = `${CSS}${THEME_CSS}${SHARE_CSS}${INSTALL_CSS}${HELP_CSS}${SEARCH_CSS}${NARRATOR_CSS}`;
 const SITE_CSS_PATH = "/assets/site.css";
 
+/**
+ * A content hash of the shared stylesheet. The old version came from `BUILD.commit`, which is only
+ * stamped under Workers Builds: a direct `wrangler deploy` shipped `?v=dev` under a one-year
+ * immutable cache, so the next stylesheet change could stay invisible in every returning browser.
+ * The asset is immutable for a year, so its address has to change whenever its bytes do.
+ */
+function cssVersion(css: string): string {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b9;
+  for (let i = 0; i < css.length; i++) {
+    const c = css.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ c, 0x85ebca6b) >>> 0;
+  }
+  return `${a.toString(36)}${b.toString(36)}`;
+}
+const SITE_CSS_VERSION = cssVersion(SITE_CSS);
+
 function siteCssHref(): string {
-  const version = BUILD.commit ? BUILD.commit.slice(0, 12) : "dev";
-  return `${SITE_CSS_PATH}?v=${version}`;
+  return `${SITE_CSS_PATH}?v=${SITE_CSS_VERSION}`;
 }
 
 export function siteCssAsset(path: string): Response | null {

@@ -1927,7 +1927,34 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     }
     if (path === "/robots.txt") {
       return new Response(
-        `User-agent: *\nContent-Signal: ai-train=no, search=yes, ai-input=yes\nAllow: /\n\n# For AI assistants: what each page answers and its Markdown copy, ${SITE_ORIGIN}/llms.txt\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
+        `# airrates.net — search engines and AI answers are welcome; model training is not.
+User-agent: *
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+Allow: /
+
+# AI answer and search crawlers: read, quote and cite the pages.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Googlebot
+User-agent: Bingbot
+Allow: /
+
+# Model-training crawlers.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+Disallow: /
+
+# For AI assistants: what each page answers and its Markdown copy, ${SITE_ORIGIN}/llms.txt
+Sitemap: ${SITE_ORIGIN}/sitemap.xml
+`,
         {
           headers: {
             "content-type": "text/plain; charset=utf-8",

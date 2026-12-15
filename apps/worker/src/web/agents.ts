@@ -227,6 +227,7 @@ ${block(c.code)}`,
     ["a2a", "Agent card (A2A)"],
     ["index", "Agent index"],
     ["webmcp", "In the browser"],
+    ["plans", "Plans and trial"],
     ["keys", "API keys and limits"],
     ["limits", "Limits and terms"],
     ["trouble", "Troubleshooting"],
@@ -310,6 +311,9 @@ ${block(json({ jsonrpc: "2.0", id: 1, result: { message: { messageId: "…", rol
 
 <h2 id="webmcp">In the browser</h2>
 <p>In a browser that lets an assistant use the page (WebMCP, <code>navigator.modelContext</code>), every airrates page offers the same three tools plus <code>open_page</code>, which moves the tab to a page of the site. The page's tools read the same JSON API and change nothing. In other browsers the script does nothing.</p>
+
+<h2 id="plans">Plans and trial</h2>
+<p>Live funding rates, liquidation maps, whale positions and public cascade alerts stay free without an account. A free account adds alerts and two API keys, and verifying your email starts a 14-day trial of the 90-day sentiment map with no card required. Insights is <b>$95/month</b> or <b>$969/year</b> for settled funding history, fee-adjusted tables and member tabs; API is <b>$199/month</b> or <b>$2,029.80/year</b> for 600 requests a minute, bulk history and CSV exports. Paid in USDT or USDC on BNB Smart Chain or Base. <a href="https://member.airrates.net/member/membership">Membership plans</a> · <a href="https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership">Create a free account</a>.</p>
 
 <h2 id="keys">API keys and limits</h2>
 <p>Public reads are free. The high-volume routes — <code>/v1/liquidations</code>, <code>/v1/rates</code>, <code>/v1/cvd</code>, <code>/v1/arbitrage</code> and the <code>/liquidations/*</code> pages — allow 60 requests a minute from one address. Past that they answer a <code>429</code> whose body names the endpoint and the next step.</p>

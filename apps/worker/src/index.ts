@@ -30,9 +30,9 @@ import {
 import {
   DATACENTER_ASNS,
   isCrawler,
-  isSearchCrawler,
   isSheddable,
   Pressure,
+  retrievalAgent,
   SHED_REFUSAL,
   staleDesktopChrome,
 } from "./app/load-shed";
@@ -363,7 +363,7 @@ async function handle(
     !live &&
     !member &&
     (request.method === "GET" || request.method === "HEAD") &&
-    !(surface === "page" && isSearchCrawler(request, request.cf?.asn))
+    !(surface === "page" && retrievalAgent(request, request.cf?.asn) !== null)
   ) {
     const key = keyFrom(request);
     let hash: string | null = null;
@@ -560,35 +560,36 @@ async function handle(
   const hurry = await pressure.underPressure(cache);
   const asn = request.cf?.asn;
   // Limit likely scraper cold renders even before pressure builds. During pressure, cap other cold
-  // renders too. Cache hits and stale-while-revalidate copies remain free; verified search crawlers
-  // get a separate cold-render budget so a crawl burst cannot monopolize the database.
+  // renders too. Cache hits and stale-while-revalidate copies remain free; each citation crawler gets
+  // its own cold-render budget so a Bing or Google burst cannot starve OpenAI or Perplexity.
   const limitRender = async (): Promise<Response | null> => {
     // A paid key has already been checked and is the traffic the plan exists to protect.
     if (agentPriority) return null;
-    const searchCrawler = isSearchCrawler(request, asn);
+    const crawler = retrievalAgent(request, asn);
     const automation =
-      !searchCrawler &&
+      crawler === null &&
       (isCrawler(request) ||
         staleDesktopChrome(request.headers.get("user-agent") ?? "", Date.now()) ||
         (asn !== undefined && DATACENTER_ASNS.has(asn)));
     if (!(request.method === "GET" || request.method === "HEAD")) return null;
-    if (!automation && !searchCrawler && !hurry) return null;
+    if (!automation && crawler === null && !hurry) return null;
     const ip = request.headers.get("cf-connecting-ip") ?? "anonymous";
-    const key = searchCrawler
-      ? `search:asn:${asn}`
-      : automation
-        ? asn !== undefined && DATACENTER_ASNS.has(asn)
-          ? `automation:asn:${asn}`
-          : `automation:ip:${ip}`
-        : `pressure:ip:${ip}`;
+    const key =
+      crawler !== null
+        ? `crawler:${crawler}:${asn !== undefined ? `asn:${asn}` : `ip:${ip}`}`
+        : automation
+          ? asn !== undefined && DATACENTER_ASNS.has(asn)
+            ? `automation:asn:${asn}`
+            : `automation:ip:${ip}`
+          : `pressure:ip:${ip}`;
     let limited = false;
     try {
       limited = !(await env.COLD_RENDER_LIMITER.limit({ key })).success;
     } catch {
       // Do not make an ordinary reader's page fail because the limiter itself is unavailable.
-      // Suspected automation and verified search crawlers stay off cold renders when allowance
+      // Suspected automation and citation crawlers stay off cold renders when allowance
       // cannot be verified; cached copies remain available without consulting this path.
-      if (!automation && !searchCrawler) return null;
+      if (!automation && crawler === null) return null;
       limited = true;
       console.error("cold-render rate limiter unavailable; refusing crawler cold render");
     }

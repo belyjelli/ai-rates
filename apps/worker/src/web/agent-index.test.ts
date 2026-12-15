@@ -58,4 +58,12 @@ describe("llms.txt", () => {
     const names = new Set(TOOLS.map((tool) => tool.name));
     for (const page of AGENT_PAGES) if (page.mcp) expect(names.has(page.mcp)).toBe(true);
   });
+
+  test("names the plans, the 14-day trial and the public pricing page", () => {
+    expect(text).toContain("## Plans, trial and accounts");
+    expect(text).toContain("https://member.airrates.net/member/membership");
+    expect(text).toContain("14-day trial");
+    expect(text).toContain("$95/month or $969/year");
+    expect(text).toContain("$199/month or $2,029.80/year");
+  });
 });

@@ -340,8 +340,18 @@ person; there is no agent registration endpoint.
 
 - Endpoints: ${SITE_ORIGIN}/docs
 - Rules and limits: ${SITE_ORIGIN}/access
+- Membership plans and trial: https://member.airrates.net/member/membership
 - OpenAPI: ${SITE_ORIGIN}/v1/openapi.json
 - Discovery: ${SITE_ORIGIN}/.well-known/api-catalog
+
+## Plans and trial
+
+Free live data needs no account. A free account includes alerts and two API keys; verifying the account's
+email starts a 14-day trial of the 90-day sentiment map, no card required. Paid plans: Insights
+($95/month or $969/year) adds settled funding history, fee-adjusted tables and member tabs; API
+($199/month or $2,029.80/year) raises limits to 600 requests a minute and adds bulk history and CSV
+exports. Payment is USDT or USDC on BNB Smart Chain or Base. A person creates the account at
+https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership; there is no agent registration.
 
 ## Registration methods
 
@@ -379,6 +389,14 @@ description: ${SKILL_DESCRIPTION}
 
 Read-only JSON at ${SITE_ORIGIN}. Public discovery needs no key; bulk access to liquidations,
 funding rates, taker flow and arbitrage takes a free member key (see ${SITE_ORIGIN}/auth.md).
+
+## Plans and trial
+
+Free live data needs no account. A free account includes two API keys; verifying the account's email
+starts a 14-day trial of the 90-day sentiment map, no card required. Insights ($95/month or $969/year)
+adds settled funding history and member tabs; API ($199/month or $2,029.80/year) raises limits to 600
+requests a minute and adds bulk history and CSV. Plans: https://member.airrates.net/member/membership
+· Sign up: https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership.
 
 ## Endpoints
 

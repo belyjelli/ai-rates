@@ -4,9 +4,10 @@ import { layout, siteCssAsset } from "./layout";
 const stylesheet = siteCssAsset("/assets/site.css");
 if (!stylesheet) throw new Error("no stylesheet");
 const css = await stylesheet.text();
-expect(layout({ title: "t", description: "d", path: "/screener", body: "", now: 0 })).toContain(
-  'href="/assets/site.css',
-);
+const screenerHtml = layout({ title: "t", description: "d", path: "/screener", body: "", now: 0 });
+expect(screenerHtml).toContain('href="/assets/site.css');
+expect(screenerHtml).toMatch(/\/assets\/site\.css\?v=[a-z0-9]+/);
+expect(screenerHtml).not.toContain("?v=dev");
 
 /** The rules inside one @media block of the page's stylesheet, by its query. */
 function media(query: string): string {

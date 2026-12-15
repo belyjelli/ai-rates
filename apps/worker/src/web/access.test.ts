@@ -49,4 +49,12 @@ describe("the access rules page", () => {
     expect(html).toContain('href="/v1/openapi.json"');
     expect(html).toContain('href="/agents"');
   });
+
+  test("it names the free account, the trial and the paid plans", () => {
+    const html = access({ overview, now: Date.now() });
+    expect(html).toContain("14-day trial");
+    expect(html).toContain("$95/month");
+    expect(html).toContain("$199/month");
+    expect(html).toContain("USDT or USDC on BNB Smart Chain or Base");
+  });
 });

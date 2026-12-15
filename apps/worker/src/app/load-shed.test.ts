@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { CacheLike } from "./edge-cache";
-import { isSearchCrawler, isSheddable, Pressure } from "./load-shed";
+import { isSearchCrawler, isSheddable, Pressure, retrievalAgent } from "./load-shed";
 
 /** One location's cache, shared by the isolates under test. */
 class FakeCache implements CacheLike {
@@ -86,6 +86,7 @@ describe("isSheddable", () => {
     const chatgptUser = agent("ChatGPT-User/1.0");
     const perplexityBot = agent("PerplexityBot/1.0");
     const perplexityUser = agent("Perplexity-User/1.0");
+    const bingbot = agent("bingbot/2.0");
     expect(isSheddable(get("/rates", oaiSearch), MICROSOFT)).toBe(false);
     expect(isSheddable(get("/chart/BTC", chatgptUser), MICROSOFT)).toBe(false);
     expect(isSheddable(get("/rates", perplexityBot), AMAZON)).toBe(false);
@@ -96,8 +97,22 @@ describe("isSheddable", () => {
     expect(isSheddable(get("/rates", oaiSearch), AMAZON)).toBe(true);
     // A training crawler from the same network is not exempt.
     expect(isSheddable(get("/rates", agent("GPTBot/1.2")), MICROSOFT)).toBe(true);
-    // Unverifiable: Anthropic publishes no ranges, so Claude-User from a cloud is shed with the rest.
-    expect(isSheddable(get("/rates", agent("Claude-User/1.0")), AMAZON)).toBe(true);
+    // Anthropic publishes no ranges for its answer-time agents, so their names are recognised on
+    // pages and Markdown (still behind the cold-render budget), never on the API.
+    const claudeUser = agent("Claude-User/1.0");
+    const claudeSearch = agent("Claude-SearchBot/1.0");
+    expect(retrievalAgent(get("/rates", claudeUser), AMAZON)).toBe("claude-user");
+    expect(retrievalAgent(get("/rates", claudeSearch), AMAZON)).toBe("claude-searchbot");
+    expect(isSheddable(get("/rates", claudeUser), AMAZON)).toBe(false);
+    expect(isSheddable(get("/chart/BTC", claudeSearch), AMAZON)).toBe(false);
+    expect(isSheddable(get("/rates", { ...claudeSearch, accept: "text/markdown" }), AMAZON)).toBe(
+      false,
+    );
+    expect(isSheddable(get("/v1/rates", claudeSearch), AMAZON)).toBe(true);
+    // Known citation crawlers get their own cold-render key, not one shared per ASN.
+    expect(retrievalAgent(get("/rates", oaiSearch), MICROSOFT)).toBe("oai-searchbot");
+    expect(retrievalAgent(get("/rates", chatgptUser), MICROSOFT)).toBe("chatgpt-user");
+    expect(retrievalAgent(get("/rates", bingbot), MICROSOFT)).toBe("bingbot");
     // Still no API under pressure.
     expect(isSheddable(get("/v1/rates", chatgptUser), MICROSOFT)).toBe(true);
   });

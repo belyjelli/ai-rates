@@ -74,8 +74,9 @@ export const DATACENTER_ASNS: ReadonlySet<number> = new Set([
  * checked 2026-11-20: openai.com/searchbot.json and chatgpt-user.json all in AS8075 (Microsoft
  * Azure), perplexity.ai/perplexitybot.json and perplexity-user.json all in AS14618 (Amazon). Their
  * training crawlers (GPTBot and the like) are not here: robots.txt turns those away. Anthropic's
- * Claude-User and Claude-SearchBot are not here either: Anthropic publishes no ranges for them
- * ("service provider public IPs"), so there is no network to pair the name with.
+ * Claude-User and Claude-SearchBot are handled by `retrievalAgent` below from their user agent:
+ * Anthropic publishes no ranges for them ("service provider public IPs"), so there is no network to
+ * pair the name with. They still pass the cold-render budget and never bypass the API gate.
  */
 const SEARCH_CRAWLERS: readonly { asn: number; agent: RegExp }[] = [
   { asn: 15169, agent: /\b(?:Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google)\b/ },
@@ -89,6 +90,41 @@ export function isSearchCrawler(request: Request, asn: number | undefined): bool
   if (asn === undefined) return false;
   const agent = request.headers.get("user-agent") ?? "";
   return SEARCH_CRAWLERS.some((crawler) => crawler.asn === asn && crawler.agent.test(agent));
+}
+
+/** A stable key for one AI/search citation crawler, or null when the caller is not one. */
+export function retrievalAgent(request: Request, asn: number | undefined): string | null {
+  const agent = request.headers.get("user-agent") ?? "";
+  const name = /\b(Claude-SearchBot)\b/.test(agent)
+    ? "claude-searchbot"
+    : /\b(Claude-User)\b/.test(agent)
+      ? "claude-user"
+      : /\b(OAI-SearchBot)\b/.test(agent)
+        ? "oai-searchbot"
+        : /\b(ChatGPT-User)\b/.test(agent)
+          ? "chatgpt-user"
+          : /\b(Perplexity-User)\b/.test(agent)
+            ? "perplexity-user"
+            : /\b(PerplexityBot)\b/.test(agent)
+              ? "perplexitybot"
+              : /\b(Google-InspectionTool)\b/.test(agent)
+                ? "google-inspection"
+                : /\b(GoogleOther)\b/.test(agent)
+                  ? "google-other"
+                  : /\b(Storebot-Google)\b/.test(agent)
+                    ? "storebot-google"
+                    : /\bGooglebot\b/.test(agent)
+                      ? "googlebot"
+                      : /\bbingbot\b/i.test(agent)
+                        ? "bingbot"
+                        : null;
+  if (name === null) return null;
+  // Google, Bing, OpenAI and Perplexity publish their ranges, so require the matching network.
+  if (isSearchCrawler(request, asn)) return name;
+  // Anthropic does not publish ranges for these two answer-time agents; their user agent is the only
+  // signal available. Page reads stay behind the cold-render budget, so this cannot become a free
+  // render loop.
+  return name === "claude-searchbot" || name === "claude-user" ? name : null;
 }
 
 /** A crawler or automated page fetcher, including ones that do not publish stable IP ranges. */
@@ -138,8 +174,11 @@ export function isSheddable(
   if (path === "/v1" || path.startsWith("/v1/") || path === MCP_PATH || path === A2A_PATH) {
     return true;
   }
-  if (wantsMarkdown(request.headers.get("accept"))) return true;
-  if (asn !== undefined && DATACENTER_ASNS.has(asn) && !isSearchCrawler(request, asn)) return true;
+  const crawler = retrievalAgent(request, asn);
+  // Known citation crawlers keep HTML and Markdown pages under pressure; the cold-render budget
+  // still limits what they can make the database render. Everything else follows the old rules.
+  if (wantsMarkdown(request.headers.get("accept")) && crawler === null) return true;
+  if (asn !== undefined && DATACENTER_ASNS.has(asn) && crawler === null) return true;
   return staleDesktopChrome(request.headers.get("user-agent") ?? "", now);
 }
 

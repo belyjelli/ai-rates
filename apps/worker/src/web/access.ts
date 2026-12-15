@@ -72,7 +72,8 @@ ${englishOnly(`<div class="ax">
 <li><code>/mcp</code> and <code>/a2a</code>, the agent endpoints</li>
 <li><code>/liquidations</code> and every <code>/liquidations/&lt;asset&gt;</code> page</li>
 </ul>
-<p>Discovery stays free: <code>/v1/health</code>, <code>/v1/venues</code>, <code>/v1/screener</code>, <code>/v1/openapi.json</code>, the homepage, and the rest of the site. Search crawlers and AI fetchers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot) are exempt on pages, because their crawl is what brings readers and citations. A signed-in member's own live tab is exempt too.</p>
+<p>Discovery stays free: <code>/v1/health</code>, <code>/v1/venues</code>, <code>/v1/screener</code>, <code>/v1/openapi.json</code>, the homepage, and the rest of the site. Search crawlers and AI fetchers (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User) are exempt on pages, because their crawl is what brings readers and citations. A signed-in member's own live tab is exempt too.</p>
+<p>Public readers need no account. A free account adds alerts and two API keys; verifying your email starts a 14-day trial of the 90-day sentiment map with no card required. <a href="${PLAN_URL}">Membership plans</a>: Insights is $95/month or $969/year; API is $199/month or $2,029.80/year. Paid in USDT or USDC on BNB Smart Chain or Base.</p>
 
 <h2 id="card">The settled card</h2>
 <p><code>/v1/settled-card?asset=BTC</code> is the one surface we ask agents to treat as evidence rather than data. Without <code>asset</code> it is the day's cards, usable first; with one it is that asset's card, and a pair outside the run answers <code>404 no_settled_card</code>. It reports what the pair <em>actually settled</em> over the window, inclusive of retail taker fees on four fills, with the names of both legs, the window, and a content-addressed <code>card_id</code>.</p>
