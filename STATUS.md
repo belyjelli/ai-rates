@@ -37,10 +37,18 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
   `User-agent: *` Content-Signal (`use=reference`) and blocks Google-Extended/GoogleOther etc. The
   current token cannot read or change zone firewall/bot settings; allow PerplexityBot and consolidate
   the managed signal in the Cloudflare dashboard.
-- **Not done this pass (next layer):** visible "At a glance" HTML briefs (current briefs remain inside
-  `<template data-agent>`), dynamic titles for deep-linked query views, Markdown footers/CTA cleanup,
-  daily settled-card/cascade pages, UA-level crawler telemetry, stale-if-error on chart/API reads,
-  weekly prompt-citation tracking.
+- **Next-layer GEO changes (deployed):** `ai-rates` `6dd52c2` deployed as version
+  `d30453fb-4f06-4da5-97b7-c389bc540daf`. Agent briefs now render as a visible, collapsed
+  `<details class="agent-glance">` block in the HTML as well as the Markdown template, with a source
+  line, data time and plans link; Markdown copies drop the duplicate visible block, remove the
+  hidden "Loading the member view…" placeholder, and end with canonical, data-time and plans lines.
+  Deep-linked chart/rates/whales views name their interval/book in the title (e.g. "ZEC Detail · 5m
+  bars"; "NDX options"; "Hyperliquid · 8h"). `/card/<asset>` pages are now Dataset JSON-LD and listed
+  in the sitemap. `bun test` 1,246 pass / 63 skip / 0 fail; typecheck and Biome pass.
+- **Still open (after next layer):** daily cascade-event pages and a curated `/cascades` index;
+  UA-level crawler telemetry (200/429/503/cache); stale-if-error on chart/API reads; weekly prompt
+  citation test set; hosted analytics for AI-source funnel beyond GA4; Cloudflare dashboard changes
+  to allow PerplexityBot and remove the managed Content-Signal duplicate.
 
 ## 2026-12-14 · mentions: the tickers were read as a string (deployed)
 
