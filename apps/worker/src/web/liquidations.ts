@@ -1641,7 +1641,7 @@ function memberLock(id: MemberPanel, asset: string | null): string {
 <p class="eyebrow">${LOCK_ICON} ${tr("For members")}</p>
 <p class="member-lock-title">${pitch.title}</p>
 <p class="dim">${pitch.text}</p>
-<p class="member-lock-ways"><a class="btn" href="${esc(`${MEMBER_URL}member/signup`)}">${tr("Create a free account")}</a> <a href="${esc(`${MEMBER_URL}member/login`)}">${tr("Log in")}</a></p>
+<p class="member-lock-ways"><a class="btn" href="${esc(`${MEMBER_URL}member/signup`)}">${tr("Create a free account")}</a> <a class="btn ghost" href="${esc(`${MEMBER_URL}member/membership`)}">${tr("Membership upgrades")}</a> <a href="${esc(`${MEMBER_URL}member/login`)}">${tr("Log in")}</a></p>
 <p class="notes member-lock-wait" hidden>${tr("Loading the member view…")}</p>
 </div>`;
 }

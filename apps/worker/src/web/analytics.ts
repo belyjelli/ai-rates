@@ -167,6 +167,7 @@ export const INTERACTION_SCRIPT = `(() => {
       const path = new URL(href).pathname;
       const target = path.startsWith("/member/signup") ? "signup"
         : path.startsWith("/member/login") ? "login"
+        : path.startsWith("/member/membership") ? "membership"
         : path.startsWith("/member/alerts") ? "alerts"
         : path.startsWith("/member") ? "member"
         : path === "/" ? "home"

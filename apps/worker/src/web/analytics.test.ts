@@ -263,11 +263,22 @@ describe("what a reader does on a page", () => {
     el("div", { "data-tab-panel": "winners" }).add(join);
     const login = el("a", { href: "https://member.airrates.net/", "aria-label": "login" });
     el("footer", { class: "dock" }).add(login);
+    const plans = el(
+      "a",
+      { href: "https://member.airrates.net/member/membership?tier=api" },
+      "Membership upgrades",
+    );
+    el("section", { id: "plans" }).add(plans);
     fire("click", join);
     fire("click", login);
+    fire("click", plans);
     expect(sent).toEqual([
       ["member_link", { member_target: "signup", ui_area: "panel:winners", ui_label: "Join free" }],
       ["member_link", { member_target: "home", ui_area: "dock", ui_label: "login" }],
+      [
+        "member_link",
+        { member_target: "membership", ui_area: "section:plans", ui_label: "Membership upgrades" },
+      ],
     ]);
   });
 

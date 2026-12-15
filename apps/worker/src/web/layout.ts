@@ -1697,6 +1697,7 @@ ${narrator ? narratorStrip() : ""}<div class="wrap bar bar2"><a class="join" hre
 <a href="/about"${path === "/about" ? ' aria-current="page"' : ""}>${trLabel("about")}</a>
 <a href="/press-releases"${path === "/press-releases" ? ' aria-current="page"' : ""}>${tr("Press releases")}</a>
 <a href="/alerts"${path === "/alerts" ? ' aria-current="page"' : ""}>${tr("Telegram alerts")}</a>
+<a href="${MEMBER_URL}member/membership">${tr("Membership upgrades")}</a>
 <a href="/referrals"${path === "/referrals" ? ' aria-current="page"' : ""}>${trLabel("referral links")}</a>
 </div>
 <div class="dock-col">
