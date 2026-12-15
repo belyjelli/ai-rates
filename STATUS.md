@@ -4,6 +4,44 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-16 · GEO access and offer visibility (deployed)
+
+- `ai-rates` `dbe6f82` deployed as version `cab35399-96fb-42be-9acc-105841a38e53`. `robots.txt` now
+  allows the retrieval agents (`OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Perplexity-User`,
+  `Claude-SearchBot`, `Claude-User`, Googlebot, Bingbot) and disallows named training crawlers.
+  Claude answer agents are recognised from their user agent (no published ranges), and each citation
+  crawler gets its own cold-render bucket instead of sharing one per ASN. Known citation crawlers keep
+  HTML and Markdown pages under load shedding; the API is still shed. `/llms.txt`, `/agents`,
+  `/access`, `/auth.md`, `SKILL.md` and the MCP server card now name the free account, 14-day trial
+  and paid plans. Dataset JSON-LD gained `dateModified` and Markdown/HTML distributions. The shared
+  stylesheet URL now carries a content hash instead of `?v=dev` (which would have stayed immutable
+  for a year under a direct deploy).
+- `profitlock-member` `72084d9` deployed as version `a975454b-1c3d-4d0e-9366-0ed92cba9809`. Signed-out
+  `/member/membership` is indexable (no noindex), has canonical, description, OpenGraph, sitemap link,
+  `Product` + `Offer` and `FAQPage` JSON-LD, and is served `public, max-age=300; Vary: Cookie` with
+  a nonce for its JSON-LD. `/sitemap.xml` on the member host lists it; `/auth.md` names plans and
+  trial. The browser `purchase` event now carries `transaction_id = invoice.id`, shared with the
+  payment service's server copy so GA4 deduplicates them.
+- `settled_insights.api_access(bytea)` was applied to `profitlock_members` as `profitlock_admin`
+  with `insight_reader=pl_members_insight_reader`; verified present, granted `EXECUTE`, and returns
+  null for an unknown hash. Payment status at 19:37 UTC: chains 56 and 8453 both fresh,
+  `detection_ok=t`, `sweeps_ok=t`; 6 invoices exist.
+- **Live cache caveat (verify after 20:24 UTC):** Cloudflare's edge still had pre-deploy copies of
+  `/robots.txt`, `/llms.txt`, `/auth.md` and `/SKILL.md` (`max-age=3600`, age ~14m) and the Wrangler
+  OAuth token has only `zone:read` (no cache purge). Query-string copies show the new payloads;
+  normal URLs will refresh when the cached TTL expires. Top AI landing URLs were requested after
+  deploy to warm the edge cache.
+- **External blocker:** Cloudflare edge returns `403` ("Your request was blocked") for the
+  `PerplexityBot` user agent (and for GPTBot/ClaudeBot/CCBot/Bytespider, as policy intends);
+  `Perplexity-User` returns 200. The Cloudflare-managed robots block also still prepends a second
+  `User-agent: *` Content-Signal (`use=reference`) and blocks Google-Extended/GoogleOther etc. The
+  current token cannot read or change zone firewall/bot settings; allow PerplexityBot and consolidate
+  the managed signal in the Cloudflare dashboard.
+- **Not done this pass (next layer):** visible "At a glance" HTML briefs (current briefs remain inside
+  `<template data-agent>`), dynamic titles for deep-linked query views, Markdown footers/CTA cleanup,
+  daily settled-card/cascade pages, UA-level crawler telemetry, stale-if-error on chart/API reads,
+  weekly prompt-citation tracking.
+
 ## 2026-12-14 · mentions: the tickers were read as a string (deployed)
 
 Every paid member's panel answered `503` after the table read landed: Hyperdrive needs
