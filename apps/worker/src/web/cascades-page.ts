@@ -190,7 +190,7 @@ export function cascadesIndexPage(data: {
     ? agentBrief(
         () =>
           `<h2>In figures</h2>
-<p>Liquidation cascades stored by the airrates minute watch in the last 24 hours: ${list.length} events across ${new Set(list.map((c) => `${c.asset_class}:${c.base}`)).size} assets, ${formatUsd(list.reduce((sum, c) => sum + total(c), 0))} liquidated in all. Times are UTC. A cascade is a burst at least 10× the asset's 7-day average pace, packing an hour's worth of that pace and clearing $100,000. This is a record of forced closures, not a forecast or advice.</p>
+<p>Liquidation cascades stored by the airrates minute watch in the last 24 hours: the latest ${list.length} stored events across ${new Set(list.map((c) => `${c.asset_class}:${c.base}`)).size} assets, ${formatUsd(list.reduce((sum, c) => sum + total(c), 0))} liquidated in all. Times are UTC. A cascade is a burst at least 10× the asset's 7-day average pace, packing an hour's worth of that pace and clearing $100,000. This is a record of forced closures, not a forecast or advice.</p>
 ${briefTable(list, now)}`,
         { asOf: new Date(now), canonical: `${SITE_ORIGIN}${CASCADES_PATH}` },
       )
@@ -203,7 +203,7 @@ ${briefTable(list, now)}`,
     overview,
     now,
     body: `<h1>Liquidation cascades</h1>
-<p class="lede">The bursts in which one asset's forced closes piled up within minutes, found each minute by the airrates watch, with what the price did into each one and an hour and four hours after it ended.</p>
+<p class="lede">The bursts in which one asset's forced closes piled up within minutes, found each minute by the airrates watch, with what the price did into each one and an hour and four hours after it ended. Showing up to the latest 200 stored cascades in the last 24 hours.</p>
 ${cascades === null ? `<p class="notes">The cascade watch could not be read just now. Try again shortly.</p>` : `${tiles(list)}${eventTable(list, now, (c) => cascadeEventPath(c))}${brief}${methodNote()}`}`,
   });
 }
@@ -258,18 +258,18 @@ export function cascadeEventPage(data: {
   const brief = agentBrief(
     () =>
       `<h2>In figures</h2>
-<p>${esc(c.base)} liquidation cascade starting ${utcMinute(c.started_at)} UTC, lasting ${minutes(c)} minutes: ${formatUsd(sum)} of positions were force-closed in ${c.events.toLocaleString("en-US")} liquidations across ${venues.length} exchanges${venues.length ? ` (${esc(venues.join(", "))})` : ""}. ${down ? "Longs" : "Shorts"} took ${share}: longs ${formatUsd(c.long_usd)}, shorts ${formatUsd(c.short_usd)}. The minute watch saw it at a mark of ${c.mark_detected === null ? "unknown" : formatPrice(c.mark_detected)}; one hour after the last minute the move was ${moveText(after1h)}, four hours after ${moveText(after4h)}. This describes forced closes that happened, not a forecast or advice.</p>`,
+<p>${esc(c.base)} liquidation cascade starting ${utcMinute(c.started_at)}, lasting ${minutes(c)} minutes: ${formatUsd(sum)} of positions were force-closed in ${c.events.toLocaleString("en-US")} liquidations across ${venues.length} exchanges${venues.length ? ` (${esc(venues.join(", "))})` : ""}. ${down ? "Longs" : "Shorts"} took ${share}: longs ${formatUsd(c.long_usd)}, shorts ${formatUsd(c.short_usd)}. The minute watch saw it at a mark of ${c.mark_detected === null ? "unknown" : formatPrice(c.mark_detected)}; one hour after the last minute the move was ${moveText(after1h)}, four hours after ${moveText(after4h)}. This describes forced closes that happened, not a forecast or advice.</p>`,
     { asOf: new Date(now), canonical: `${SITE_ORIGIN}${path}` },
   );
   return pageShell({
-    title: `${c.base} liquidation cascade · ${utcMinute(c.started_at)} UTC`,
-    description: `${c.base} liquidation cascade on ${utcMinute(c.started_at)} UTC: ${formatUsd(sum)} force-closed across ${venues.length} exchanges, with what the price did an hour and four hours later.`,
+    title: `${c.base} liquidation cascade · ${utcMinute(c.started_at)}`,
+    description: `${c.base} liquidation cascade on ${utcMinute(c.started_at)}: ${formatUsd(sum)} force-closed across ${venues.length} exchanges, with what the price did an hour and four hours later.`,
     path,
     overview,
     now,
     body: `<p class="eyebrow"><a href="${esc(CASCADES_PATH)}">Liquidation cascades</a> / ${esc(c.base)}</p>
 <h1>${esc(c.base)} liquidation cascade</h1>
-<p class="lede">Starting ${utcMinute(c.started_at)} UTC, lasting ${minutes(c)} minutes. ${esc(c.base)} forced closes piled up at ${c.per_minute > 0 ? `${Math.round(c.per_minute).toLocaleString("en-US")} per minute` : "an unusual pace"} against the asset's 7-day average pace.</p>
+<p class="lede">Starting ${utcMinute(c.started_at)}, lasting ${minutes(c)} minutes. ${esc(c.base)} forced closes piled up at ${c.per_minute > 0 ? `${Math.round(c.per_minute).toLocaleString("en-US")} per minute` : "an unusual pace"} against the asset's 7-day average pace.</p>
 <div class="badge">${down ? "Long-led" : "Short-led"}</div>
 <h2>What was liquidated</h2>
 <div class="wrap-x"><table><tbody>
