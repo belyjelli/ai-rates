@@ -46,9 +46,21 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
   Deep-linked chart/rates/whales views name their interval/book in the title (e.g. "ZEC Detail · 5m
   bars"; "NDX options"; "Hyperliquid · 8h"). `/card/<asset>` pages are now Dataset JSON-LD and listed
   in the sitemap. `bun test` 1,246 pass / 63 skip / 0 fail; typecheck and Biome pass.
-- **Still open (after next layer):** daily cascade-event pages and a curated `/cascades` index;
-  UA-level crawler telemetry (200/429/503/cache); stale-if-error on chart/API reads; weekly prompt
-  citation test set; hosted analytics for AI-source funnel beyond GA4.
+- **Cascade pages, crawler telemetry and stale-if-error (deployed):** `ai-rates` `c29f60f` /
+  `4beb0f2`, Worker versions `cb06bbd6-4c30-4a2b-99bd-fed8c1fac2ca` and
+  `1f60f896-3c38-4d8d-b153-2f31a9e5bc76`. `/cascades` lists the latest stored events in 24h,
+  `/cascades/<asset>` lists an asset's 7-day events, and `/cascades/<asset>/<startedAtMs>` is one
+  event as a permanent page; all have visible `agent-glance` briefs, Markdown copies, Dataset JSON-LD
+  and sitemap entries for the index + asset pages. Crawler telemetry binding `CRAWLER` writes to the
+  `airrates_crawlers` Analytics Engine dataset: bot, endpoint, method, status, cache state, content
+  kind, colo and key plan; read with `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=…
+  bun apps/worker/scripts/crawlers.ts [days]`. `sharedDataReads` now keeps copies long enough to serve
+  the last good read for up to 10 minutes when a fresh load fails (stale-if-error) and wraps
+  `screener`, `heatmap`, `arbitrage`, `assetBars`, `recentCascades` in addition to the previous hot
+  reads. Live checks: `/cascades`, a ZEC event page and its Markdown 200; `/v1/rates`,
+  `/v1/liquidations`, `/v1/screener` 200. Tests 1,255 pass / 63 skip / 0 fail; typecheck and Biome pass.
+- **Still open:** weekly prompt citation test set and hosted AI-source funnel analytics beyond GA4.
+  The earlier discovery-file cache caveat remains until its Cloudflare edge TTL expires (~20:24 UTC).
 
 ## 2026-12-14 · mentions: the tickers were read as a string (deployed)
 
