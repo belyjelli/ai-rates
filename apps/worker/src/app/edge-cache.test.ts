@@ -524,4 +524,15 @@ describe("EdgeCache, as load shedding sees it", () => {
     );
     expect(response.status).toBe(503);
   });
+
+  test("beyond maxFlights, a new URL gets the busy answer instead of starting another render", async () => {
+    const h = harness({ maxFlights: 1 });
+    const first = h.get(never, "https://www.airrates.net/a");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const second = await h.get(async () => h.page("b"), "https://www.airrates.net/b");
+    expect(second.status).toBe(503);
+    expect(await second.text()).toBe("busy");
+    expect(h.renders()).toBe(1);
+    void first;
+  });
 });

@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { layout } from "./layout";
+import { layout, siteCssAsset } from "./layout";
 
-const css = layout({ title: "t", description: "d", path: "/screener", body: "", now: 0 });
+const stylesheet = siteCssAsset("/assets/site.css");
+if (!stylesheet) throw new Error("no stylesheet");
+const css = await stylesheet.text();
+expect(layout({ title: "t", description: "d", path: "/screener", body: "", now: 0 })).toContain(
+  'href="/assets/site.css',
+);
 
 /** The rules inside one @media block of the page's stylesheet, by its query. */
 function media(query: string): string {

@@ -21,12 +21,14 @@ import {
 import { ICON_CSS, icon, iconMask } from "./icons";
 import { INSTALL_CSS, INSTALL_HEAD } from "./install";
 import { LIVE_SCRIPT } from "./live";
+import { hreflangLinks, isLocalizable } from "./locale-path";
 import { localTimeScript } from "./localtime";
 import { NARRATOR_CSS, NARRATOR_HEAD_SCRIPT, narratorScript, narratorStrip } from "./narrator";
 import { ROW_LINK_SCRIPT } from "./row-link";
 import { SENTIMENT_SCRIPT } from "./sentiment-script";
 import { referralHandoffScript, SHARE_CSS, shareBar, shareScript } from "./share";
 import { SHARE_CARD_ALT, SHARE_CARD_HEIGHT, SHARE_CARD_PATH, SHARE_CARD_WIDTH } from "./share-card";
+import { SITE_ORIGIN } from "./site";
 import { TAB_SCRIPT } from "./tabs";
 import { THEME_CSS, THEME_HEAD_SCRIPT } from "./themes";
 import { WEBMCP_SCRIPT } from "./webmcp";
@@ -68,8 +70,7 @@ export const MEMBER_SIGNUP_URL = "https://member.airrates.net/member/signup";
 export const TELEGRAM_URL = "https://t.me/airratesnet";
 export const CASCADE_ALERTS_URL = "https://t.me/liquidation_warnings";
 
-/** The one origin pages name as their own, so a copy found elsewhere points back here. */
-export const SITE_ORIGIN = "https://airrates.net";
+export { SITE_ORIGIN } from "./site";
 
 /** Open Graph wants a language_TERRITORY locale, not the html lang: zh-Hans is zh_CN to Facebook. */
 const OG_LOCALE: Readonly<Record<Locale, string>> = {
@@ -152,7 +153,7 @@ function discoverability(
   // A driver may hand the timestamp over as text; an unreadable one is left out, not printed wrong.
   const time = asOf === null ? Number.NaN : new Date(asOf).getTime();
   const read = Number.isFinite(time) ? `${new Date(time).toISOString().slice(0, 19)}Z` : null;
-  return `<link rel="canonical" href="${esc(url)}">
+  return `<link rel="canonical" href="${esc(url)}">${isLocalizable(path) ? hreflangLinks(path) : ""}
 <link rel="alternate" type="text/markdown" href="${esc(markdown)}">${read ? `\n<meta name="data-as-of" content="${read}">` : ""}
 <meta property="og:site_name" content="airrates">
 <meta property="og:type" content="website">
@@ -1578,6 +1579,25 @@ footer.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--b
 // The clock reads the visitor's own time zone, which only the browser knows (the page is cached for
 // everyone); a click flips it to UTC, the clock funding settles by, and the choice is remembered.
 // The click also tells localtime.ts, whose script redraws every chart time in the same zone.
+/** The shared stylesheet served once and cached by the browser and the edge, not inlined per page. */
+const SITE_CSS = `${CSS}${THEME_CSS}${SHARE_CSS}${INSTALL_CSS}${HELP_CSS}${SEARCH_CSS}${NARRATOR_CSS}`;
+const SITE_CSS_PATH = "/assets/site.css";
+
+function siteCssHref(): string {
+  const version = BUILD.commit ? BUILD.commit.slice(0, 12) : "dev";
+  return `${SITE_CSS_PATH}?v=${version}`;
+}
+
+export function siteCssAsset(path: string): Response | null {
+  if (path !== SITE_CSS_PATH) return null;
+  return new Response(SITE_CSS, {
+    headers: {
+      "content-type": "text/css; charset=utf-8",
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
 const pageScript = () =>
   `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const mb=document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1"),ac=document.querySelector("[data-account-label]");if(ac&&mb){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};if(mb){const jn=document.querySelector("[data-join]");jn&&jn.remove()};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
 
@@ -1650,7 +1670,7 @@ ${GA_TAG}
 ${discoverability(title, description, path, overview?.updated_at ?? null)}
 ${INSTALL_HEAD}
 <script>${THEME_HEAD_SCRIPT}</script>
-${narrator ? `<script>${NARRATOR_HEAD_SCRIPT}</script>\n` : ""}<style>${CSS}${THEME_CSS}${SHARE_CSS}${INSTALL_CSS}${HELP_CSS}${SEARCH_CSS}${narrator ? NARRATOR_CSS : ""}</style>
+${narrator ? `<script>${NARRATOR_HEAD_SCRIPT}</script>\n` : ""}<link rel="stylesheet" href="${siteCssHref()}">
 </head>
 <body data-rendered="${now}" data-build="${esc(BUILD.commit ?? "")}">
 <header class="mast">

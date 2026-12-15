@@ -5,7 +5,14 @@ import type { DataSource } from "../app/data";
 import { about } from "./about";
 import { APP_ICONS, drawIcon } from "./app-icon";
 import { withLocale } from "./i18n";
-import { DISMISS_DAYS, INSTALL_HEAD, installAsset, installBlock, MANIFEST } from "./install";
+import {
+  DISMISS_DAYS,
+  INSTALL_CSS,
+  INSTALL_HEAD,
+  installAsset,
+  installBlock,
+  MANIFEST,
+} from "./install";
 
 const INSTALL_BLOCK = installBlock();
 
@@ -137,8 +144,9 @@ describe("the about page's install offer", () => {
   test("carries the button, and on a phone a line of explanation and a way to dismiss it", () => {
     expect(INSTALL_BLOCK).toContain("data-install-go>Install app</button>");
     expect(INSTALL_BLOCK).toContain('data-install-dismiss aria-label="Not now"');
-    expect(html).toContain(".install-text,.install-x{display:none}");
-    expect(html).toContain("@media (max-width:640px){\n.install{margin:-12px -10px 12px}");
+    expect(html).toContain('href="/assets/site.css');
+    expect(INSTALL_CSS).toContain(".install-text,.install-x{display:none}");
+    expect(INSTALL_CSS).toContain("@media (max-width:640px){\n.install{margin:-12px -10px 12px}");
   });
 
   test("its words follow the page's language; the script is the same in every one", () => {

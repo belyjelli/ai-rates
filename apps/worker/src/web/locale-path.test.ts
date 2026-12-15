@@ -122,11 +122,11 @@ describe("localizeHtml", () => {
       },
     );
 
-  test("an English page gets the hreflang set after its canonical, links untouched", async () => {
-    const html = await localizeHtml(page('<a href="/rates">r</a>'), null).text();
+  test("an English page is passed through untouched: the layout writes the hreflang set", async () => {
+    const response = page('<a href="/rates">r</a>');
+    expect(localizeHtml(response, null)).toBe(response);
+    const html = await response.text();
     expect(html).toContain('<link rel="canonical" href="https://airrates.net/chart">');
-    expect(html).toContain('hreflang="ru" href="https://airrates.net/ru/chart"');
-    expect(html.indexOf("hreflang")).toBeLessThan(html.indexOf("</head>"));
     expect(html).toContain('<a href="/rates">');
   });
 
@@ -145,9 +145,8 @@ describe("localizeHtml", () => {
     expect(html).toContain('<form action="/ru/screener">');
     expect(html).toContain('data-lazy="/ru/liquidations/ETH?panel=cascades"');
     expect(html).toContain('data-lazy="/data/chart"');
-
-    // The set is the same on every version: it names English as English.
-    expect(html).toContain('hreflang="en" href="https://airrates.net/chart"');
+    // The hreflang set is written by the layout, not added on the way out of the cache.
+    expect(html).not.toContain("hreflang");
   });
 
   test("an untranslated page, an error page and anything not HTML pass through", async () => {

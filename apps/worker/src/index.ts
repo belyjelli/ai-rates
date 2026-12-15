@@ -38,7 +38,7 @@ import {
 } from "./app/load-shed";
 import { handleMentions, readMentionAccess, readMentions } from "./app/mentions";
 import { withOldCopyNotice } from "./app/old-copy";
-import { MENTIONS_DAYS } from "./app/params";
+import { canonicalLiquidationQuery, MENTIONS_DAYS } from "./app/params";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
@@ -406,18 +406,42 @@ async function handle(
   }
 
   // A campaign tag or a click id names no page (app/tracking-params.ts): the copy without it is served.
+  // Liquidation pages also fold parameter order, defaults and unknown keys onto the one canonical
+  // query (`canonicalLiquidationQuery`): the crawler floods distinct spellings of the same view.
   const requestUrl = new URL(request.url);
   const paidCardRead =
     requestUrl.pathname.replace(/\/+$/, "") === "/v1/settled-card" &&
     (requestUrl.searchParams.has("format") ||
       requestUrl.searchParams.has("from") ||
       requestUrl.searchParams.has("to"));
-  const plain = withoutTracking(requestUrl);
+  const liquidationPath =
+    requestUrl.pathname === "/liquidations" || requestUrl.pathname.startsWith("/liquidations/");
+  let plain: URL | null = null;
+  if (liquidationPath) {
+    const canonical = canonicalLiquidationQuery(requestUrl.searchParams);
+    const canonicalSearch = canonical ? `?${canonical}` : "";
+    if (canonicalSearch !== requestUrl.search) {
+      plain = new URL(requestUrl);
+      plain.search = canonicalSearch;
+    }
+  } else {
+    plain = withoutTracking(requestUrl);
+  }
   let cacheKey: Request = plain ? new Request(plain.toString(), request) : request;
-  if (bucket !== "any" || locale !== DEFAULT_LOCALE || live || member || paidCardRead) {
+  if (
+    bucket !== "any" ||
+    locale !== DEFAULT_LOCALE ||
+    live ||
+    member ||
+    paidCardRead ||
+    pathLocale !== null
+  ) {
     const keyed = new URL(cacheKey.url);
     if (bucket !== "any") keyed.searchParams.set("__cta", bucket);
     if (locale !== DEFAULT_LOCALE) keyed.searchParams.set("__lang", locale);
+    // A prefixed page carries its own canonical and prefixed links; keep it apart from the copy for
+    // the same language chosen by cookie/Accept-Language.
+    if (pathLocale !== null) keyed.searchParams.set("__prefix", pathLocale);
     if (live) keyed.searchParams.set("__live", "1");
     if (member) keyed.searchParams.set("__member", "1");
     // Version the plan-gated read's cache key so copies stored before this release are not matched;
@@ -468,45 +492,50 @@ async function handle(
     const data = sharedDataReads(createDataSource(getSql, getMembershipSql), caches.default);
     try {
       const predict = env.PREDICT_FUN_API_KEY ? env.PREDICT_FUN.getByName("mainnet") : undefined;
-      // The policy is hashed from this render's own inline scripts and cached with it.
-      const rendered = await withSecurityHeaders(
-        await handleApp(request, {
-          data,
-          agentPlan,
-          now: Date.now,
-          // A shed render's refusals are the plan working, one per shed request: in a scraper's
-          // burst they would bury the lines worth reading.
-          log: (line: string) => {
-            if (!line.includes(SHED_REFUSAL)) console.error(line);
-          },
-          // Per-colo, so a blunt filter against one client hammering one location. Backtests read
-          // the collector's daily rollup, so nothing behind it is expensive enough to need more.
-          rateLimit: async (key: string) => (await env.BACKTEST_LIMITER.limit({ key })).success,
-          referrals,
-          locale,
-          member,
-          predict,
-          // Only the homepage's prediction-market section asks it anything (app/bets.ts).
-          bets: betsSource({
-            autoPins: pinStore(env),
-            predictFun: predict ? () => predict.marketLeader() : undefined,
-            fetch: (input, init) => fetch(input, init),
-            cache: caches.default,
-            waitUntil: (promise) => ctx.waitUntil(promise),
+      // The policy is hashed from this render's own inline scripts and cached with it. The
+      // localization rewrites (hreflang is already in the layout; only a language prefix's canonical
+      // and links change) happen here too, once per stored copy rather than on every response.
+      const rendered = localizeHtml(
+        await withSecurityHeaders(
+          await handleApp(request, {
+            data,
+            agentPlan,
             now: Date.now,
-            log: console.error,
+            // A shed render's refusals are the plan working, one per shed request: in a scraper's
+            // burst they would bury the lines worth reading.
+            log: (line: string) => {
+              if (!line.includes(SHED_REFUSAL)) console.error(line);
+            },
+            // Per-colo, so a blunt filter against one client hammering one location. Backtests read
+            // the collector's daily rollup, so nothing behind it is expensive enough to need more.
+            rateLimit: async (key: string) => (await env.BACKTEST_LIMITER.limit({ key })).success,
+            referrals,
+            locale,
+            member,
+            predict,
+            // Only the homepage's prediction-market section asks it anything (app/bets.ts).
+            bets: betsSource({
+              autoPins: pinStore(env),
+              predictFun: predict ? () => predict.marketLeader() : undefined,
+              fetch: (input, init) => fetch(input, init),
+              cache: caches.default,
+              waitUntil: (promise) => ctx.waitUntil(promise),
+              now: Date.now,
+              log: console.error,
+            }),
+            // Only a member's Top traders tab asks it anything (app/hyperliquid.ts).
+            hyperliquid: member
+              ? hyperliquidSource({
+                  fetch: (input, init) => fetch(input, init),
+                  cache: caches.default,
+                  waitUntil: (promise) => ctx.waitUntil(promise),
+                  now: Date.now,
+                  log: console.error,
+                })
+              : undefined,
           }),
-          // Only a member's Top traders tab asks it anything (app/hyperliquid.ts).
-          hyperliquid: member
-            ? hyperliquidSource({
-                fetch: (input, init) => fetch(input, init),
-                cache: caches.default,
-                waitUntil: (promise) => ctx.waitUntil(promise),
-                now: Date.now,
-                log: console.error,
-              })
-            : undefined,
-        }),
+        ),
+        pathLocale,
       );
       // Member tabs are private content: never let the shared edge cache store them. The browser
       // still gets `memberCopy`'s private, short cache below.
@@ -609,9 +638,10 @@ async function handle(
     : await (live ? liveEdge : edge).serve(serving);
   // An old copy says so at the top of the page (app/old-copy.ts).
   const response = withOldCopyNotice(served, Date.now(), locale);
-  // Links and canonical pointed at the prefixed addresses, and the hreflang set added (web/locale-path.ts).
-  const localized = localizeHtml(member ? memberCopy(response) : response, pathLocale);
-  const output = varyByLanguage(await asMarkdown(request, localized));
+  // The stored copy was already localized in `render` (web/locale-path.ts).
+  const output = varyByLanguage(
+    await asMarkdown(request, member ? memberCopy(response) : response),
+  );
   // The wrapper's Measurement Protocol event reads this; it is not stored with the page.
   try {
     output.headers.set("x-airrates-plan", agentPlan);

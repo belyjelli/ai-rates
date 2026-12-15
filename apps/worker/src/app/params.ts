@@ -841,6 +841,60 @@ export function liquidationAssetToQuery(params: LiquidationAssetParams): string 
   return encoded ? `?${encoded}` : "";
 }
 
+/** The liquidation tabs `?panel=` can name. Anything else means the full page. */
+export const LIQUIDATION_PANELS = [
+  "map",
+  "sides",
+  "price",
+  "odds",
+  "whales",
+  "largest",
+  "cascades",
+  "history",
+  "oi",
+  "feed",
+  "winners",
+] as const;
+export type LiquidationPanelId = (typeof LIQUIDATION_PANELS)[number];
+
+/**
+ * One canonical query string for a `/liquidations` page, in the order the page's own links write it.
+ *
+ * The cache key used to keep every query byte for byte (bar tracking tags), so the same view reached
+ * with its parameters in another order, with defaults spelled out, or with a junk parameter was a
+ * different cache entry and a full render. Parsing through the route's own parsers and rebuilding the
+ * query collapses all of those onto the one copy the page would actually draw.
+ */
+export function canonicalLiquidationQuery(params: URLSearchParams): string {
+  const view = parseLiquidationParams(params);
+  const asset = parseLiquidationAssetParams(params);
+  const query = new URLSearchParams();
+  if (view.window !== "24h") query.set("window", view.window);
+  if (view.venue !== LIQUIDATION_VENUE_ALL) query.set("venue", view.venue);
+  if (view.assets !== DEFAULT_LIQUIDATION_ASSETS) query.set("assets", String(view.assets));
+  if (asset.band !== null) query.set("band", String(asset.band));
+  if (!asset.pending) query.set("pending", "0");
+  if (asset.zoom === "wide") query.set("zoom", "out");
+  if (asset.whale !== "1m") query.set("whale", asset.whale);
+  if (asset.wzoom !== DEFAULT_WHALE_ZOOM) query.set("wzoom", String(asset.wzoom));
+  if (asset.wlist !== DEFAULT_WHALE_LIST) query.set("wlist", asset.wlist);
+  if (asset.wlist === "band" && asset.wband) query.set("wband", asset.wband.join("_"));
+  if (asset.order === "newest") {
+    query.set("order", "newest");
+    if (asset.min !== DEFAULT_LARGEST_FLOOR) query.set("min", asset.min);
+  }
+  if (asset.span !== 30) query.set("span", String(asset.span));
+  if (asset.top !== DEFAULT_TOP_WINDOW) query.set("top", asset.top);
+  if (asset.trader !== null) {
+    query.set("trader", asset.trader);
+    if (asset.pnl !== DEFAULT_PNL_WINDOW) query.set("pnl", asset.pnl);
+    if (asset.coin !== null) query.set("coin", asset.coin);
+  }
+  const panel = params.get("panel");
+  if (panel && (LIQUIDATION_PANELS as readonly string[]).includes(panel)) query.set("panel", panel);
+  return query.toString();
+}
+
 /**
  * Bar intervals the CVD page offers, and the span each one charts.
  *

@@ -75,6 +75,57 @@ export function sharedDataReads(data: DataSource, cache: CacheLike): DataSource 
           return read(key, () => target.liquidationMap(options));
         };
       }
+      if (property === "liquidationAsset") {
+        return (options: Parameters<DataSource["liquidationAsset"]>[0]) => {
+          const key = encodeURIComponent(
+            JSON.stringify([
+              options.base,
+              options.assetClass,
+              options.windowHours,
+              options.bucketHours,
+              options.bandPct,
+              options.venues?.slice().sort() ?? null,
+              options.bandChoices,
+              options.reach,
+              options.sideMinutes,
+              options.pendingWide === true,
+            ]),
+          );
+          return read(`liquidation-asset/v1/${key}`, () => target.liquidationAsset(options));
+        };
+      }
+      if (property === "largestLiquidations") {
+        return (options: Parameters<DataSource["largestLiquidations"]>[0]) => {
+          const key = encodeURIComponent(
+            JSON.stringify([
+              options.windowHours,
+              options.base,
+              options.assetClass,
+              options.venues?.slice().sort() ?? null,
+              options.order,
+              options.minUsd,
+              options.limit,
+              options.until?.toISOString() ?? null,
+            ]),
+          );
+          return read(`largest-liquidations/v1/${key}`, () => target.largestLiquidations(options));
+        };
+      }
+      if (property === "whaleSummary" && target.whaleSummary) {
+        const load = target.whaleSummary.bind(target);
+        return (options: Parameters<NonNullable<DataSource["whaleSummary"]>>[0]) => {
+          const key = encodeURIComponent(
+            JSON.stringify([options.base, options.assetClass, options.floorUsd]),
+          );
+          return read(`whale-summary/v1/${key}`, () => load(options));
+        };
+      }
+      if (property === "whalePositions") {
+        return (options: Parameters<DataSource["whalePositions"]>[0]) => {
+          const key = encodeURIComponent(JSON.stringify([options.base, options.assetClass]));
+          return read(`whale-positions/v1/${key}`, () => target.whalePositions(options));
+        };
+      }
       return Reflect.get(target, property, receiver) as unknown;
     },
   });

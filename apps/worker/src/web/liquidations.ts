@@ -2969,7 +2969,12 @@ export function liquidations(
 ${liquidationsPanel(data, id)}
 </div>`;
     }
-    const body = tabBody(data, id);
+    // Build only the tab the page opens on, plus the timeline map kept for the bare page. Every
+    // other tab ships as a placeholder and loads itself when shown (tabs.ts), even when its data
+    // was read for another reason. The asset page opens on Prices; building Sides eagerly doubled
+    // its HTML to ~1.25 MB for a tab the reader could not see.
+    const eager = id === active || id === "map";
+    const body = eager ? tabBody(data, id) : null;
     const lazy = body === null ? ` data-lazy="${esc(panelHref(data, id))}"` : "";
     // The whale table refreshes faster for members once the tab is open (live.ts, MEMBER LIVE).
     const member = id === "whales" ? " data-member-live-tab" : "";

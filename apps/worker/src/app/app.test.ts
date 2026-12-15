@@ -1293,6 +1293,9 @@ describe("pages", () => {
     // An asset's address is its own page to a search engine, with the asset in its title; the bare
     // page stays the hub (2026-11-14: every asset's page used to name /liquidations canonical).
     expect(one).toContain('<link rel="canonical" href="https://airrates.net/liquidations/ETH">');
+    // Every translated address names its versions in the head (web/layout.ts), so cached copies
+    // carry their hreflang set without a per-response rewriter.
+    expect(one).toContain('hreflang="ru" href="https://airrates.net/ru/liquidations/ETH"');
     expect(one).toContain("<title>ETH liquidation map and live liquidations · airrates</title>");
     expect(list).toContain('<link rel="canonical" href="https://airrates.net/liquidations">');
     expect(list).toContain(
@@ -1344,18 +1347,19 @@ describe("pages", () => {
     expect(week).toContain('data-lazy="/liquidations?window=7d&amp;panel=sides"');
     expect(calls).toEqual([]);
 
-    // /liquidations/ETH opens on its prices, so the per-asset read is made anyway: Sides and Prices
-    // ship filled, and only Odds -- a week of bars more -- waits to be opened.
+    // /liquidations/ETH opens on its prices: Prices ships filled, and every other tab -- including
+    // Sides, which used to be built eagerly and doubled the page -- loads itself when opened.
     const eth = await (await get("/liquidations/ETH", data)).text();
     expect(calls).toEqual(["ETH"]);
-    expect(eth).not.toContain('data-lazy="/liquidations/ETH?panel=sides"');
+    expect(eth).toContain('data-lazy="/liquidations/ETH?panel=sides"');
     expect(eth).not.toContain('data-lazy="/liquidations/ETH?panel=price"');
     expect(eth).toContain('data-lazy="/liquidations/ETH?panel=odds"');
-    // A query that is about one tab's own controls fills that tab, so a click lands on a drawn tab.
+    // The per-asset read is still made for a tab's own control (the reader lands on a drawn tab
+    // once it opens), though the panel itself stays lazy on the page.
     calls.length = 0;
     const zoomed = await (await get("/liquidations?zoom=out", data)).text();
     expect(calls).toEqual(["ETH"]);
-    expect(zoomed).not.toContain('data-lazy="/liquidations?zoom=out&amp;panel=sides"');
+    expect(zoomed).toContain('data-lazy="/liquidations?zoom=out&amp;panel=sides"');
     // An unknown panel is the page, not an error.
     expect((await get("/liquidations?panel=nope", data)).status).toBe(200);
   });
@@ -3040,7 +3044,10 @@ describe("pages", () => {
       liquidationAsset: async () => liqAsset(),
     });
     const html = await (await get("/liquidations/ETH?window=48h", data)).text();
-    const sides = html.split('data-tab-panel="sides"')[1].split('data-tab-panel="price"')[0];
+    // Sides is a hidden tab on the asset page: the page leaves a lazy placeholder and the fragment
+    // loads the panel with the picker and the window it was opened with.
+    expect(html).toContain('data-lazy="/liquidations/ETH?window=48h&amp;panel=sides"');
+    const sides = await tab("/liquidations/ETH?window=48h", "sides", data);
 
     // Every asset the map lists is offered, as a real address rather than a scripted control.
     expect(sides).toContain('href="/liquidations/equity/SNDK?window=48h#sides"');
@@ -5276,14 +5283,22 @@ describe("pages", () => {
     // theme but Night (the stylesheet's own :root) has its block.
     const head = home.slice(0, home.indexOf("</head>"));
     expect(head.indexOf('localStorage.getItem("theme")')).toBeGreaterThan(-1);
-    expect(head.indexOf('localStorage.getItem("theme")')).toBeLessThan(head.indexOf("<style>"));
-    expect(head).toContain(':root[data-theme="day"]{--bg:#fbfbf8');
-    expect(head).not.toContain(':root[data-theme="night"]');
+    expect(head.indexOf('localStorage.getItem("theme")')).toBeLessThan(
+      head.indexOf('<link rel="stylesheet" href="/assets/site.css'),
+    );
+    expect(head).not.toContain("<style>");
+    // The shared stylesheet is one cached asset rather than 136 KB inlined into every page.
+    const cssResponse = await get("/assets/site.css", data);
+    expect(cssResponse.headers.get("content-type")).toContain("text/css");
+    expect(cssResponse.headers.get("cache-control")).toContain("max-age=31536000");
+    const css = await cssResponse.text();
+    expect(css).toContain(':root[data-theme="day"]{--bg:#fbfbf8');
+    expect(css).not.toContain(':root[data-theme="night"]');
     // A row's hover and the tints laid over the page follow the theme: Night's as they were, a light
     // theme's mixed from its own ink and ground rather than Night's near-black.
-    expect(head).toContain("--hover:#161616;");
-    expect(head).toContain("--ink-rgb:216,216,216;");
-    const day = head.slice(head.indexOf(':root[data-theme="day"]'));
+    expect(css).toContain("--hover:#161616;");
+    expect(css).toContain("--ink-rgb:216,216,216;");
+    const day = css.slice(css.indexOf(':root[data-theme="day"]'));
     expect(day.slice(0, day.indexOf("}"))).toContain("--ink-rgb:28,28,30");
     expect(day.slice(0, day.indexOf("}"))).toContain("--hover:#e5e5e2");
   });

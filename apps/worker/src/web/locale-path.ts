@@ -17,7 +17,7 @@
  * stay in English, so their prefixed addresses are sent to the English one.
  */
 import { DEFAULT_LOCALE, LOCALE_INFO, LOCALES, type Locale, parseLocale, safeBack } from "./i18n";
-import { SITE_ORIGIN } from "./layout";
+import { SITE_ORIGIN } from "./site";
 
 /** First path segments of the translated pages ("" is the homepage). */
 const LOCALIZED_SECTIONS: ReadonlySet<string> = new Set([
@@ -164,19 +164,29 @@ export function localizeHtml(response: Response, locale: Locale | null): Respons
   if (response.status !== 200) return response;
   if (!response.headers.get("content-type")?.startsWith("text/html")) return response;
   const prefix = locale && locale !== DEFAULT_LOCALE ? locale : null;
-  let canonical: string | null = null;
+  // The hreflang set is written by the page layout itself. Without a language prefix there is
+  // nothing left to rewrite, so cached English copies are served without an HTMLRewriter pass.
+  if (!prefix) return response;
   const rewriteSelf = (element: AttributeElement, attribute: string) => {
     const path = sitePath(element.getAttribute(attribute));
     if (path === null) return null;
-    if (prefix && isLocalizable(path)) {
+    if (isLocalizable(path)) {
       element.setAttribute(attribute, `${SITE_ORIGIN}${localizedPath(prefix, path)}`);
     }
     return path;
   };
-  let rewriter = new HTMLRewriter()
+  const rewriteRelative = (attribute: string) => ({
+    element(element: AttributeElement) {
+      const value = element.getAttribute(attribute);
+      if (value === null) return;
+      const next = prefixHref(prefix, value);
+      if (next !== value) element.setAttribute(attribute, next);
+    },
+  });
+  return new HTMLRewriter()
     .on('link[rel="canonical"]', {
       element(element) {
-        canonical = rewriteSelf(element, "href");
+        rewriteSelf(element, "href");
       },
     })
     .on('meta[property="og:url"]', {
@@ -184,28 +194,8 @@ export function localizeHtml(response: Response, locale: Locale | null): Respons
         rewriteSelf(element, "content");
       },
     })
-    .on("head", {
-      element(element) {
-        element.onEndTag((end) => {
-          if (canonical !== null && isLocalizable(canonical)) {
-            end.before(hreflangLinks(canonical), { html: true });
-          }
-        });
-      },
-    });
-  if (prefix) {
-    const rewriteRelative = (attribute: string) => ({
-      element(element: AttributeElement) {
-        const value = element.getAttribute(attribute);
-        if (value === null) return;
-        const next = prefixHref(prefix, value);
-        if (next !== value) element.setAttribute(attribute, next);
-      },
-    });
-    rewriter = rewriter
-      .on("a[href]", rewriteRelative("href"))
-      .on("form[action]", rewriteRelative("action"))
-      .on("[data-lazy]", rewriteRelative("data-lazy"));
-  }
-  return rewriter.transform(response);
+    .on("a[href]", rewriteRelative("href"))
+    .on("form[action]", rewriteRelative("action"))
+    .on("[data-lazy]", rewriteRelative("data-lazy"))
+    .transform(response);
 }

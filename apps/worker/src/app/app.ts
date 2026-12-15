@@ -27,7 +27,7 @@ import { INDEX_PANEL, INDEX_PERPS, indexesFragment } from "../web/indexes";
 import { installAsset } from "../web/install";
 import { kBars, kRef, lwcAsset } from "../web/kchart";
 import { keyboard } from "../web/keyboard";
-import { SITE_ORIGIN } from "../web/layout";
+import { SITE_ORIGIN, siteCssAsset } from "../web/layout";
 import { legal } from "../web/legal";
 import { levelsFragment } from "../web/levels";
 import { LIVE_LIQUIDATION_VENUES } from "../web/liquidation-feeds";
@@ -108,7 +108,6 @@ import {
   type CvdInterval,
   DEFAULT_FILTERS,
   DEFAULT_LIQUIDATION_ASSETS,
-  DEFAULT_WHALE_ZOOM,
   filtersToQuery,
   HEATMAP_MIN_VENUES,
   heatmapToQuery,
@@ -116,6 +115,7 @@ import {
   LARGEST_ROWS,
   LIQUIDATION_BAND_REACH,
   LIQUIDATION_BANDS,
+  LIQUIDATION_PANELS,
   LIQUIDATION_WINDOWS,
   liquidationsToQuery,
   liquidationVenues,
@@ -140,6 +140,7 @@ import {
 } from "./params";
 import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
+import { contentSecurityPolicy } from "./security-headers";
 import type { SettledCard } from "./settled-card";
 import {
   type CardMiss,
@@ -361,9 +362,11 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         ? json({ error: "bad_request" }, 400, 0)
         : page(() => pages.notFound(path, now), 404);
     }
-    // The app manifest and its icons: no data, so ahead of every route that reads any.
+    // The app manifest, its icons and the shared stylesheet: no data, so ahead of every read.
     const installable = installAsset(path);
     if (installable) return installable;
+    const stylesheet = siteCssAsset(path);
+    if (stylesheet) return stylesheet;
     // The trading chart's library (web/kchart.ts), served from here so the policy needs no new origin.
     const library = lwcAsset(path);
     if (library) return library;
@@ -881,22 +884,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // `?panel=<tab>` asks for one tab on its own, which is what a lazy tab loads itself from, and
       // what the map tab reloads itself from when the reader picks venues (LQ_VENUE_SCRIPT).
       const askedPanel = url.searchParams.get("panel");
-      const panel =
-        (
-          [
-            "map",
-            "sides",
-            "price",
-            "odds",
-            "whales",
-            "largest",
-            "cascades",
-            "history",
-            "oi",
-            "feed",
-            "winners",
-          ] as const
-        ).find((id) => id === askedPanel) ?? null;
+      const panel = LIQUIDATION_PANELS.find((id) => id === askedPanel) ?? null;
       const [overview, map] = await Promise.all([
         deps.data.overview(),
         deps.data.liquidationMap({
@@ -929,21 +917,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // The Odds tab is a member tab since 2026-11-19 (owner: "the odd tab in the liquidation moves to
       // membership only tab"): its model is built only for a member's own request for it.
       const wantsOdds = deps.member === true && wanted !== null && panel === "odds";
-      // The whale map is read for its own tab, for the bare page (which opens on it: owner,
-      // 2026-11-10), or when its floor switch is in the query: a reader who just clicked $100k+ lands
-      // on a drawn tab. A failed read says so in the tab, not a 500.
-      // An asset's own page reads it too (2026-11-15): its summary quotes the book within 5% of the
-      // price, and the tab then ships drawn.
-      // On an asset URL the first tab is Prices, so the whale map is a hidden lazy tab. Do not
-      // make that first page wait for Hyperliquid positions just to fill a panel the reader cannot
-      // see yet. The bare /liquidations page opens on Whales; an explicit panel or whale control
-      // still loads the positions here.
+      // The whale map is read for its own tab or for the bare page, which opens on it (owner,
+      // 2026-11-10). An asset's own page opens on Prices, so the whale map is a hidden lazy tab
+      // there; the summary it needs is read separately below. Do not let hidden-tab controls such
+      // as wzoom/whale make an asset render wait for the full positions book.
       const wantsWhales =
-        wanted !== null &&
-        (panel === "whales" ||
-          (panel === null && address === null) ||
-          assetParams.whale !== "1m" ||
-          assetParams.wzoom !== DEFAULT_WHALE_ZOOM);
+        wanted !== null && (panel === "whales" || (panel === null && address === null));
       // The full Largest list is a lazy tab. The asset page's visible summary needs only its top row,
       // fetched separately below; loading fifty rows for a hidden tab made the initial page slower.
       const wantsLargest = panel === "largest";
@@ -2012,6 +1991,7 @@ export function unavailableResponse(
   now: number,
   locale: Locale = DEFAULT_LOCALE,
 ): Response {
+  const statusPath = path === "/status";
   const response =
     path === "/v1" || path.startsWith("/v1/") || path.startsWith("/data/liquidation-replay/")
       ? json({ error: "data_unavailable" }, 503, 0)
@@ -2019,13 +1999,18 @@ export function unavailableResponse(
           withLocale(locale, () =>
             // The one page that still has something to say: the list of exchanges comes from the
             // catalog this Worker is built with, each marked unknown (pages.ts, `unreadVenueRows`).
-            path === "/status"
+            statusPath
               ? pages.status({ venues: null, liquidationFeeds: null, checks: null, now })
               : pages.unavailable(path, now),
           ),
           503,
         );
   response.headers.set("retry-after", String(UNAVAILABLE_RETRY_SECONDS));
+  // The compact busy page has no executable scripts: pin its policy here so the response is not
+  // scanned for script hashes on every timeout.
+  if (!statusPath && response.headers.get("content-type")?.startsWith("text/html")) {
+    response.headers.set("content-security-policy", contentSecurityPolicy([]));
+  }
   return response;
 }
 

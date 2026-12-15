@@ -71,6 +71,12 @@ export interface EdgeCacheOptions {
    * promise that will not resolve, and be answered from the stale copy or the busy page forever.
    */
   flightMs: number;
+  /**
+   * Cap on renders in flight at once per isolate. A crawler walking unique URLs turns every request
+   * into a flight; beyond this, callers get the kept copy or the busy page instead of starting more
+   * expensive renders that only fight for the same CPU and database connections.
+   */
+  maxFlights: number;
   now: () => number;
 }
 
@@ -86,6 +92,7 @@ export const EDGE_CACHE_DEFAULTS: EdgeCacheOptions = {
   budgetMs: 8_000,
   cooldownMs: 5_000,
   flightMs: 30_000,
+  maxFlights: 32,
   now: Date.now,
 };
 
@@ -271,6 +278,7 @@ export class EdgeCache {
     if (running && o.now() - running.startedAt < o.flightMs) return running.promise;
     const failure = this.failures.get(id);
     if (failure && o.now() - failure.at < o.cooldownMs) return null;
+    if (this.liveFlights() >= o.maxFlights) return null;
 
     const flight = (async (): Promise<Rendered> => {
       const startedAt = o.now();
@@ -352,6 +360,16 @@ export class EdgeCache {
     const response = build(rendered);
     response.headers.set(CACHE_STATE, state);
     return response;
+  }
+
+  /** Renders still counted as running (an abandoned flight past `flightMs` is not). */
+  private liveFlights(): number {
+    const now = this.options.now();
+    let live = 0;
+    for (const entry of this.flights.values()) {
+      if (now - entry.startedAt < this.options.flightMs) live += 1;
+    }
+    return live;
   }
 
   /** A failure per distinct URL is remembered for its cooldown; an unbounded map is not. */

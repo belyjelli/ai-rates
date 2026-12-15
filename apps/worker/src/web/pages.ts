@@ -85,7 +85,7 @@ import {
 } from "./gamma";
 import { GREEKS, greekPanelHref, greekPanelId, greekPlaceholder } from "./greeks";
 import { helpButton, helpHeading, helpPanel } from "./help";
-import { msg, tr, trLabel, trMsg, withLocale } from "./i18n";
+import { htmlLang, msg, tr, trLabel, trMsg, withLocale } from "./i18n";
 import { icon } from "./icons";
 import { INDEX_PANEL, INDEXES_CSS, IX_VIEW_SCRIPT, indexesPlaceholder, indexTabs } from "./indexes";
 import { layout } from "./layout";
@@ -2507,20 +2507,30 @@ export function notFound(path: string, now: number, message?: string): string {
   });
 }
 
-export function unavailable(path: string, now: number): string {
-  return layout({
-    title: tr("Market data is temporarily unavailable"),
-    marketUnavailable: true,
-    description: tr("We could not load market data for this page. Try again in a moment."),
-    path,
-    now,
-    body: `<section class="busy" data-market-busy="${esc(path)}">
-<h1>${tr("Market data is temporarily unavailable")}</h1>
-<p class="lede" style="margin-inline:auto">${tr("We could not load market data for this page. Try again in a moment.")}</p>
-<p><a class="btn" href="">${tr("Try again")}</a></p>
-<p><a href="/rates">${tr("Funding rates")}</a> · <a href="/liquidations">${tr("Liquidations")}</a></p>
-</section>`,
-  });
+/**
+ * The busy page. Deliberately a few hundred bytes rather than the full layout: under pressure this
+ * is rendered for every timed-out request (hundreds of thousands a day during crawler floods), and the
+ * full page cost ~22 ms of CPU and 245 KB each time.
+ */
+export function unavailable(path: string, _now: number): string {
+  const title = tr("Market data is temporarily unavailable");
+  const description = tr("We could not load market data for this page. Try again in a moment.");
+  return `<!doctype html>
+<html lang="${htmlLang()}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} · airrates</title>
+<meta name="description" content="${esc(description)}">
+</head>
+<body style="margin:0;padding:32px;background:#000;color:#d8d8d8;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace">
+<main data-market-busy="${esc(path)}">
+<h1>${esc(title)}</h1>
+<p>${esc(description)}</p>
+<p><a style="color:#c8f5a8" href="">${tr("Try again")}</a> · <a style="color:#c8f5a8" href="/rates">${tr("Funding rates")}</a> · <a style="color:#c8f5a8" href="/liquidations">${tr("Liquidations")}</a></p>
+</main>
+</body>
+</html>`;
 }
 
 export { DEFAULT_FILTERS };

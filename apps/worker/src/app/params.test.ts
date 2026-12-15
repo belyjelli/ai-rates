@@ -5,6 +5,7 @@ import {
   arbitrageToQuery,
   type BacktestParams,
   backtestToQuery,
+  canonicalLiquidationQuery,
   DEFAULT_ARBITRAGE_LIMIT,
   DEFAULT_BACKTEST_DAYS,
   DEFAULT_BACKTEST_SIZE_USD,
@@ -478,5 +479,47 @@ describe("parseLiquidationParams", () => {
     expect(parseLiquidationParams(new URLSearchParams(liquidationsToQuery(params)))).toEqual(
       params,
     );
+  });
+});
+
+describe("canonicalLiquidationQuery", () => {
+  test("orders, normalizes and drops defaults and junk, so equivalent views share one cache key", () => {
+    const canonical = canonicalLiquidationQuery(
+      new URLSearchParams(
+        "wzoom=50&junk=1&band=0.25&pending=0&venue=velocity,aster,velocity&window=48h&assets=999",
+      ),
+    );
+    expect(canonical).toBe(
+      "window=48h&venue=aster%2Cvelocity&assets=40&band=0.25&pending=0&wzoom=50",
+    );
+    expect(
+      canonicalLiquidationQuery(
+        new URLSearchParams(
+          "window=48h&venue=aster,velocity&assets=40&band=0.25&pending=0&wzoom=50",
+        ),
+      ),
+    ).toBe(canonical);
+  });
+
+  test("all-default values and an unknown panel are the bare page; a real panel is kept last", () => {
+    expect(
+      canonicalLiquidationQuery(
+        new URLSearchParams("window=24h&venue=all&band=banana&panel=nope&pending=1"),
+      ),
+    ).toBe("");
+    expect(
+      canonicalLiquidationQuery(new URLSearchParams("panel=sides&wlist=band&wband=100_110")),
+    ).toBe("wlist=band&wband=100_110&panel=sides");
+  });
+
+  test("trader controls belong to the trader they were picked on", () => {
+    expect(canonicalLiquidationQuery(new URLSearchParams("pnl=day&coin=BTC&top=week"))).toBe(
+      "top=week",
+    );
+    expect(
+      canonicalLiquidationQuery(
+        new URLSearchParams("trader=0x0000000000000000000000000000000000000001&pnl=day&coin=BTC"),
+      ),
+    ).toBe("trader=0x0000000000000000000000000000000000000001&pnl=day&coin=BTC");
   });
 });
