@@ -44,6 +44,7 @@ import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
+import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
 import { handleSentimentMap, readSentimentAccess, readSentimentDaily } from "./app/sentiment-map";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutReservedParams, withoutTracking } from "./app/tracking-params";
@@ -226,6 +227,18 @@ async function handle(
   // grants are, the membership database, as the insights page's is.
   const membership = (env as Env & { MEMBERSHIP_HYPERDRIVE?: Hyperdrive }).MEMBERSHIP_HYPERDRIVE;
   const memberConnection = (membership ?? env.HYPERDRIVE).connectionString;
+  const insights = await handleInsights(request, {
+    locale: pathLocale ?? requestLocale(request),
+    read: (hash, api) => readPaidStudy(memberConnection, hash, api, ctx),
+    limit: async () =>
+      (
+        await env.BACKTEST_LIMITER.limit({
+          key: `insights:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
+        })
+      ).success,
+  });
+  if (insights) return localizeHtml(insights, pathLocale);
+
   const mentions = await handleMentions(request, {
     locale: pathLocale ?? requestLocale(request),
     allowed: (hash) => readMentionAccess(memberConnection, hash, ctx),
@@ -503,6 +516,7 @@ async function handle(
         await withSecurityHeaders(
           await handleApp(request, {
             data,
+            publicStudy: () => readPublicStudy(getMembershipSql()),
             agentPlan,
             now: Date.now,
             // A shed render's refusals are the plan working, one per shed request: in a scraper's

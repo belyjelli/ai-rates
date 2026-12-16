@@ -148,6 +148,7 @@ import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
 import { contentSecurityPolicy } from "./security-headers";
 import type { SettledCard } from "./settled-card";
+import type { Study } from "./settled-insights";
 import {
   type CardMiss,
   cardById,
@@ -161,6 +162,7 @@ import {
 } from "./settled-card-api";
 
 export interface AppDeps {
+  publicStudy?: () => Promise<Study | null>;
   data: DataSource;
   /**
    * Which gate state the caller is in (app/agent-access.ts). Absent means anonymous. The card's
@@ -1162,7 +1164,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         now,
       };
       if (panel !== null) return page(() => liquidationsPanel(view, panel));
-      return page(() => liquidations({ ...view, overview, active: address ? "price" : "whales" }));
+      const study = await deps.publicStudy?.().catch(() => null);
+      return page(() =>
+        liquidations({ ...view, study, overview, active: address ? "price" : "whales" }),
+      );
     }
 
     // Holdings (web/holdings.ts): the idea grid with its topics, each investor's page and each
