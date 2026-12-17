@@ -33,10 +33,56 @@ import { TAB_SCRIPT } from "./tabs";
 import { THEME_CSS, THEME_HEAD_SCRIPT } from "./themes";
 import { WEBMCP_SCRIPT } from "./webmcp";
 
-const NAV = [
+type NavLink = { href: string; label: string };
+type NavGroup = { label: string; items: readonly NavLink[] };
+type NavItem = {
+  href: string;
+  label: string;
+  match: (p: string) => boolean;
+  children?: readonly (NavLink | NavGroup)[];
+};
+
+const NAV: readonly NavItem[] = [
   { href: "/", label: msg("spreads"), match: (p: string) => p === "/" },
   { href: "/screener", label: msg("screener"), match: (p: string) => p === "/screener" },
-  { href: "/rates", label: msg("rates"), match: (p: string) => p === "/rates" },
+  {
+    href: "/rates",
+    label: msg("rates"),
+    match: (p: string) => p === "/rates",
+    children: [
+      {
+        label: msg("Rates & options"),
+        items: [
+          { href: "/rates#rates", label: msg("Funding rates") },
+          { href: "/rates#gamma", label: msg("Gamma Exposure") },
+          { href: "/rates#delta", label: msg("Delta") },
+          { href: "/rates#vega", label: msg("Vega") },
+          { href: "/rates#theta", label: msg("Theta") },
+          { href: "/rates#ivwalls", label: msg("IV Walls") },
+          { href: "/rates#levels", label: msg("Ceiling & Floor") },
+        ],
+      },
+      {
+        label: msg("macro"),
+        items: [
+          { href: "/rates#inflation", label: msg("Inflation (CPI)") },
+          { href: "/rates#fed", label: msg("Fed policy") },
+          { href: "/rates#jobs", label: msg("Employment") },
+          { href: "/rates#growth", label: msg("Growth") },
+          { href: "/rates#signals", label: msg("Policy signals") },
+          { href: "/rates#flows", label: msg("Positioning and flows") },
+        ],
+      },
+      {
+        label: msg("Prediction & indexes"),
+        items: [
+          { href: "/rates#crowd", label: msg("Prediction markets") },
+          { href: "/rates#btcodds", label: msg("BTC: crowd vs options") },
+          { href: "/rates#indexes", label: msg("World indexes") },
+        ],
+      },
+    ],
+  },
   { href: "/arbitrage", label: msg("arbitrage"), match: (p: string) => p === "/arbitrage" },
   // startsWith: an asset's priced grid lives under the same address and must keep
   // the nav item lit rather than reading as a page outside the site.
@@ -230,8 +276,17 @@ a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .mast nav .nav-sub>a::after{content:" ▾";font-size:9px;color:var(--dim);margin-left:2px}
 .mast nav .nav-menu{display:none;position:fixed;top:0;left:0;z-index:40;min-width:250px;max-width:calc(100vw - 16px);padding:6px 0;background:var(--panel);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(0,0,0,.55)}
 .mast nav .nav-sub:hover>.nav-menu,.mast nav .nav-sub:focus-within>.nav-menu{display:block}
+.mast nav .nav-menu--groups{grid-template-columns:repeat(3,max-content);gap:0 18px;width:max-content;padding:10px 14px;max-height:calc(100vh - 80px);overflow-y:auto}
+.mast nav .nav-sub:hover>.nav-menu--groups,.mast nav .nav-sub:focus-within>.nav-menu--groups{display:grid}
+.mast nav .nav-group{min-width:0}
+.mast nav .nav-group+.nav-group{padding-left:18px;border-left:1px solid var(--rule)}
+.mast nav .nav-group-label{display:block;margin-bottom:4px;padding:2px 12px 6px;border-bottom:1px solid var(--rule);color:var(--dim);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .mast nav .nav-menu a{display:block;padding:6px 12px;white-space:nowrap;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent}
 .mast nav .nav-menu a:hover{background:var(--band);color:var(--accent)}
+@media (max-width:700px){
+  .mast nav .nav-menu--groups{grid-template-columns:max-content}
+  .mast nav .nav-group+.nav-group{margin-top:8px;padding-top:8px;padding-left:0;border-top:1px solid var(--rule);border-left:0}
+}
 @media (hover:none) and (pointer:coarse){.mast nav .nav-key{display:none}}
 /* The member on-ramp (owner, 2026-12-14). Measured on GA4 for the 28 days to 2026-12-13: 2,462 real
    readers on the public site, 40 on member.airrates.net, two who saw the price. The sign-up link lived
@@ -1664,14 +1719,29 @@ export function layout(options: {
   now: number;
 }): string {
   const { title, description, path, body, overview, now } = options;
+  const isGroup = (child: NavLink | NavGroup): child is NavGroup => "items" in child;
+  const menuLink = (child: NavLink) =>
+    `<a href="${esc(child.href)}" role="menuitem">${esc(trLabel(child.label))}</a>`;
   const nav = NAV.map((item) => {
     const key = navKeyCap(item.href);
     const link = `<a href="${item.href}"${item.match(path) ? ' aria-current="page"' : ""}${key.attr}>${key.cap}${trLabel(item.label)}</a>`;
     if (!item.children) return link;
-    const menu = item.children
-      .map((child) => `<a href="${esc(child.href)}" role="menuitem">${trLabel(child.label)}</a>`)
+    if (!item.children.some(isGroup)) {
+      const menu = item.children
+        .filter((c): c is NavLink => !isGroup(c))
+        .map(menuLink)
+        .join("");
+      return `<div class="nav-sub">${link}<div class="nav-menu" role="menu">${menu}</div></div>`;
+    }
+    const groups = item.children
+      .filter(isGroup)
+      .map((group) => {
+        const label = trLabel(group.label);
+        const menu = group.items.map(menuLink).join("");
+        return `<div class="nav-group" role="group" aria-label="${esc(label)}"><span class="nav-group-label" aria-hidden="true">${esc(label)}</span>${menu}</div>`;
+      })
       .join("");
-    return `<div class="nav-sub">${link}<div class="nav-menu" role="menu">${menu}</div></div>`;
+    return `<div class="nav-sub">${link}<div class="nav-menu nav-menu--groups" role="menu">${groups}</div></div>`;
   }).join("");
   // A page that reads no database (the geo-probe, the error pages) passes no overview: it has no
   // status to report, which is not the same as "no venue has reported".

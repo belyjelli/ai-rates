@@ -5899,6 +5899,38 @@ describe("cvd", () => {
     expect(html).toContain('<span data-u="change">–</span>');
   });
 
+  test("the Rates nav item opens a grouped mega-menu of the page's tabs", async () => {
+    const { data } = fakeData();
+    const html = await (await get("/rates", data)).text();
+    expect(html).toContain('class="nav-menu nav-menu--groups" role="menu"');
+    expect(html).toContain('role="group" aria-label="Rates &amp; options"');
+    expect(html).toContain('role="group" aria-label="Macro"');
+    expect(html).toContain('role="group" aria-label="Prediction &amp; indexes"');
+    for (const href of [
+      "/rates#rates",
+      "/rates#gamma",
+      "/rates#delta",
+      "/rates#vega",
+      "/rates#theta",
+      "/rates#ivwalls",
+      "/rates#levels",
+      "/rates#inflation",
+      "/rates#fed",
+      "/rates#jobs",
+      "/rates#growth",
+      "/rates#signals",
+      "/rates#flows",
+      "/rates#crowd",
+      "/rates#btcodds",
+      "/rates#indexes",
+    ]) {
+      expect(html).toContain(`href="${href}" role="menuitem"`);
+    }
+    // The Liquidations submenu stays a flat list, now beside a grouped one.
+    expect(html).toContain('href="/liquidations/overview#largest" role="menuitem"');
+    expect(html).not.toContain('role="group" aria-label="Liquidations"');
+  });
+
   test("the Rates page's prediction tabs set Polymarket beside Kalshi and the options", async () => {
     const DAY = 86_400_000;
     const market = (over: Record<string, unknown>) => ({

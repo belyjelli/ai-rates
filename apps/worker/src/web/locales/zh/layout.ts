@@ -27,6 +27,8 @@ export const layout: Catalog = {
   spreads: "价差",
   screener: "筛选器",
   rates: "费率",
+  "Rates & options": "费率与期权",
+  "Prediction & indexes": "预测与指数",
   arbitrage: "套利",
   liquidations: "爆仓",
   exchanges: "交易所",

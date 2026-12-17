@@ -28,6 +28,8 @@ export const layout: Catalog = {
   spreads: "สเปรด",
   screener: "สกรีนเนอร์",
   rates: "อัตรา",
+  "Rates & options": "อัตราและออปชัน",
+  "Prediction & indexes": "การคาดการณ์และดัชนี",
   arbitrage: "อาร์บิทราจ",
   liquidations: "ล้างพอร์ต",
   exchanges: "กระดานเทรด",

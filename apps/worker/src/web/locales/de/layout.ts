@@ -28,6 +28,8 @@ export const layout: Catalog = {
   spreads: "Spreads",
   screener: "Screener",
   rates: "Raten",
+  "Rates & options": "Raten und Optionen",
+  "Prediction & indexes": "Prognosen und Indizes",
   arbitrage: "Arbitrage",
   liquidations: "Liquidationen",
   exchanges: "Börsen",

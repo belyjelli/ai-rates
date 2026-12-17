@@ -29,6 +29,8 @@ export const layout: Catalog = {
   spreads: "スプレッド",
   screener: "スクリーナー",
   rates: "レート",
+  "Rates & options": "レートとオプション",
+  "Prediction & indexes": "予測と指数",
   arbitrage: "アービトラージ",
   liquidations: "清算",
   exchanges: "取引所",
