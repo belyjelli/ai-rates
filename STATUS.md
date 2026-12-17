@@ -1,8 +1,44 @@
-# AirRates status — 2026-12-14
+# AirRates status — 2026-12-17
 
 This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
+
+## 2026-12-17 · liquidation crawler flood, corrupt chunk repair (deployed)
+
+- **Incident.** The database ran at 1,400% CPU on 16 cores and hklab at load average 45; `/liquidations`
+  served an 11-hour-old `last-copy` and `/v1/liquidations` answered `503 shed`. Cause: a crawler on
+  rented residential proxies (1,668 addresses in 40 s; AS28573, AS8193, AS55836, …) walking
+  `/liquidations/<asset>` — 1,312 distinct URLs at 42 requests a second, one request per address. Every
+  URL was a cache miss, so every request rendered the whole market's liquidation map (`shared hit=44,069`
+  buffers for 88k rows, ~350 MB). The per-address cold-render budgets never filled, and the pressure
+  detector never tripped: a contended render took 1.5 s, under its 8 s threshold, while 40 ran at once.
+- **Fix, `ai-rates` `2190635`** deployed as version `063a5586-2e5a-49ab-b0a1-8caa04c251fd`.
+  `isLiquidationAssetPage` (app/load-shed.ts) puts every per-asset page on one `liquidations:cold` key:
+  `LIQUIDATION_COLD_LIMITER` allows 2 cold renders a minute per Cloudflare location, and a second
+  `EdgeCache` caps flights at 2 per isolate. Kept copies still answer (up to the day-old last resort); a
+  reader with no copy gets the busy page, a crawler a 429; verified citation crawlers keep their own
+  budget. Cache-key canonicalisation needed no change — `canonicalLiquidationQuery` already folds
+  parameter order, defaults and junk; it cannot merge different assets, which the shared key does.
+- **Measured after (06:08 UTC).** load 45 → 2.8, database CPU 1,420% → 43%, active queries 46 → 4,
+  liquidation query 1.5 s → 0.15 s, `/liquidations` rendering fresh (`x-airrates-cache: miss`),
+  `/v1/liquidations` 200. At 06:15 UTC: load 2.6, CPU 88%, one query.
+- **Corrupt chunk repaired.** Autovacuum had failed every ~10 s on
+  `_timescaledb_internal._hyper_5_852_chunk` (`collector_runs`): `found xmax 210 from before
+  relfrozenxid 55165162` at block 1646 offset 12. Seven tuples on that block had garbage `xmax` (2, 72,
+  85, 118, 118, 171, 210) and `t_ctid`, and one carried a `started_at` outside the chunk's own
+  constraint. Backed up to `public.collector_runs_852_backup_20261217` (687,314 rows, 109 MB), deleted
+  by `ctid`, reinserted through the parent (Timescale routed the out-of-range row to its own chunk) and
+  vacuumed. `found xmax` errors since: 0. A torn page, most likely from the P3's earlier link drops; the
+  P3 is clean now (8.0 GT/s, 0 link errors, 36 °C).
+- **Open.** The Cloudflare WAF rule is not applied: the Wrangler OAuth token has `zone:read` only (the
+  API returns 403). Needs a zone token with WAF edit, or the dashboard rule
+  `(http.request.uri.path matches "^/(?:(?:zh|ru|ko|ja|es|pt|fr|de|it|tr|id|vi|th|ar)/)?liquidations/" and cf.bot_management.score lt 30 and not cf.bot_management.verified_bot)`
+  → Managed Challenge. Also open: covering index on `liquidations`
+  `INCLUDE (notional_usd, side)`; the collector's `lighter positions` 23002 retry every 1.6 s;
+  `velocity` stale since 2026-12-16 14:26 UTC; hyperliquid liquidations 403 (`today_needs_build`);
+  bluefin returning no book; the mentions sheet 18 MB over the 4 MB read limit. Drop
+  `public.collector_runs_852_backup_20261217` when satisfied.
 
 ## 2026-12-16 · GEO access and offer visibility (deployed)
 
