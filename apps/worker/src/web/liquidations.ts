@@ -70,7 +70,7 @@ import { currentLocale, msg, tr, trLabel, trMsg } from "./i18n";
 import { layout, MEMBER_URL } from "./layout";
 import { REPLAY_ENTRY } from "./liquidation-replay";
 import { timeTag, timeTitle, zoneTag } from "./localtime";
-import { outlookPanel } from "./outlook";
+import { ODDS_CSS, outlookPanel } from "./outlook";
 import { assetKey, assetName, assetTitle } from "./pages";
 import { PICK_SCRIPT } from "./picker";
 import { ASSET_GROUPS, assetGroup } from "./sectors";
@@ -3105,7 +3105,7 @@ ${panels}
 ${settledCard(data.study, data.addressed ? asset : null)}
 ${mapFootnote({ map, params, now })}
 <p class="notes">${tr("Updated {ago}.", { ago: since(overview.updated_at, now) })}</p>
-<style>${MEMBER_TAB_CSS}${DEFI_CSS}
+<style>${MEMBER_TAB_CSS}${DEFI_CSS}${ODDS_CSS}
 ${TRADER_CSS}
 ${WM_BAND_CSS}
 .lq-featured{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:10px 0}

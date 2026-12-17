@@ -451,6 +451,39 @@ function orderedFirst(below: number, above: number, sigma: number) {
   return { below: p.down, above: p.up, neither: p.neither };
 }
 
+/**
+ * The week's closes and the 50-hour EMA the stretch row uses, capped at ~240 points so the chart's
+ * inline SVG stays small. The last point is always kept so the chart ends at the live close.
+ */
+function trendSeries(bars: readonly CvdBar[]): OutlookTrendPoint[] {
+  const priced = bars
+    .filter((bar) => bar.price !== null && bar.price > 0)
+    .map((bar) => ({ t: bar.bucket_start.getTime(), price: bar.price as number }))
+    .sort((a, b) => a.t - b.t);
+  if (priced.length < 2) return [];
+  const barHours = Math.max((priced[1]!.t - priced[0]!.t) / HOUR, 1 / 60);
+  const alpha = 2 / (EMA_HOURS / barHours + 1);
+  let ema = priced[0]!.price;
+  const all = priced.map((point, i) => {
+    if (i > 0) ema += alpha * (point.price - ema);
+    return { t: point.t, price: point.price, ema };
+  });
+  if (all.length <= 240) return all;
+  const stride = Math.ceil(all.length / 240);
+  const sampled = all.filter((_, i) => i % stride === 0);
+  const last = all[all.length - 1]!;
+  if (sampled[sampled.length - 1]!.t !== last.t) sampled.push(last);
+  return sampled;
+}
+
+export interface OutlookTrendPoint {
+  /** Epoch ms of the bar's close. */
+  t: number;
+  price: number;
+  /** The 50-hour EMA the stretch theory reads, carried for the glance chart. */
+  ema: number;
+}
+
 export interface Outlook {
   volatility: Volatility;
   mark: number;
@@ -459,6 +492,8 @@ export interface Outlook {
   levels: { below: LiquidationLevel | null; above: LiquidationLevel | null };
   horizons: HorizonOdds[];
   readings: TheoryReading[];
+  /** The last week's priced closes and their 50-hour EMA, for the Odds tab's trend chart. */
+  trend: OutlookTrendPoint[];
 }
 
 export function buildOutlook(input: {
@@ -506,7 +541,15 @@ export function buildOutlook(input: {
     };
   });
 
-  return { volatility, mark, minLevelDistance, levels, horizons, readings };
+  return {
+    volatility,
+    mark,
+    minLevelDistance,
+    levels,
+    horizons,
+    readings,
+    trend: trendSeries(bars),
+  };
 }
 
 /**

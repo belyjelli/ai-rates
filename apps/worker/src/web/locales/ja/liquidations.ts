@@ -681,4 +681,11 @@ export const liquidations: Catalog = {
   Borrow: "借入",
   "Lending liquidation risk": "貸出清算リスク",
   "Lending liquidation risk on {asset}": "{asset} の貸出清算リスク",
+  "50h average": "50時間平均",
+  "Heaviest level above": "上側の最重量清算水準",
+  "Heaviest level below": "下側の最重量清算水準",
+  "last 7 days": "直近7日間",
+  "{asset} price and 50-hour average over the last 7 days": "{asset} の直近7日間の価格と50時間平均",
+  "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
+    "価格は今週最も取引が多い市場のクローズ値です。破線の平均はストレッチ指標が使う50時間EMA、オレンジの線は下の表の最も重い清算水準です。",
 };

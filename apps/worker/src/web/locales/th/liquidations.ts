@@ -672,4 +672,12 @@ export const liquidations: Catalog = {
   Borrow: "การกู้",
   "Lending liquidation risk": "ความเสี่ยงการชำระบัญชีสินเชื่อ",
   "Lending liquidation risk on {asset}": "ความเสี่ยงการชำระบัญชีสินเชื่อของ {asset}",
+  "50h average": "ค่าเฉลี่ย 50 ชม.",
+  "Heaviest level above": "ระดับสูงสุดด้านบน",
+  "Heaviest level below": "ระดับสูงสุดด้านล่าง",
+  "last 7 days": "7 วันล่าสุด",
+  "{asset} price and 50-hour average over the last 7 days":
+    "ราคา {asset} และค่าเฉลี่ย 50 ชั่วโมงในช่วง 7 วันล่าสุด",
+  "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
+    "ราคาคือราคาปิดของตลาดที่มีการซื้อขายมากที่สุดในสัปดาห์ เส้นประคือ EMA 50 ชั่วโมงที่ใช้ในการอ่านค่าการยืดตัว และเส้นสีส้มคือระดับการชำระบัญชีที่หนักที่สุดในตารางด้านล่าง",
 };

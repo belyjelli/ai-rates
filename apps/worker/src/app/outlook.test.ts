@@ -409,6 +409,18 @@ describe("buildOutlook", () => {
     for (const horizon of outlook?.horizons ?? []) expect(horizon.up).toBe(0.5);
   });
 
+  test("carries the week's trend series and its 50-hour EMA for the glance chart", () => {
+    const outlook = buildOutlook(input);
+    if (!outlook) throw new Error("expected an outlook");
+    expect(outlook.trend.length).toBeGreaterThan(20);
+    expect(outlook.trend.length).toBeLessThanOrEqual(241);
+    const last = outlook.trend[outlook.trend.length - 1] as (typeof outlook.trend)[number];
+    const first = outlook.trend[0] as (typeof outlook.trend)[number];
+    expect(last.price).toBeCloseTo((bars[bars.length - 1] as CvdBar).price as number, 8);
+    expect(last.ema).toBeGreaterThan(0);
+    expect(first.t).toBeLessThan(last.t);
+  });
+
   test("levels inside the shortest horizon's typical move are left out of the odds", () => {
     const outlook = buildOutlook({
       ...input,

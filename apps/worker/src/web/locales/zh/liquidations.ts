@@ -659,4 +659,11 @@ export const liquidations: Catalog = {
   Borrow: "借款",
   "Lending liquidation risk": "借贷强平风险",
   "Lending liquidation risk on {asset}": "{asset} 的借贷强平风险",
+  "50h average": "50 小时均值",
+  "Heaviest level above": "上方最重强平价位",
+  "Heaviest level below": "下方最重强平价位",
+  "last 7 days": "最近 7 天",
+  "{asset} price and 50-hour average over the last 7 days": "{asset} 最近 7 天价格与 50 小时均值",
+  "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
+    "价格是本周最活跃市场的最新区间收盘价；灰色虚线是拉伸读数使用的 50 小时 EMA，橙色线是下方表格中最重的强平价位。",
 };

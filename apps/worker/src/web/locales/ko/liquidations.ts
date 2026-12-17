@@ -672,4 +672,11 @@ export const liquidations: Catalog = {
   Borrow: "대출",
   "Lending liquidation risk": "대출 청산 위험",
   "Lending liquidation risk on {asset}": "{asset}의 대출 청산 위험",
+  "50h average": "50시간 평균",
+  "Heaviest level above": "위쪽 최대 청산 레벨",
+  "Heaviest level below": "아래쪽 최대 청산 레벨",
+  "last 7 days": "최근 7일",
+  "{asset} price and 50-hour average over the last 7 days": "{asset} 최근 7일 가격과 50시간 평균",
+  "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
+    "가격은 이번 주 가장 활발한 시장의 종가입니다. 점선 평균은 스트레치 지표가 쓰는 50시간 EMA이고, 주황색 선은 아래 표의 가장 큰 청산 레벨입니다.",
 };

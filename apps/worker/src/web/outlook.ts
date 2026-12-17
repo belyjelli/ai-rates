@@ -1,7 +1,12 @@
-import type { LiquidationLevel, Outlook, TheoryReading } from "../app/outlook";
+import type { LiquidationLevel, Outlook, OutlookTrendPoint, TheoryReading } from "../app/outlook";
 import { esc, formatApr, formatPrice, formatUsd } from "./format";
 import { helpButton, helpPanel } from "./help";
 import { tr } from "./i18n";
+import { timeTag } from "./localtime";
+
+/** The Odds trend chart's few extra rules; theme variables only (themes.ts). */
+export const ODDS_CSS = `.lq-odds-chart .fchart-plot{height:230px}
+.lq-odds-level{stroke:var(--warn);stroke-width:1;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}`;
 
 /**
  * The "Odds" tab: how far an asset can plausibly get in 4 hours, 6 hours, a day and a week, and
@@ -131,6 +136,90 @@ function statusText(reading: TheoryReading): string {
     default:
       return tr("No. Cannot be computed.");
   }
+}
+
+/**
+ * The at-a-glance trend chart for the Odds tab: the last week's closes, their 50-hour EMA (the
+ * stretch reading's reference), and the heaviest forced-close levels when they sit near the price
+ * range. Inline SVG, same .fchart classes as the other charts, so no chart library ships.
+ */
+function trendChart(label: string, outlook: Outlook): string {
+  const points: readonly OutlookTrendPoint[] = outlook.trend;
+  if (points.length < 2) return "";
+  const first = points[0] as OutlookTrendPoint;
+  const last = points[points.length - 1] as OutlookTrendPoint;
+  const mark = outlook.mark;
+  const levels = [outlook.levels.above, outlook.levels.below].filter(
+    (level): level is LiquidationLevel => level !== null,
+  );
+  // Only draw levels near the price range: an outer catch-all level far away would squash the
+  // trend into a flat line. The full levels still sit in the odds table below.
+  const visibleLevels = levels.filter(
+    (level) => level.price > mark * 0.7 && level.price < mark * 1.3,
+  );
+  let lo = Math.min(
+    ...points.map((p) => p.price),
+    ...points.map((p) => p.ema),
+    ...visibleLevels.map((level) => level.price),
+  );
+  let hi = Math.max(
+    ...points.map((p) => p.price),
+    ...points.map((p) => p.ema),
+    ...visibleLevels.map((level) => level.price),
+  );
+  const pad = (hi - lo) * 0.06 || hi * 0.01 || 1;
+  lo -= pad;
+  hi += pad;
+  const t0 = first.t;
+  const t1 = last.t;
+  const x = (t: number) => ((t - t0) / (t1 - t0 || 1)) * 1000;
+  const y = (v: number) => 1000 - ((v - lo) / (hi - lo || 1)) * 1000;
+  const path = (pick: (p: OutlookTrendPoint) => number) =>
+    points
+      .map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)} ${y(pick(p)).toFixed(1)}`)
+      .join("");
+  const grid = [0, 0.25, 0.5, 0.75, 1]
+    .map((f) => {
+      const v = lo + (hi - lo) * f;
+      return `<line class="fchart-grid" x1="0" x2="1000" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"></line>`;
+    })
+    .join("");
+  const yLabels = [0, 0.5, 1]
+    .map((f) => {
+      const v = lo + (hi - lo) * f;
+      return `<span class="fchart-y" style="top:${(y(v) / 10).toFixed(2)}%">${formatPrice(v)}</span>`;
+    })
+    .join("");
+  const xLabels = [t0, t0 + (t1 - t0) / 2, t1]
+    .map(
+      (t) =>
+        `<span class="fchart-x" style="left:${(x(t) / 10).toFixed(2)}%">${timeTag(t, "md")}</span>`,
+    )
+    .join("");
+  const levelLines = visibleLevels
+    .map(
+      (level) =>
+        `<line class="lq-odds-level" x1="0" x2="1000" y1="${y(level.price).toFixed(1)}" y2="${y(level.price).toFixed(1)}"></line>`,
+    )
+    .join("");
+  const change = last.price / first.price - 1;
+  const dash = `border-top:1px dashed var(--ink);height:0;background:none`;
+  const warnDash = `border-top:1px dashed var(--warn);height:0;background:none`;
+  const keys = [
+    `<span class="fchart-key"><i style="background:var(--long)"></i>${tr("Price")}</span>`,
+    `<span class="fchart-key"><i style="${dash}"></i>${tr("50h average")}</span>`,
+    outlook.levels.above
+      ? `<span class="fchart-key"><i style="${warnDash}"></i>${tr("Heaviest level above")}</span>`
+      : "",
+    outlook.levels.below
+      ? `<span class="fchart-key"><i style="${warnDash}"></i>${tr("Heaviest level below")}</span>`
+      : "",
+  ].join("");
+  return `<figure class="fchart lq-odds-chart">
+<div class="fchart-head"><p class="fchart-title">${esc(label)} · ${tr("last 7 days")} · <b class="${change >= 0 ? "cvd-up" : "cvd-down"}">${signedPercent(change)}</b> · ${tr("50h average")} ${formatPrice(last.ema)}</p><div class="fchart-keys">${keys}</div></div>
+<div class="fchart-plot"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="${esc(tr("{asset} price and 50-hour average over the last 7 days", { asset: label }))}">${grid}${levelLines}<path class="fchart-line spread" d="${path((p) => p.ema)}"></path><path class="fchart-line long" d="${path((p) => p.price)}"></path></svg>${yLabels}${xLabels}</div>
+<p class="notes">${tr("Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.")}</p>
+</figure>`;
 }
 
 export function outlookPanel(data: {
@@ -273,6 +362,7 @@ ${helpPanel(
     "Odds of reaching a level, from {asset}'s own volatility. They say how far it can go, not which way. The chance of closing higher stays at 50% until a theory below passes a test set in advance, after costs.",
     { asset: shown },
   )}</p>
+${trendChart(label, outlook)}
 ${table}
 <h3>${tr("What the liquidation theories read now")}</h3>
 ${theoryTable}

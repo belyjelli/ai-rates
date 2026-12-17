@@ -2731,6 +2731,12 @@ describe("pages", () => {
     expect(odds).toBeDefined();
     // Four horizons as columns.
     for (const label of ["4 hours", "6 hours", "1 day", "1 week"]) expect(odds).toContain(label);
+    // The at-a-glance trend chart sits above the table: price, 50-hour EMA and heaviest levels.
+    expect(odds).toContain("lq-odds-chart");
+    expect(odds).toContain("last 7 days");
+    expect(odds).toContain("50h average");
+    expect(odds).toContain('class="lq-odds-level"');
+    expect(odds).toContain('class="fchart-line long"');
     // No theory has passed its test, so the direction row is exactly even at every horizon.
     const row = odds.split("Closes higher than now")[1].split("</tr>")[0];
     expect(row.split("50%").length - 1).toBe(4);
