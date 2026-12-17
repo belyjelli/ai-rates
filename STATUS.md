@@ -4,6 +4,15 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-17 · Rates grouped mega-menu (deployed)
+
+- `ai-rates` `3639020` deployed as version `02d1fc0c-057b-45a4-bccf-ed9d6c1a235e`. The Rates nav item
+  opens a three-column hover/focus mega-menu linking every `/rates` tab, grouped as Rates & options,
+  Macro and Prediction & indexes. The Liquidations submenu stays flat. Group headings are translated
+  in all seven locales; the new app test covers the grouped markup and all 16 tab links.
+- Verified live: `/rates` serves `nav-menu--groups` and all 16 `/rates#…` menuitems in English and
+  Japanese. Pre-deploy: Biome, typecheck and full `bun test` (1,267 pass, 63 skip, 0 fail).
+
 ## 2026-12-17 · liquidation crawler flood, corrupt chunk repair (deployed)
 
 - **Incident.** The database ran at 1,400% CPU on 16 cores and hklab at load average 45; `/liquidations`
