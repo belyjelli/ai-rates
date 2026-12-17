@@ -7,16 +7,17 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
 ## 2026-12-17 · mentions direct ingestion API (deployed)
 
 - **New endpoint:** `POST https://airrates.net/v1/mentions` in the `airrates` Worker, deployed as
-  version `46736847-b9e6-4603-9f59-3fc960e712f8`. It accepts one post or `{ posts: [...] }`, up to
+  version `318789aa-b46d-4bbc-96fa-bbe06df658df`. It accepts one post or `{ posts: [...] }`, up to
   1,000 posts / 4 MB per request, and replaces the collector's Google Sheet download entirely.
-- **Security:** bearer token from the Worker Secret `MENTIONS_INGEST_TOKEN` (48 hex chars; local copy
+- **Security:** bearer token from the Worker Secret `MENTIONS_INGEST_TOKEN` (64 hex chars; local copy
   at `~/.config/airrates/mentions-ingest.token`, mode 600); constant-time SHA-256 comparison; token
   never accepted in the URL; missing/short secret fails closed (503); per-IP `MENTIONS_INGEST_LIMITER`
   120 requests/min; `no-store` responses; strict `Content-Type: application/json`; batch and body
   caps. A live unauthenticated request returns 401.
 - **Sanitization:** markup/script/style/comments stripped, HTML entities decoded, control and bidi
-  characters removed, whitespace normalized, content capped at 2,000 chars; `@handler` normalized;
-  only `https://x.com|twitter.com/<account>/status/<id>` URLs accepted and canonicalized to `x.com`;
+  characters removed, whitespace normalized, content capped at 2,000 chars; handler trimmed and
+  validated (an optional leading `@` is kept so legacy `<time>:<handler>` ids stay stable); only
+  `https://x.com|twitter.com/<account>/status/<id>` URLs accepted and canonicalized to `x.com`;
   tickers upper-cased/deduped ($/# prefix dropped, max 12); times RFC3339 or epoch ms, future beyond
   5 minutes refused; any invalid post rejects the whole batch with 422 details.
 - **Storage (reused `vaultdeck`, no new database):** existing `public.mentions` table, keeping
@@ -29,11 +30,16 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
 - **Read scale:** `readMentions` now filters `tickers && string_to_array(...)` in SQL (GIN index)
   using `mentionTickerCandidates` (asset + sheet aliases + $/# forms) instead of fetching every
   post in 35 days and filtering in the Worker.
-- **Old ingestion retired:** collector commit `1c7f81b`'s tree + this dirty build removed the
-  `mentions` job, `internal/mentions`, `SaveMentions`, CLI job key and `MENTIONS_CSV_URL` config;
-  the server `.env` line was removed. Collector deployed and healthy; `collector jobs list` has no
-  mentions job and logs show no further sheet failure. `go test ./...`, `go vet ./...`, ai-rates
-  typecheck, Biome and full `bun test` (1,283 pass, 63 skip, 0 fail) pass.
+- **Old ingestion retired:** collector commit `1cadfd2` removed the `mentions` job,
+  `internal/mentions`, `SaveMentions`, CLI job key and `MENTIONS_CSV_URL` config; the server `.env`
+  line was removed. Collector deployed and healthy; `collector jobs list` has no mentions job and logs
+  show no further sheet failure. `go test ./...`, `go vet ./...`, ai-rates typecheck, Biome and full
+  `bun test` (1,283 pass, 63 skip, 0 fail) pass.
+- **One-time CSV backfill:** imported the published sheet (36,724 rows) through the new API in 33
+  batches of up to 1,000; 32,259 unique valid posts stored, 4,451 skipped for invalid handlers
+  (newsletter/substack-style labels the old parser also refused), 14 duplicate ids collapsed, 64
+  non-X rows kept without a URL. `mentions` now holds 32,259 rows from 2026-08-31 to 2026-12-17
+  02:40 UTC; cleanup verified a 0-row count for the temporary test posts.
 - **Token note:** `curl -H "Authorization: Bearer $(cat ~/.config/airrates/mentions-ingest.token)"`
   and see `/v1/openapi.json` for the documented request/response schema.
 

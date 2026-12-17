@@ -35,7 +35,7 @@ export const MENTIONS_FUTURE_SKEW_MS = 5 * 60_000;
 export const MENTIONS_EARLIEST_MS = Date.parse("2006-01-01T00:00:00Z");
 
 const BEARER = /^Bearer\s+([^\s]+)$/i;
-const HANDLER = /^[A-Za-z0-9_]{1,15}$/;
+const HANDLER = /^@?[A-Za-z0-9_]{1,15}$/;
 const TICKER = /^[A-Z0-9._-]{1,12}$/;
 const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:[Zz]|[+-]\d{2}:\d{2})$/;
 
@@ -163,11 +163,14 @@ export function sanitizeMentionContent(input: string): string {
   return truncateRunes(out, MENTIONS_MAX_CONTENT_CHARS);
 }
 
-/** Normalizes an X account to `@Name`, or null when it is not a valid handle. */
+/**
+ * Trims an X account, or null when it is not a valid handle. Keeps the leading @ when the caller
+ * supplied one (the sheet's non-X sources have none, and existing ids built from `<time>:<handler>`
+ * must stay stable).
+ */
 export function normalizeMentionHandler(value: string): string | null {
   const trimmed = value.trim();
-  const bare = trimmed.startsWith("@") ? trimmed.slice(1) : trimmed;
-  return HANDLER.test(bare) ? `@${bare}` : null;
+  return HANDLER.test(trimmed) ? trimmed : null;
 }
 
 /** Canonicalizes an X/Twitter status URL and returns its status id; null means invalid/not X. */

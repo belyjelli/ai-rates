@@ -155,7 +155,7 @@ describe("POST /v1/mentions", () => {
     const stored = good.writes[0]?.[0];
     expect(stored).toMatchObject({
       id: "987654321",
-      handler: "@WatcherGuru",
+      handler: "WatcherGuru",
       content: "JUST IN: S&P 500 up\n\nnext",
       url: "https://x.com/WatcherGuru/status/987654321",
       tickers: ["BTC", "ETH"],
@@ -255,6 +255,7 @@ describe("mention sanitizers", () => {
 
   test("normalizes handlers, URLs and tickers", () => {
     expect(normalizeMentionHandler(" @WatcherGuru ")).toBe("@WatcherGuru");
+    expect(normalizeMentionHandler("substackfundaai")).toBe("substackfundaai");
     expect(normalizeMentionHandler("not a handle")).toBeNull();
     expect(normalizeMentionUrl("https://www.x.com/a/status/1")).toEqual({
       url: "https://x.com/a/status/1",
