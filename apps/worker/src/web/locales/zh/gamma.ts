@@ -148,6 +148,12 @@ export const gamma: Catalog = {
   Kaspa: "Kaspa",
   Solana: "Solana",
   XRP: "XRP",
+  Cardano: "Cardano",
+  BNB: "BNB",
+  Hyperliquid: "Hyperliquid",
+  Litecoin: "莱特币",
+  Sui: "Sui",
+  Zcash: "Zcash",
   "S&P 500": "标普 500",
   "Nasdaq-100": "纳斯达克 100",
   "Russell 2000": "罗素 2000",
@@ -576,4 +582,8 @@ export const gamma: Catalog = {
     "自{ago}起未更新：未读到更新的数据（休市或读取失败），以下数字停留在那时。",
   "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
     "山寨币：Coincall 的 DOGE、KAS、SOL 和 XRP 实时期权链，以美元计价，使用该交易所自己的持仓量和标记波动率。与其他所有期权簿一样，Gamma 用 Black-76 计算。每五分钟读取一次。",
+  "More live books: Binance's BNB, gold (XAU) and silver (XAG), Paradex's HYPE and ZEC, and Gate's LTC, ADA and SUI, in dollars with each venue's own open interest and mark volatility. These alt and metals books are thin, so their charts can be sparse; read every five minutes.":
+    "更多实时期权簿：Binance 的 BNB、黄金（XAU）和白银（XAG），Paradex 的 HYPE 和 ZEC，以及 Gate 的 LTC、ADA 和 SUI，以美元计价，使用各交易所自己的持仓量和标记波动率。这些山寨币和金属期权簿较薄，图表可能稀疏；每五分钟读取一次。",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every option expires at 08:00 UTC; one in its last hour is left out.":
+    "敞口以每 1% 波动的美元计。所选范围外的到期日显示为灰色。所有期权均在 08:00 UTC 到期；最后一小时内的期权不计入。",
 };

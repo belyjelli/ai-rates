@@ -563,6 +563,38 @@ describe("book picker", () => {
     expect(html).toContain('<span class="gx-pick-when dim">Coincall · 3m ago</span>');
   });
 
+  test("the added live venues sit under Crypto, and Binance's metals under Metals and mining", () => {
+    const books = [
+      book("SOL", "coincall", "USD"),
+      book("HYPE", "paradex", "USD"),
+      book("BNB", "binance", "USD"),
+      book("XAU", "binance", "USD"),
+      book("XAG", "binance", "USD"),
+      book("SUI", "gate", "USD"),
+    ];
+    expect(sortBooks(books).map((b) => b.currency)).toEqual([
+      "SOL",
+      "BNB",
+      "HYPE",
+      "SUI",
+      "XAU",
+      "XAG",
+    ]);
+    const html = panel(gammaData({ books }));
+    const at = (text: string) => html.indexOf(text);
+    expect(html).toContain('<p class="wh-pick-group">Crypto <span class="dim">4</span></p>');
+    expect(html).toContain(
+      '<p class="wh-pick-group">Metals and mining <span class="dim">2</span></p>',
+    );
+    expect(html).toContain("<b>HYPE</b><small>Hyperliquid</small>");
+    expect(html).toContain('<span class="gx-pick-when dim">Paradex · 3m ago</span>');
+    expect(html).toContain('<span class="gx-pick-when dim">Binance · 3m ago</span>');
+    expect(html).toContain('<span class="gx-pick-when dim">Gate · 3m ago</span>');
+    expect(at("gex=SOL#gamma")).toBeLessThan(at("gex=HYPE#gamma"));
+    expect(at("gex=HYPE#gamma")).toBeLessThan(at("gex=SUI#gamma"));
+    expect(at("gex=SUI#gamma")).toBeLessThan(at("gex=XAU#gamma"));
+  });
+
   test("an unknown publisher's book goes under Other, and an order holds without a name", () => {
     const sorted = sortBooks([
       book("NEW", "sgx", "SGD"),
@@ -729,9 +761,11 @@ describe("other publishers", () => {
     expect(freshness("deribit", ago(GAMMA_STALE_MS - 1), NOW)).toBe("fresh");
     expect(freshness("deribit", ago(GAMMA_STALE_MS + 1), NOW)).toBe("late");
     expect(freshness("deribit", ago(GAMMA_REFUSE_MS + 1), NOW)).toBe("dead");
-    expect(freshness("coincall", ago(GAMMA_STALE_MS - 1), NOW)).toBe("fresh");
-    expect(freshness("coincall", ago(GAMMA_STALE_MS + 1), NOW)).toBe("late");
-    expect(freshness("coincall", ago(GAMMA_REFUSE_MS + 1), NOW)).toBe("dead");
+    for (const source of ["coincall", "binance", "paradex", "gate"]) {
+      expect(freshness(source, ago(GAMMA_STALE_MS - 1), NOW)).toBe("fresh");
+      expect(freshness(source, ago(GAMMA_STALE_MS + 1), NOW)).toBe("late");
+      expect(freshness(source, ago(GAMMA_REFUSE_MS + 1), NOW)).toBe("dead");
+    }
     // NOW is a Thursday at 14:30 UTC, the session's first core minute.
     expect(freshness("cboe", ago(GAMMA_SESSION_STALE_MS + 1), NOW)).toBe("late");
     const saturday = Date.parse("2026-10-17T15:00:00Z");

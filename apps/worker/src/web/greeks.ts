@@ -216,7 +216,7 @@ function greekChart(
     low: b.low,
     step: b.step,
     spot,
-    unit: cryptoBook(exposure.source) ? currency : "",
+    unit: cryptoBook(exposure.source, currency) ? currency : "",
     cur: sym,
     slots: b.calls.map((call, i) =>
       b.labels[i]
@@ -321,7 +321,7 @@ function tiles(
   if (greek === "delta") {
     // Live crypto books read in coins too: the net as the coins it moves like.
     const reading =
-      cryptoBook(e.source) && e.spot > 0
+      cryptoBook(e.source, currency) && e.spot > 0
         ? tr("≈ {coins} at the spot; what the open options move like, as their buyers hold them", {
             coins: `${Math.round(net / e.spot).toLocaleString("en-US")} ${esc(currency)}`,
           })

@@ -153,6 +153,12 @@ export const gamma: Catalog = {
   Kaspa: "카스파",
   Solana: "솔라나",
   XRP: "XRP",
+  Cardano: "Cardano",
+  BNB: "BNB",
+  Hyperliquid: "Hyperliquid",
+  Litecoin: "라이트코인",
+  Sui: "Sui",
+  Zcash: "Zcash",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "나스닥 100",
   "Russell 2000": "러셀 2000",
@@ -582,4 +588,8 @@ export const gamma: Catalog = {
     "{ago} 이후 업데이트되지 않음: 휴장 또는 읽기 실패로 더 새로운 데이터를 읽지 못해 아래 수치는 그 시점의 것입니다.",
   "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
     "알트코인: Coincall의 DOGE, KAS, SOL, XRP 실시간 옵션 체인입니다. 달러로 표시되며 거래소 자체의 미결제약정과 마크 변동성을 사용합니다. Gamma는 다른 모든 북과 마찬가지로 Black-76으로 계산합니다. 5분마다 읽습니다.",
+  "More live books: Binance's BNB, gold (XAU) and silver (XAG), Paradex's HYPE and ZEC, and Gate's LTC, ADA and SUI, in dollars with each venue's own open interest and mark volatility. These alt and metals books are thin, so their charts can be sparse; read every five minutes.":
+    "추가 실시간 북: Binance의 BNB, 금(XAU), 은(XAG), Paradex의 HYPE와 ZEC, Gate의 LTC, ADA, SUI입니다. 달러로 표시되며 각 거래소 자체의 미결제약정과 마크 변동성을 사용합니다. 알트코인과 금속 북은 얇아 차트가 드물 수 있습니다. 5분마다 읽습니다.",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every option expires at 08:00 UTC; one in its last hour is left out.":
+    "익스포저는 1% 변동당 달러 기준입니다. 선택한 범위 밖의 만기는 흐리게 표시됩니다. 모든 옵션은 08:00 UTC에 만기되며, 만기 전 마지막 1시간 안의 옵션은 제외합니다.",
 };

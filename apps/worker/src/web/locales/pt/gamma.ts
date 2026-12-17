@@ -157,6 +157,12 @@ export const gamma: Catalog = {
   Kaspa: "Kaspa",
   Solana: "Solana",
   XRP: "XRP",
+  Cardano: "Cardano",
+  BNB: "BNB",
+  Hyperliquid: "Hyperliquid",
+  Litecoin: "Litecoin",
+  Sui: "Sui",
+  Zcash: "Zcash",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "Nasdaq-100",
   "Russell 2000": "Russell 2000",
@@ -593,4 +599,8 @@ export const gamma: Catalog = {
     "Atualizado pela última vez {ago}: nada mais novo foi lido, por feriado ou falha na leitura, então estes números são dessa época.",
   "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
     "Altcoins: cadeias ao vivo da Coincall para DOGE, KAS, SOL e XRP, em dólares, com o juro aberto e a volatilidade de marca da própria venue. Gamma é calculado a partir delas com Black-76 como em qualquer outro livro. Lido a cada cinco minutos.",
+  "More live books: Binance's BNB, gold (XAU) and silver (XAG), Paradex's HYPE and ZEC, and Gate's LTC, ADA and SUI, in dollars with each venue's own open interest and mark volatility. These alt and metals books are thin, so their charts can be sparse; read every five minutes.":
+    "Mais livros ao vivo: BNB, ouro (XAU) e prata (XAG) da Binance, HYPE e ZEC da Paradex, e LTC, ADA e SUI da Gate, em dólares, com o juro aberto e a volatilidade de marca de cada venue. Esses livros de altcoins e metais são finos, então seus gráficos podem ser esparsos; lidos a cada cinco minutos.",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every option expires at 08:00 UTC; one in its last hour is left out.":
+    "Exposição em dólares por movimento de 1%. Vencimentos fora do intervalo escolhido ficam esmaecidos. Toda opção vence às 08:00 UTC; a que está na última hora fica de fora.",
 };
