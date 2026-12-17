@@ -69,7 +69,7 @@ export function tabBar({ name, tabs, activeId, actions }: TabBarOptions): string
           ? `<span class="tab-badge">${tab.badge.toLocaleString("en-US")}</span>`
           : "";
       const lock = tab.member
-        ? `<span class="tab-lock" title="${esc(tr("For members"))}">${LOCK_ICON}</span>`
+        ? `<span class="tab-lock" title="${esc(tr("For Insights members"))}">${LOCK_ICON}</span>`
         : "";
       return `<button type="button" role="tab" id="tab-${esc(name)}-${esc(tab.id)}" class="btn-tab${
         active ? " active" : ""

@@ -663,4 +663,50 @@ export const liquidations: Catalog = {
     "{asset}-Liquidations-Map und Live-Liquidationen",
   "Crypto liquidations: live liquidation map and whale positions":
     "Krypto-Liquidationen: Live-Liquidations-Map und Wal-Positionen",
+  "DeFi yields": "DeFi-Renditen",
+  "The DeFi yields could not be read right now.":
+    "Die DeFi-Renditen konnten gerade nicht gelesen werden.",
+  "updated {ago}": "aktualisiert {ago}",
+  "DeFi yields on {asset}": "DeFi-Renditen für {asset}",
+  "No DeFi yield pool is collected for {asset} yet.":
+    "Für {asset} wurde noch kein DeFi-Renditepool gesammelt.",
+  Protocol: "Protokoll",
+  Chain: "Chain",
+  Pool: "Pool",
+  TVL: "TVL",
+  "Base APY": "Basis-APY",
+  "Reward APY": "Belohnungs-APY",
+  "Total APY": "Gesamt-APY",
+  "Borrow APY": "Leih-APY",
+  Protocols: "Protokolle",
+  "{n} pools": "{n} Pools",
+  "across the tracked protocols": "über die verfolgten Protokolle",
+  "with Lido's own APR": "mit Lidos eigener APR",
+  "Protocol yields": "Protokollrenditen",
+  "No DeFi protocol has been collected yet.": "Es wurde noch kein DeFi-Protokoll gesammelt.",
+  Category: "Kategorie",
+  APY: "APY",
+  "Top pool": "Größter Pool",
+  Pools: "Pools",
+  "Insights members · $95/month": "Insights-Mitglieder · 95 $/Monat",
+  "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
+    "Insights ergänzt außerdem die DeFi-Renditen für den Asset-Ticker dieser Seite: Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud und ether.fi.",
+  "Get Insights — $95/month": "Insights holen — 95 $/Monat",
+  "Best DeFi pool APY matching the asset ticker (Insights)":
+    "Beste DeFi-Pool-APY passend zum Asset-Ticker (Insights)",
+  "DeFi APY": "DeFi-APY",
+  "For Insights members": "Für Insights-Mitglieder",
+  "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
+    "DeFi-Protokollzinsen für Kredit, Staking, Sparen und Restaking von Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud und ether.fi. Prognostizierte Liquidationspreise sind das aggregierte Marktniveau, auf dem Sicherheit × LLTV dem Kredit entspricht (Morpho); Aave-V3-Reserven zeigen Liquidationsschwelle und Bonus. Ein Strich steht für eine Zahl, die die Quelle nicht veröffentlicht. Insights-Mitglieder sehen dies neben den Liquidations-Tabs.",
+  "No lending liquidation-risk market is collected for {asset} yet.":
+    "Für {asset} wurde noch kein Kreditliquidations-Risikomarkt gesammelt.",
+  "Threshold / LLTV": "Schwelle / LLTV",
+  "Distance to liq.": "Abstand zur Liq.",
+  Utilization: "Auslastung",
+  Borrow: "Kredit",
+  "Lending liquidation risk": "Kreditliquidationsrisiko",
+  "Lending liquidation risk on {asset}": "Kreditliquidationsrisiko für {asset}",
+  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
+    "Kleinster prognostizierter Liquidationsabstand unter den DeFi-Kreditmärkten dieses Assets (Insights)",
+  "Liq. distance": "Liq.-Abstand",
 };

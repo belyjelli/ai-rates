@@ -26,6 +26,7 @@ import type {
   CvdSpan,
   DailyFundingRow,
   DataSource,
+  DefiYields,
   GammaData,
   HeatmapCell,
   LargestLiquidationsOptions,
@@ -207,6 +208,7 @@ function fakeData(overrides: Partial<DataSource> = {}) {
     largestLiquidations: async () => [],
     liquidationHistory: async () => [],
     openInterestByAsset: async () => [],
+    defiYields: async () => ({ protocols: [], pools: [], risk: [] }),
     recentCascades: async () => [],
     traderHoldings: async () => [],
     liquidationCascades: async () => ({ per_minute: 0, minutes: [] }),
@@ -1645,7 +1647,7 @@ describe("pages", () => {
           `data-tab-panel="${id}" aria-labelledby="tab-liq-${id}" data-lazy="/liquidations/ETH?panel=${id}" data-lazy-state="loaded" data-member-tab>`,
         );
       }
-      expect(page).toContain('<span class="tab-lock" title="For members">');
+      expect(page).toContain('<span class="tab-lock" title="For Insights members">');
       expect(page).toContain(
         'href="https://member.airrates.net/member/signup">Create a free account<',
       );
@@ -1668,6 +1670,128 @@ describe("pages", () => {
       expect(history).toContain("data-member-lock");
       expect(history).not.toContain("The heaviest days");
       expect(calls).toEqual([]);
+    });
+
+    test("Paid member tabs carry the DeFi yields block and ticker columns", async () => {
+      const defi: DefiYields = {
+        protocols: [
+          {
+            id: "lido",
+            name: "Lido",
+            category: "liquid_staking",
+            chain: "ethereum",
+            homepage: "https://stake.lido.fi",
+            source: "defillama+lido",
+            tvl_usd: 13_500_000_000,
+            apy: 0.0233,
+            fetched_at: new Date(NOW - 60_000),
+          },
+          {
+            id: "eigencloud",
+            name: "EigenCloud",
+            category: "restaking",
+            chain: "ethereum",
+            homepage: "https://www.eigencloud.xyz",
+            source: "defillama",
+            tvl_usd: 2_900_000_000,
+            apy: null,
+            fetched_at: new Date(NOW - 60_000),
+          },
+        ],
+        pools: [
+          {
+            protocol_id: "lido",
+            protocol_name: "Lido",
+            category: "liquid_staking",
+            chain: "ethereum",
+            pool_id: "p-lido",
+            kind: "liquid_staking",
+            symbol: "STETH",
+            pool_meta: null,
+            stablecoin: false,
+            apy_base: 0.0233,
+            apy_reward: null,
+            apy_total: 0.0233,
+            borrow_apy: null,
+            utilization: null,
+            tvl_usd: 13_500_000_000,
+            liquidity_usd: null,
+            supply_usd: null,
+            borrow_usd: null,
+            source: "defillama:yields+lido:apr",
+            observed_at: new Date(NOW - 60_000),
+            fetched_at: new Date(NOW - 60_000),
+          },
+        ],
+        risk: [
+          {
+            protocol_id: "morpho",
+            protocol_name: "Morpho",
+            chain: "ethereum",
+            market_id: "m-eth",
+            kind: "lending_market",
+            name: "wstETH/USDC",
+            collateral_symbol: "wstETH",
+            loan_symbol: "USDC",
+            collateral_price_usd: 3_500,
+            loan_price_usd: 1,
+            max_ltv: 0.86,
+            liquidation_threshold: 0.86,
+            liquidation_bonus: null,
+            lltv: 0.86,
+            supply_usd: 500_000_000,
+            borrow_usd: 400_000_000,
+            collateral_usd: 520_000_000,
+            available_liquidity_usd: 100_000_000,
+            utilization: 0.8,
+            supply_apy: 0.04,
+            borrow_apy: 0.06,
+            projected_liquidation_price_usd: 3_080,
+            liquidation_distance_pct: -0.12,
+            source: "morpho:graphql",
+            observed_at: new Date(NOW - 60_000),
+            fetched_at: new Date(NOW - 60_000),
+          },
+        ],
+      };
+      let defiCalls = 0;
+      const { data } = fakeData({
+        liquidationMap: async () => liqMap(),
+        openInterestByAsset: async () => [
+          { asset: "ETH", asset_class: "crypto", oi_usd: 3_478_000_000, markets: 2 },
+          { asset: "SNDK", asset_class: "equity", oi_usd: 27_400_000, markets: 2 },
+        ],
+        defiYields: async () => {
+          defiCalls++;
+          return defi;
+        },
+      });
+      // Locked copy: no DeFi read at all.
+      const locked = await tab("/liquidations/ETH", "history", data);
+      expect(locked).toContain("data-member-lock");
+      expect(locked).not.toContain("data-defi-yields");
+      expect(defiCalls).toBe(0);
+
+      // A paid member's History tab gets the asset's DeFi pools and the protocol table.
+      const history = await (await asMember("/liquidations/ETH?panel=history", data)).text();
+      expect(defiCalls).toBe(1);
+      expect(history).toContain("data-defi-yields");
+      expect(history).toContain("DeFi yields on ETH");
+      expect(history).toContain("STETH");
+      expect(history).toContain("2.33%");
+      expect(history).toContain("EigenCloud");
+      expect(history).toContain("Insights");
+      expect(history).toContain("Lending liquidation risk on ETH");
+      expect(history).toContain("wstETH/USDC");
+      expect(history).toContain("$3.1k");
+
+      // vs OI's ticker rows carry DeFi APY and liquidation-distance columns.
+      const oi = await (await asMember("/liquidations?panel=oi", data)).text();
+      expect(oi).toContain("data-defi-yields");
+      expect(oi).toContain("DeFi APY");
+      expect(oi).toContain("Liq. distance");
+      expect(oi).toContain("−12.0%");
+      expect(oi).toContain("Lido");
     });
 
     test("History: a member gets the days, against open interest, heaviest first", async () => {

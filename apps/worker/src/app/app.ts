@@ -87,6 +87,7 @@ import {
 import { type Referral, requestGeo } from "./geo";
 import { richChain } from "./holdings-data";
 import type { HyperliquidSource } from "./hyperliquid";
+import { MEMBER_PANELS } from "./live-pass";
 import { handleMcp, MCP_PATH, mcpServerCard } from "./mcp";
 import {
   AUTH_MD,
@@ -148,7 +149,6 @@ import { type PredictSource, predictionQuery } from "./predict-fun";
 import { PREDICTION_QUERY_HINT, PREDICTION_STATS_PATH, predictionStats } from "./prediction-stats";
 import { contentSecurityPolicy } from "./security-headers";
 import type { SettledCard } from "./settled-card";
-import type { Study } from "./settled-insights";
 import {
   type CardMiss,
   cardById,
@@ -160,6 +160,7 @@ import {
   parseCardAsset,
   parseCardClass,
 } from "./settled-card-api";
+import type { Study } from "./settled-insights";
 
 export interface AppDeps {
   publicStudy?: () => Promise<Study | null>;
@@ -958,6 +959,10 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       const wantsOi = member && panel === "oi";
       const wantsFeed = member && panel === "feed";
       const wantsWinners = member && panel === "winners";
+      // The DeFi yields block inside every paid member tab (Insights). Read once per member-tab
+      // request, never for the locked copy or an unpaid member (index.ts gates the request).
+      const wantsDefi =
+        member && panel !== null && (MEMBER_PANELS as readonly string[]).includes(panel);
       const hyperliquid = deps.hyperliquid;
       const [
         assetMap,
@@ -974,6 +979,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         winners,
         trader,
         positioning,
+        defi,
       ] = await Promise.all([
         wantsAsset && wanted
           ? deps.data.liquidationAsset({
@@ -1103,6 +1109,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
               })
               .catch(() => null)
           : undefined,
+        wantsDefi ? deps.data.defiYields().catch(() => null) : undefined,
       ]);
       if (
         address &&
@@ -1149,6 +1156,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         largest,
         cascades: wanted === null ? null : cascades,
         member,
+        defi,
         history: wanted === null ? null : history,
         openInterest,
         feed,

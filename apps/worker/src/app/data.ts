@@ -891,6 +891,90 @@ export interface AssetOpenInterest {
   markets: number;
 }
 
+/**
+ * One DeFi protocol's latest yield pools (collector migration 071, internal/defi), read for the
+ * member tabs of /liquidations. Every APY is a fraction (0.038 = 3.8%); null means the source did
+ * not publish it. The collector refreshes these every 15 minutes.
+ */
+export interface DefiPoolRow {
+  protocol_id: string;
+  protocol_name: string;
+  category: string;
+  chain: string;
+  pool_id: string;
+  kind: string;
+  symbol: string;
+  pool_meta: string | null;
+  stablecoin: boolean;
+  apy_base: number | null;
+  apy_reward: number | null;
+  apy_total: number | null;
+  borrow_apy: number | null;
+  utilization: number | null;
+  tvl_usd: number | null;
+  liquidity_usd: number | null;
+  supply_usd: number | null;
+  borrow_usd: number | null;
+  source: string;
+  observed_at: Date;
+  fetched_at: Date;
+}
+
+/** One protocol's registry row and latest protocol-level TVL/APY (migration 071). */
+export interface DefiProtocolRow {
+  id: string;
+  name: string;
+  category: string;
+  chain: string;
+  homepage: string;
+  source: string;
+  tvl_usd: number | null;
+  apy: number | null;
+  fetched_at: Date | null;
+}
+
+/**
+ * One lending market's or reserve's liquidation-risk reading (collector migration 072, internal/defi
+ * risk.go). APYs, LTV/threshold/bonus and utilization are fractions; prices/dollars are USD.
+ * `projected_liquidation_price_usd` and `liquidation_distance_pct` exist where the source gives a
+ * collateral/loan pair (Morpho); Aave V3 reserves carry the reserve thresholds and no pair price.
+ */
+export interface DefiMarketRiskRow {
+  protocol_id: string;
+  protocol_name: string;
+  chain: string;
+  market_id: string;
+  kind: string;
+  name: string;
+  collateral_symbol: string;
+  loan_symbol: string | null;
+  collateral_price_usd: number | null;
+  loan_price_usd: number | null;
+  max_ltv: number | null;
+  liquidation_threshold: number | null;
+  liquidation_bonus: number | null;
+  lltv: number | null;
+  supply_usd: number | null;
+  borrow_usd: number | null;
+  collateral_usd: number | null;
+  available_liquidity_usd: number | null;
+  utilization: number | null;
+  supply_apy: number | null;
+  borrow_apy: number | null;
+  projected_liquidation_price_usd: number | null;
+  liquidation_distance_pct: number | null;
+  source: string;
+  observed_at: Date;
+  fetched_at: Date;
+}
+
+/** The DeFi yields block: protocol totals, per-pool rates and lending-market liquidation risk. */
+export interface DefiYields {
+  protocols: DefiProtocolRow[];
+  pools: DefiPoolRow[];
+  risk: DefiMarketRiskRow[];
+}
+
 export interface LargestLiquidationsOptions {
   windowHours: number;
   /** One asset, or null for every asset in the window. */
@@ -1935,6 +2019,12 @@ export interface DataSource {
   traderHoldings(addresses: readonly string[]): Promise<TraderHolding[]>;
   /** Every asset's open interest now on the venues named (the feeds that reported closes). */
   openInterestByAsset(venues: readonly string[]): Promise<AssetOpenInterest[]>;
+  /**
+   * The DeFi protocols' latest yields and TVL (collector migration 071): Morpho, Aave, Lido,
+   * Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Only read for a paid
+   * Insights member's own member-tab request; the caller gates it.
+   */
+  defiYields(): Promise<DefiYields>;
   /**
    * One asset's average liquidation pace over the last week, and the minutes in the window that ran
    * hot against it (app/cascades.ts), for the Cascades tab of /liquidations.
@@ -4390,6 +4480,58 @@ export function createDataSource(
           AND open_interest_usd > 0
         GROUP BY base, asset_class`;
       return [...rows];
+    },
+
+    async defiYields() {
+      const sql = connect();
+      // Migration 071's tables and 072's lending-risk table, read only by a paid member's own
+      // request. The freshness window is four collector cycles (15 minutes each), so a stopped
+      // collector leaves the last rows visible with their fetched_at rather than pretending they
+      // are current. The risk query fails soft so the yields block still works before 072 is applied.
+      const [protocols, pools, risk] = await Promise.all([
+        sql<DefiProtocolRow[]>`
+          SELECT p.id, p.name, p.category, p.chain, p.homepage, p.source,
+                 s.tvl_usd::float8 AS tvl_usd, s.apy::float8 AS apy, s.fetched_at
+          FROM defi_protocols p
+          LEFT JOIN defi_protocol_stats s ON s.protocol_id = p.id
+          ORDER BY coalesce(s.tvl_usd, 0) DESC, p.name`.catch(() => [] as DefiProtocolRow[]),
+        sql<DefiPoolRow[]>`
+          SELECT r.protocol_id, p.name AS protocol_name, p.category, r.chain, r.pool_id,
+                 r.kind, r.symbol, r.pool_meta, r.stablecoin, r.apy_base::float8 AS apy_base,
+                 r.apy_reward::float8 AS apy_reward, r.apy_total::float8 AS apy_total,
+                 r.borrow_apy::float8 AS borrow_apy, r.utilization::float8 AS utilization,
+                 r.tvl_usd::float8 AS tvl_usd, r.liquidity_usd::float8 AS liquidity_usd,
+                 r.supply_usd::float8 AS supply_usd, r.borrow_usd::float8 AS borrow_usd,
+                 r.source, r.observed_at, r.fetched_at
+          FROM defi_rates r
+          JOIN defi_protocols p ON p.id = r.protocol_id
+          WHERE r.fetched_at > now() - interval '1 hour'
+          ORDER BY r.tvl_usd DESC NULLS LAST, r.protocol_id, r.chain, r.symbol
+          LIMIT 1500`.catch(() => [] as DefiPoolRow[]),
+        sql<DefiMarketRiskRow[]>`
+          SELECT m.protocol_id, p.name AS protocol_name, m.chain, m.market_id, m.kind, m.name,
+                 m.collateral_symbol, m.loan_symbol,
+                 m.collateral_price_usd::float8 AS collateral_price_usd,
+                 m.loan_price_usd::float8 AS loan_price_usd,
+                 m.max_ltv::float8 AS max_ltv,
+                 m.liquidation_threshold::float8 AS liquidation_threshold,
+                 m.liquidation_bonus::float8 AS liquidation_bonus,
+                 m.lltv::float8 AS lltv,
+                 m.supply_usd::float8 AS supply_usd, m.borrow_usd::float8 AS borrow_usd,
+                 m.collateral_usd::float8 AS collateral_usd,
+                 m.available_liquidity_usd::float8 AS available_liquidity_usd,
+                 m.utilization::float8 AS utilization,
+                 m.supply_apy::float8 AS supply_apy, m.borrow_apy::float8 AS borrow_apy,
+                 m.projected_liquidation_price_usd::float8 AS projected_liquidation_price_usd,
+                 m.liquidation_distance_pct::float8 AS liquidation_distance_pct,
+                 m.source, m.observed_at, m.fetched_at
+          FROM defi_market_risk m
+          JOIN defi_protocols p ON p.id = m.protocol_id
+          WHERE m.fetched_at > now() - interval '2 hours'
+          ORDER BY m.borrow_usd DESC NULLS LAST, m.protocol_id, m.chain, m.market_id
+          LIMIT 1000`.catch(() => [] as DefiMarketRiskRow[]),
+      ]);
+      return { protocols: [...protocols], pools: [...pools], risk: [...risk] };
     },
 
     async liquidationCascades({ base, assetClass, windowHours }) {

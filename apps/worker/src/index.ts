@@ -40,6 +40,7 @@ import {
 } from "./app/load-shed";
 import { handleMentions, readMentionAccess, readMentions } from "./app/mentions";
 import { withOldCopyNotice } from "./app/old-copy";
+import { readPaidAccess } from "./app/paid-access";
 import { canonicalLiquidationQuery, MENTIONS_DAYS } from "./app/params";
 import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
@@ -372,6 +373,25 @@ async function handle(
       });
       recordVisit(rejected.status, "bypass");
       return rejected;
+    }
+    if (member) {
+      // The member tabs (and the DeFi yields inside them) are Insights-plan ($95/month) features:
+      // a free account or an active trial has a valid member pass but no paid grant. Fail closed
+      // with 402 so MEMBER_TAB_SCRIPT leaves the locked copy and upsell in place.
+      const pass = request.headers.get(LIVE_PASS_HEADER) ?? "";
+      const paid = await readPaidAccess(
+        (membership ?? env.HYPERDRIVE).connectionString,
+        await sha256Hex(pass),
+        { waitUntil: (promise) => ctx.waitUntil(promise) },
+      );
+      if (!paid) {
+        const locked = new Response(JSON.stringify({ error: "insights_required" }), {
+          status: 402,
+          headers: { "content-type": "application/json", "cache-control": "no-store" },
+        });
+        recordVisit(locked.status, "bypass");
+        return locked;
+      }
     }
   }
 

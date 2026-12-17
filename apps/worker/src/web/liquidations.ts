@@ -8,6 +8,7 @@ import {
 } from "../app/cascades";
 import type {
   AssetOpenInterest,
+  DefiYields,
   LiquidationAssetMap,
   LiquidationAssetSummary,
   LiquidationDay,
@@ -62,6 +63,7 @@ import { PENDING_ROWS, PENDING_ZOOMS, type PendingZoom } from "../app/pending";
 import type { Study } from "../app/settled-insights";
 import { agentBrief, agentTable, share, utcMinute } from "./agent-brief";
 import { CHART_SKELETON_JS, lazyPlaceholder } from "./chart-skeleton";
+import { DEFI_CSS, defiApyCell, defiPanel, defiRiskCell } from "./defi";
 import { ageText, esc, formatPrice, formatUsd, LOCK_ICON, since } from "./format";
 import { helpButton, helpHeading, helpPanel } from "./help";
 import { currentLocale, msg, tr, trLabel, trMsg } from "./i18n";
@@ -1640,10 +1642,11 @@ function oddsBody(view: LiquidationView): string | null {
 function memberLock(id: MemberPanel, asset: string | null): string {
   const pitch = memberPitch(id, asset);
   return `<div class="member-lock" data-member-lock>
-<p class="eyebrow">${LOCK_ICON} ${tr("For members")}</p>
+<p class="eyebrow">${LOCK_ICON} ${tr("Insights members · $95/month")}</p>
 <p class="member-lock-title">${pitch.title}</p>
 <p class="dim">${pitch.text}</p>
-<p class="member-lock-ways"><a class="btn" href="${esc(`${MEMBER_URL}member/signup`)}">${tr("Create a free account")}</a> <a class="btn ghost" href="${esc(`${MEMBER_URL}member/membership`)}">${tr("Membership upgrades")}</a> <a href="${esc(`${MEMBER_URL}member/login`)}">${tr("Log in")}</a></p>
+<p class="dim">${tr("Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.")}</p>
+<p class="member-lock-ways"><a class="btn" href="${esc(`${MEMBER_URL}member/membership`)}">${tr("Get Insights — $95/month")}</a> <a class="btn ghost" href="${esc(`${MEMBER_URL}member/signup`)}">${tr("Create a free account")}</a> <a href="${esc(`${MEMBER_URL}member/login`)}">${tr("Log in")}</a></p>
 <p class="notes member-lock-wait" hidden>${tr("Loading the member view…")}</p>
 </div>`;
 }
@@ -1761,8 +1764,9 @@ function oiPanel(data: {
   feeds: number;
   window: LiquidationWindow;
   hrefFor: (entry: LiquidationAssetSummary) => string;
+  defi?: DefiYields | null;
 }): string {
-  const { every, openInterest, feeds, window, hrefFor } = data;
+  const { every, openInterest, feeds, window, hrefFor, defi } = data;
   if (openInterest === null) {
     return `<p class="empty">${tr("The open interest could not be read right now.")}</p>`;
   }
@@ -1791,7 +1795,7 @@ function oiPanel(data: {
   const table = ranked
     .map(
       ({ entry, open, share }) =>
-        `<tr><td><a href="${esc(hrefFor(entry))}">${assetName(entry.asset, entry.asset_class)}</a></td><td class="dim">${className(entry.asset_class)}</td><td class="num"><b>${money(entry.notional_usd)}</b></td><td>${sideShare(entry.long_usd, entry.short_usd)}</td><td class="num">${money(open ?? 0)}</td><td class="num"><b>${pct(share)}</b></td></tr>`,
+        `<tr><td><a href="${esc(hrefFor(entry))}">${assetName(entry.asset, entry.asset_class)}</a></td><td class="dim">${className(entry.asset_class)}</td><td class="num"><b>${money(entry.notional_usd)}</b></td><td>${sideShare(entry.long_usd, entry.short_usd)}</td><td class="num">${money(open ?? 0)}</td><td class="num"><b>${pct(share)}</b></td><td class="num">${defiApyCell(defi?.pools, entry.asset)}</td><td class="num">${defiRiskCell(defi?.risk, entry.asset)}</td></tr>`,
     )
     .join("");
   return `<div class="cvd-tiles">${tiles}</div>
@@ -1800,7 +1804,7 @@ ${
   ranked.length === 0
     ? `<p class="empty">${tr("No market with $1M of open interest had a liquidation in this window.")}</p>`
     : `<div class="sheet-wrap"><table class="sheet">
-<thead><tr><th>${tr("Asset")}</th><th>${tr("Class")}</th><th class="num">${tr("Liquidated")}</th><th>${tr("Side")}</th><th class="num">${tr("Open interest")}</th><th class="num">${tr("Share")}</th></tr></thead>
+<thead><tr><th>${tr("Asset")}</th><th>${tr("Class")}</th><th class="num">${tr("Liquidated")}</th><th>${tr("Side")}</th><th class="num">${tr("Open interest")}</th><th class="num">${tr("Share")}</th><th class="num" title="${esc(tr("Best DeFi pool APY matching the asset ticker (Insights)"))}">${tr("DeFi APY")}</th><th class="num" title="${esc(tr("Closest projected liquidation distance among DeFi lending markets for this asset (Insights)"))}">${tr("Liq. distance")}</th></tr></thead>
 <tbody>${table}</tbody></table></div>`
 }
 <p class="notes">${tr(
@@ -1922,8 +1926,9 @@ function feedPanel(data: {
   window: LiquidationWindow;
   now: number;
   hrefFor: (entry: StoredCascade) => string;
+  defi?: DefiYields | null;
 }): string {
-  const { feed, window, now, hrefFor } = data;
+  const { feed, window, now, hrefFor, defi } = data;
   if (feed === null) {
     return `<p class="empty">${tr("The cascades could not be read right now.")}</p>`;
   }
@@ -1966,12 +1971,12 @@ ${hourTile(tr("An hour after short cascades"), shorts)}
       const share = `${Math.round(((down ? c.long_usd : c.short_usd) / total) * 100)}%`;
       const venues = c.venues.split(",").filter(Boolean);
       const minutes = Math.round((c.last_minute.getTime() - c.started_at.getTime()) / 60_000) + 1;
-      return `<tr><td class="dim">${timeTag(c.started_at.getTime(), "mdhm")}</td><td><a href="${esc(hrefFor(c))}">${assetName(c.base, c.asset_class)}</a></td><td class="num">${tr("{n} min", { n: minutes })}</td><td class="num"><b>${money(total)}</b></td><td class="${down ? "lq-ink-l" : "lq-ink-s"}">${down ? tr("longs {share}", { share }) : tr("shorts {share}", { share })}</td><td class="num" title="${esc(venues.map((id) => venueName(id)).join(", "))}">${venues.length}</td><td class="num">${c.mark_detected === null ? "–" : formatPrice(c.mark_detected)}</td>${moveCell(after1h)}${moveCell(after4h)}</tr>`;
+      return `<tr><td class="dim">${timeTag(c.started_at.getTime(), "mdhm")}</td><td><a href="${esc(hrefFor(c))}">${assetName(c.base, c.asset_class)}</a></td><td class="num">${defiApyCell(defi?.pools, c.base)}</td><td class="num">${defiRiskCell(defi?.risk, c.base)}</td><td class="num">${tr("{n} min", { n: minutes })}</td><td class="num"><b>${money(total)}</b></td><td class="${down ? "lq-ink-l" : "lq-ink-s"}">${down ? tr("longs {share}", { share }) : tr("shorts {share}", { share })}</td><td class="num" title="${esc(venues.map((id) => venueName(id)).join(", "))}">${venues.length}</td><td class="num">${c.mark_detected === null ? "–" : formatPrice(c.mark_detected)}</td>${moveCell(after1h)}${moveCell(after4h)}</tr>`;
     })
     .join("");
   return `${tiles}
 <div class="sheet-wrap"><table class="sheet lq-cascades">
-<thead><tr><th>${tr("Start")}</th><th>${tr("Asset")}</th><th class="num">${tr("Length")}</th><th class="num">${tr("Liquidated")}</th><th>${tr("Side")}</th><th class="num">${tr("Venues")}</th><th class="num" title="${esc(tr("The deepest market's mark when the watch first saw it, a minute or two in"))}">${tr("Price when seen")}</th><th class="num" title="${esc(tr("From the price when seen to the mark an hour after the cascade ended"))}">${tr("1h after")}</th><th class="num" title="${esc(tr("From the price when seen to the mark four hours after the cascade ended"))}">${tr("4h after")}</th></tr></thead>
+<thead><tr><th>${tr("Start")}</th><th>${tr("Asset")}</th><th class="num" title="${esc(tr("Best DeFi pool APY matching the asset ticker (Insights)"))}">${tr("DeFi APY")}</th><th class="num" title="${esc(tr("Closest projected liquidation distance among DeFi lending markets for this asset (Insights)"))}">${tr("Liq. distance")}</th><th class="num">${tr("Length")}</th><th class="num">${tr("Liquidated")}</th><th>${tr("Side")}</th><th class="num">${tr("Venues")}</th><th class="num" title="${esc(tr("The deepest market's mark when the watch first saw it, a minute or two in"))}">${tr("Price when seen")}</th><th class="num" title="${esc(tr("From the price when seen to the mark an hour after the cascade ended"))}">${tr("1h after")}</th><th class="num" title="${esc(tr("From the price when seen to the mark four hours after the cascade ended"))}">${tr("4h after")}</th></tr></thead>
 <tbody>${table}</tbody></table></div>
 <p class="notes">${tr(
     "Every asset, found each minute as it happens, by the rule of each asset's Cascades tab. Prices are the asset's deepest market's mark when the watch saw it and an hour and four hours after it ended. Members can have them sent to Telegram from {alerts}.",
@@ -2485,8 +2490,13 @@ export interface LiquidationView {
   largest?: readonly LiquidationEvent[] | null;
   /** The Cascades tab's read; null when it failed, undefined when this render skipped it. */
   cascades?: CascadeView | null;
-  /** True when this render is a member's request for a member tab (index.ts checked the pass). */
+  /** True when this render is a paid Insights member's request for a member tab (index.ts checked the pass and grant). */
   member?: boolean;
+  /**
+   * DeFi protocol yields (collector migration 071), read only for a paid member's member-tab
+   * request. Null when the read failed; undefined when not read (locked copy or non-member tab).
+   */
+  defi?: DefiYields | null;
   /** The member History tab's days; null when the read failed, undefined when not read. */
   history?: readonly LiquidationDay[] | null;
   /** The member OI tab's open interest by asset; null when the read failed, undefined when not read. */
@@ -2533,7 +2543,12 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
     // Locked for everyone but a member's own request for the tab, whatever else this render read.
     if (!view.member)
       return memberLock(memberId, memberId === "history" || memberId === "odds" ? asset : null);
-    if (memberId === "odds") return oddsBody(view);
+    // Every member tab now carries the Insights DeFi yields block: the asset's own pools (the
+    // page's ticker matched through wrapped/staked symbols) and every protocol's TVL/APY. The DeFi
+    // read is skipped for unpaid readers above, so this is paid-member content only.
+    const withDefi = (body: string | null) =>
+      body === null ? null : `${body}${defiPanel({ yields: view.defi, asset, now })}`;
+    if (memberId === "odds") return withDefi(oddsBody(view));
     if (memberId === "winners") {
       const traderHref = (to: {
         top?: TraderWindow;
@@ -2555,74 +2570,88 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
                   .flat()
                   .find((leader) => leader.address === view.trader?.read.address)
               : undefined;
-        return traderPanel({
-          read: view.trader.read,
-          rank:
-            place >= 0 && named
-              ? { place: place + 1, window: listWindow, leader: named }
-              : named
-                ? { place: 0, window: listWindow, leader: named }
-                : null,
-          pnlWindow: assetParams.pnl,
-          coin: assetParams.coin,
-          now,
-          hrefFor: traderHref,
-        });
+        return withDefi(
+          traderPanel({
+            read: view.trader.read,
+            rank:
+              place >= 0 && named
+                ? { place: place + 1, window: listWindow, leader: named }
+                : named
+                  ? { place: 0, window: listWindow, leader: named }
+                  : null,
+            pnlWindow: assetParams.pnl,
+            coin: assetParams.coin,
+            now,
+            hrefFor: traderHref,
+          }),
+        );
       }
       if (!view.winners) return null;
-      return winnersPanel({
-        board: view.winners.board,
-        holdings: view.winners.holdings,
-        window: assetParams.top,
-        now,
-        hrefFor: traderHref,
-      });
+      return withDefi(
+        winnersPanel({
+          board: view.winners.board,
+          holdings: view.winners.holdings,
+          window: assetParams.top,
+          now,
+          hrefFor: traderHref,
+        }),
+      );
     }
     if (memberId === "feed") {
-      return feedPanel({
-        feed: view.feed ?? null,
-        window: params.window,
-        now,
-        hrefFor: (entry) =>
-          controlHref(
-            state,
-            { asset: { name: entry.base, assetClass: entry.asset_class } },
-            "#cascades",
-          ),
-      });
+      return withDefi(
+        feedPanel({
+          feed: view.feed ?? null,
+          window: params.window,
+          now,
+          hrefFor: (entry) =>
+            controlHref(
+              state,
+              { asset: { name: entry.base, assetClass: entry.asset_class } },
+              "#cascades",
+            ),
+          defi: view.defi,
+        }),
+      );
     }
     if (memberId === "oi") {
-      return oiPanel({
-        every: map.every,
-        openInterest: view.openInterest ?? null,
-        feeds: map.totals.length,
-        window: params.window,
-        hrefFor: (entry) =>
-          controlHref(
-            state,
-            { asset: { name: entry.asset, assetClass: entry.asset_class } },
-            "#history",
-          ),
-      });
+      return withDefi(
+        oiPanel({
+          every: map.every,
+          openInterest: view.openInterest ?? null,
+          feeds: map.totals.length,
+          window: params.window,
+          hrefFor: (entry) =>
+            controlHref(
+              state,
+              { asset: { name: entry.asset, assetClass: entry.asset_class } },
+              "#history",
+            ),
+          defi: view.defi,
+        }),
+      );
     }
     if (asset === null) {
-      return `<p class="empty">${tr("Nothing has been force-closed in this window, so there is no asset to read.")}</p>`;
+      return withDefi(
+        `<p class="empty">${tr("Nothing has been force-closed in this window, so there is no asset to read.")}</p>`,
+      );
     }
     const assetClass = view.assetMap?.asset_class ?? view.assetClass ?? "crypto";
-    return historyPanel({
-      label: assetName(asset, assetClass),
-      days: view.history ?? null,
-      span: assetParams.span,
-      spanStrip: `<nav class="tf" aria-label="${tr("Span")}">${HISTORY_SPANS.map((span) => {
-        const href = esc(controlHref(state, { span }, "#history"));
-        return span === assetParams.span
-          ? `<a class="on" href="${href}" aria-current="page" data-lq-swap="history">${span}d</a>`
-          : `<a href="${href}" data-lq-swap="history">${span}d</a>`;
-      }).join("")}</nav>`,
-      picker: assetPicker(state, map.every, asset, "#history"),
-      params,
-      now,
-    });
+    return withDefi(
+      historyPanel({
+        label: assetName(asset, assetClass),
+        days: view.history ?? null,
+        span: assetParams.span,
+        spanStrip: `<nav class="tf" aria-label="${tr("Span")}">${HISTORY_SPANS.map((span) => {
+          const href = esc(controlHref(state, { span }, "#history"));
+          return span === assetParams.span
+            ? `<a class="on" href="${href}" aria-current="page" data-lq-swap="history">${span}d</a>`
+            : `<a href="${href}" data-lq-swap="history">${span}d</a>`;
+        }).join("")}</nav>`,
+        picker: assetPicker(state, map.every, asset, "#history"),
+        params,
+        now,
+      }),
+    );
   }
   if (id === "cascades") {
     if (asset === null) {
@@ -3093,7 +3122,7 @@ ${panels}
 ${settledCard(data.study, data.addressed ? asset : null)}
 ${mapFootnote({ map, params, now })}
 <p class="notes">${tr("Updated {ago}.", { ago: since(overview.updated_at, now) })}</p>
-<style>${MEMBER_TAB_CSS}
+<style>${MEMBER_TAB_CSS}${DEFI_CSS}
 ${TRADER_CSS}
 ${WM_BAND_CSS}
 .lq-featured{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:10px 0}
