@@ -84,6 +84,8 @@ export const gamma: Catalog = {
   Share: "Fatia",
   "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.":
     "Exposição em dólares por movimento de 1%. Vencimentos fora do intervalo escolhido ficam esmaecidos. Toda opção da Deribit vence às 08:00 UTC; a que está na última hora fica de fora.",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.":
+    "Exposição em dólares por movimento de 1%. Vencimentos fora do intervalo escolhido ficam esmaecidos. Toda opção da Coincall vence às 08:00 UTC; a que está na última hora fica de fora.",
   "Gamma exposure is how much of the underlying the holders of its options would have to buy or sell to stay hedged for a 1% move in price: each option's gamma times its open interest, per 1% move in the currency the contract pays, added up by strike.":
     "A exposição gama é quanto do ativo subjacente os detentores das opções teriam de comprar ou vender para continuar com hedge num movimento de 1% no preço: o gama de cada opção vezes seu open interest, por movimento de 1% na moeda em que o contrato paga, somado por strike.",
   "Calls count positive and puts negative. That is the standard reading, and an assumption: it takes dealers to be long the calls customers sold them and short the puts customers bought. No exchange publishes who holds which side, so every signed figure here rests on it; where open interest and gamma sit does not.":
@@ -151,6 +153,10 @@ export const gamma: Catalog = {
   Other: "Outros",
   Bitcoin: "Bitcoin",
   Ether: "Ether",
+  Dogecoin: "Dogecoin",
+  Kaspa: "Kaspa",
+  Solana: "Solana",
+  XRP: "XRP",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "Nasdaq-100",
   "Russell 2000": "Russell 2000",
@@ -585,4 +591,6 @@ export const gamma: Catalog = {
     "Atualizado pela última vez {ago}: a leitura mais recente falhou, então estes números são dessa época.",
   "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
     "Atualizado pela última vez {ago}: nada mais novo foi lido, por feriado ou falha na leitura, então estes números são dessa época.",
+  "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
+    "Altcoins: cadeias ao vivo da Coincall para DOGE, KAS, SOL e XRP, em dólares, com o juro aberto e a volatilidade de marca da própria venue. Gamma é calculado a partir delas com Black-76 como em qualquer outro livro. Lido a cada cinco minutos.",
 };

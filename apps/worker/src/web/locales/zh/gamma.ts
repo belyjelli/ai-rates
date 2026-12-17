@@ -77,6 +77,8 @@ export const gamma: Catalog = {
   Share: "占比",
   "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.":
     "敞口以每 1% 波动的美元计。所选范围外的到期日显示为灰色。Deribit 期权均在 08:00 UTC 到期；最后一小时内的期权不计入。",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.":
+    "敞口以每 1% 波动的美元计。所选范围外的到期日显示为灰色。Coincall 期权均在 08:00 UTC 到期；最后一小时内的期权不计入。",
   "Gamma exposure is how much of the underlying the holders of its options would have to buy or sell to stay hedged for a 1% move in price: each option's gamma times its open interest, per 1% move in the currency the contract pays, added up by strike.":
     "Gamma 敞口是价格每波动 1% 时，期权持有方为保持对冲需要买入或卖出的标的数量：每个期权的 Gamma 乘以其持仓量，以合约结算货币计的每 1% 波动金额，按行权价加总。",
   "Calls count positive and puts negative. That is the standard reading, and an assumption: it takes dealers to be long the calls customers sold them and short the puts customers bought. No exchange publishes who holds which side, so every signed figure here rests on it; where open interest and gamma sit does not.":
@@ -142,6 +144,10 @@ export const gamma: Catalog = {
   Other: "其他",
   Bitcoin: "比特币",
   Ether: "以太坊",
+  Dogecoin: "狗狗币",
+  Kaspa: "Kaspa",
+  Solana: "Solana",
+  XRP: "XRP",
   "S&P 500": "标普 500",
   "Nasdaq-100": "纳斯达克 100",
   "Russell 2000": "罗素 2000",
@@ -568,4 +574,6 @@ export const gamma: Catalog = {
     "自{ago}起未更新：最近一次读取失败，以下数字停留在那时。",
   "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
     "自{ago}起未更新：未读到更新的数据（休市或读取失败），以下数字停留在那时。",
+  "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
+    "山寨币：Coincall 的 DOGE、KAS、SOL 和 XRP 实时期权链，以美元计价，使用该交易所自己的持仓量和标记波动率。与其他所有期权簿一样，Gamma 用 Black-76 计算。每五分钟读取一次。",
 };

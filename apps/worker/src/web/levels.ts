@@ -27,6 +27,7 @@ import {
   type BookTab,
   bookPicker,
   choiceHref,
+  cryptoBook,
   dayLabel,
   freshness,
   leftText,
@@ -205,7 +206,7 @@ const DAY_MS = 86_400_000;
 /** A week's key: Deribit's week (08:00 UTC Friday to Friday) by its Friday, a US week by its Monday. */
 export function weekKey(day: string, source: string): string {
   const d = new Date(`${day}T00:00:00Z`);
-  const back = source === "deribit" ? (d.getUTCDay() - 5 + 7) % 7 : (d.getUTCDay() - 1 + 7) % 7;
+  const back = cryptoBook(source) ? (d.getUTCDay() - 5 + 7) % 7 : (d.getUTCDay() - 1 + 7) % 7;
   return new Date(d.getTime() - back * DAY_MS).toISOString().slice(0, 10);
 }
 
@@ -245,7 +246,7 @@ const weekYears = (r: GammaWallDay) =>
 export function weekEnd(at: number, source: string): number {
   const d = new Date(at);
   const wd = d.getUTCDay();
-  if (source === "deribit") {
+  if (cryptoBook(source)) {
     const friday = Date.UTC(
       d.getUTCFullYear(),
       d.getUTCMonth(),
@@ -759,7 +760,7 @@ const timelineKeys = (keys: string) =>
 function dayName(l: Levels): string {
   if (l.day === null) return tr("the next session");
   const date = dayLabel(new Date(`${l.day}T00:00:00Z`));
-  return l.source === "deribit"
+  return cryptoBook(l.source)
     ? tr("{date}, from 08:00 UTC", { date })
     : tr("{date} session", { date });
 }

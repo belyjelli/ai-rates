@@ -23,6 +23,7 @@ import {
   bookPicker,
   choiceHref,
   creditOf,
+  cryptoBook,
   dayLabel,
   deadNote,
   type ExpiryMeasure,
@@ -215,7 +216,7 @@ function greekChart(
     low: b.low,
     step: b.step,
     spot,
-    unit: exposure.source === "deribit" ? currency : "",
+    unit: cryptoBook(exposure.source) ? currency : "",
     cur: sym,
     slots: b.calls.map((call, i) =>
       b.labels[i]
@@ -318,9 +319,9 @@ function tiles(
     ? `<p class="cvd-big"><span data-u="most">${dayLabel(best.expiry)}</span></p><p class="dim">${tr("{share} of it in that expiry, {left} left", { share: `${Math.round(share * 100)}%`, left: leftText(best.expiry, now) })}</p>`
     : `<p class="cvd-big dim">–</p>`;
   if (greek === "delta") {
-    // Deribit's books read in coins too: the net as the coins it moves like.
+    // Live crypto books read in coins too: the net as the coins it moves like.
     const reading =
-      e.source === "deribit" && e.spot > 0
+      cryptoBook(e.source) && e.spot > 0
         ? tr("≈ {coins} at the spot; what the open options move like, as their buyers hold them", {
             coins: `${Math.round(net / e.spot).toLocaleString("en-US")} ${esc(currency)}`,
           })

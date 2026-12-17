@@ -43,15 +43,15 @@ import {
 
 /**
  * The Rates page's Gamma Exposure tab: options as dealer gamma by strike (collector internal/gamma,
- * migrations 034 and 036), for every book the collector stores -- Deribit's BTC and ETH, Cboe's US
- * chains, and index options from the end-of-day files of HKEX, CFFEX, TAIFEX, JPX, ASX, NSE, BSE and
- * Eurex.
+ * migrations 034 and 036), for every book the collector stores -- Deribit's BTC and ETH, Coincall's
+ * altcoin chains, Cboe's US chains, and index options from the end-of-day files of HKEX, CFFEX,
+ * TAIFEX, JPX, ASX, NSE, BSE and Eurex.
  *
  * WHAT THE NUMBERS ARE. Each option's gamma times its open interest times the forward squared times
  * 1%: what a hedger holding that open interest trades of the underlying for a 1% move, in the currency
  * the contract pays (dollars, or HKD for the Hang Seng, EUR for the Euro Stoxx 50: the row's `unit`).
- * Open interest is the exchange's; IV is Deribit's or Cboe's own, or for an end-of-day file backed
- * out of each strike's settlement price; gamma is Black-76, computed by the collector.
+ * Open interest is the exchange's; IV is Deribit's, Coincall's or Cboe's own, or for an end-of-day
+ * file backed out of each strike's settlement price; gamma is Black-76, computed by the collector.
  *
  * WHAT THEY ASSUME. Calls count positive and puts negative, the standard reading: dealers long the
  * calls customers sold them and short the puts customers bought. No exchange publishes who holds which
@@ -64,7 +64,7 @@ import {
  * exposure, so a next-expiry view is not lost in a ±30% axis and an all-expiry one is not cut off.
  */
 
-/** Older than this, Deribit's figures are late: it is read every five minutes, around the clock. */
+/** Older than this, a live book's figures are late: Deribit and Coincall are read every five minutes, around the clock. */
 export const GAMMA_STALE_MS = 20 * 60_000;
 /** Older than this, Deribit's show none: a crypto book half a day old is not today's positioning. */
 export const GAMMA_REFUSE_MS = 6 * 3600_000;
@@ -91,9 +91,10 @@ export const signedUsd = (usd: number, symbol = "$") =>
   `${usd > 0 ? "+" : ""}${formatUsd(usd, symbol)}`;
 
 /**
- * How each publisher's options are read: "live" around the clock (Deribit), "session" through the US
- * session (Cboe), "daily" from a file published after the close. A publisher the collector adds and
- * this does not know is taken as daily under its own name, the gentlest reading of its age.
+ * How each publisher's options are read: "live" around the clock (Deribit and Coincall), "session"
+ * through the US session (Cboe), "daily" from a file published after the close. A publisher the
+ * collector adds and this does not know is taken as daily under its own name, the gentlest reading of
+ * its age.
  */
 type Cadence = "live" | "session" | "daily";
 type Region = "crypto" | "us" | "chips" | "bio" | "metals" | "asia" | "europe" | "other";
@@ -110,6 +111,7 @@ interface Publisher {
 }
 const PUBLISHERS: Readonly<Record<string, Publisher>> = {
   deribit: { name: "Deribit", region: "crypto", cadence: "live" },
+  coincall: { name: "Coincall", region: "crypto", cadence: "live" },
   cboe: {
     name: "Institutional Partner",
     region: "us",
@@ -169,6 +171,10 @@ const bookRegion = (b: { currency: string; source: string }): Region =>
 const BOOK_NAMES: Readonly<Record<string, string>> = {
   BTC: msg("Bitcoin"),
   ETH: msg("Ether"),
+  DOGE: msg("Dogecoin"),
+  KAS: msg("Kaspa"),
+  SOL: msg("Solana"),
+  XRP: msg("XRP"),
   SPX: msg("S&P 500"),
   NDX: msg("Nasdaq-100"),
   RUT: msg("Russell 2000"),
@@ -282,14 +288,20 @@ const rawName = (currency: string): string => {
   const name = BOOK_NAMES[currency];
   return name ? trMsg(name) : currency;
 };
+/** The crypto books: Deribit's BTC and ETH and Coincall's altcoins. */
+const CRYPTO_BOOKS = new Set(["BTC", "ETH", "DOGE", "KAS", "SOL", "XRP"]);
+
+/** Whether a publisher's book is a live crypto chain with coin-denominated open interest and 08:00 UTC expiries. */
+export const cryptoBook = (source: string): boolean => source === "deribit" || source === "coincall";
+
 /**
  * The option book that prices the same thing as a perp on `base`, or null. Only an exact ticker:
- * BTC and ETH are Deribit's crypto books, every other book is tradfi (NVDA the stock, never an NVDA
- * token), and an ETF never stands in for its commodity -- GLD is not gold's price.
+ * BTC, ETH and the Coincall altcoins are crypto books, every other book is tradfi (NVDA the stock,
+ * never an NVDA token), and an ETF never stands in for its commodity -- GLD is not gold's price.
  */
 export function gammaBookFor(base: string, assetClass: AssetClass): string | null {
   if (!(base in BOOK_NAMES)) return null;
-  return (base === "BTC" || base === "ETH") === (assetClass === "crypto") ? base : null;
+  return CRYPTO_BOOKS.has(base) === (assetClass === "crypto") ? base : null;
 }
 
 /** Every book the site has a name for, as [ticker, name in the page's language], for the search. */
@@ -741,8 +753,8 @@ function gammaChart(data: {
     low: b.low,
     step: b.step,
     spot,
-    // Deribit's open interest reads in coins; a share or an index unit is read by its value instead.
-    unit: exposure.source === "deribit" ? currency : "",
+    // A live crypto book's open interest reads in coins; a share or an index unit is read by its value instead.
+    unit: cryptoBook(exposure.source) ? currency : "",
     cur: sym,
     slots: b.calls.map((call, i) =>
       b.labels[i]
@@ -1036,7 +1048,7 @@ export function expiryChart(
   const payload: ExpirySlots = {
     kind: "gexx",
     cur: sym,
-    coin: exposure.source === "deribit" ? currency : "",
+    coin: cryptoBook(exposure.source) ? currency : "",
     spot,
     slots: expiries.map((x) => [
       `${dayLabel(x.expiry)} ${x.expiry.getUTCFullYear()}`,
@@ -1088,9 +1100,9 @@ function expiryTable(data: {
   const { currency, exposure, expiries, scope, now } = data;
   if (expiries.length === 0) return "";
   const sym = unitSymbol(exposure.unit);
-  // Deribit's open interest is in coins, which a crypto reader counts in; a share or an index unit
-  // says little as a count, so the other books give its value at the spot.
-  const coins = exposure.source === "deribit";
+  // A live crypto book's open interest is in coins, which a crypto reader counts in; a share or an
+  // index unit says little as a count, so the other books give its value at the spot.
+  const coins = cryptoBook(exposure.source);
   const oi = (units: number) =>
     coins ? Math.round(units).toLocaleString("en-US") : formatUsd(units * exposure.spot, sym);
   const total = expiries.reduce(
@@ -1124,9 +1136,13 @@ ${expiryChart(data)}
 </table></div>
 <p class="notes">${
     coins
-      ? tr(
-          "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.",
-        )
+      ? exposure.source === "coincall"
+        ? tr(
+            "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.",
+          )
+        : tr(
+            "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.",
+          )
       : tr(
           "Exposure in {unit} per 1% move; open interest at its value at the spot. Expiries outside the chosen range are dimmed; an option in its last hour is left out.",
           { unit: esc(exposure.unit) },
@@ -1354,6 +1370,8 @@ ${helpPanel(
     "The expected move is the range the options have priced in: one standard deviation is the price times the at-the-money implied volatility times the square root of the days ahead over 365, and the walls sit one and two deviations either side of the spot. The chart draws them for the chosen expiries (30 days ahead for all of them); the mind map under it gives every horizon. They are not support or resistance, only the market's own estimate of how far price may travel.",
   )}</p><p>${tr(
     "Crypto: Deribit's BTC and ETH books, which hold most listed crypto options; Bybit, OKX and Binance list far fewer and are not included. Open interest, mark volatility and each expiry's forward are Deribit's own; gamma is computed from them with Black-76, which reproduces Deribit's own delta and vega. Read every five minutes.",
+  )}</p><p>${tr(
+    "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.",
   )}</p><p>${tr(
     "United States: 15-minute delayed chains for the S&amp;P 500, Nasdaq-100 and Russell 2000 indexes and the most traded ETFs and stocks, with the partner's own volatility and open interest, the spot taken as the forward. Read every 15 minutes through the US session; outside it the figures are the last session's.",
   )}</p><p>${tr(

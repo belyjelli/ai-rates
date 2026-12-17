@@ -83,6 +83,8 @@ export const gamma: Catalog = {
   Share: "สัดส่วน",
   "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.":
     "Exposure เป็นดอลลาร์ต่อการขยับ 1% วันหมดอายุนอกช่วงที่เลือกจะแสดงจางลง ออปชันของ Deribit ทุกตัวหมดอายุเวลา 08:00 UTC ตัวที่อยู่ในชั่วโมงสุดท้ายจะไม่นับ",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.":
+    "Exposure เป็นดอลลาร์ต่อการขยับ 1% วันหมดอายุนอกช่วงที่เลือกจะแสดงจางลง ออปชันของ Coincall ทุกตัวหมดอายุเวลา 08:00 UTC ตัวที่อยู่ในชั่วโมงสุดท้ายจะไม่นับ",
   "Gamma exposure is how much of the underlying the holders of its options would have to buy or sell to stay hedged for a 1% move in price: each option's gamma times its open interest, per 1% move in the currency the contract pays, added up by strike.":
     "Gamma Exposure คือปริมาณสินทรัพย์อ้างอิงที่ผู้ถือออปชันต้องซื้อหรือขายเพื่อคงการเฮดจ์ไว้เมื่อราคาขยับ 1%: Gamma ของแต่ละออปชันคูณ Open Interest ต่อการขยับ 1% ในสกุลเงินที่สัญญาจ่าย แล้วรวมตาม Strike",
   "Calls count positive and puts negative. That is the standard reading, and an assumption: it takes dealers to be long the calls customers sold them and short the puts customers bought. No exchange publishes who holds which side, so every signed figure here rests on it; where open interest and gamma sit does not.":
@@ -149,6 +151,10 @@ export const gamma: Catalog = {
   Other: "อื่น ๆ",
   Bitcoin: "บิตคอยน์",
   Ether: "อีเธอร์",
+  Dogecoin: "Dogecoin",
+  Kaspa: "Kaspa",
+  Solana: "Solana",
+  XRP: "XRP",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "Nasdaq-100",
   "Russell 2000": "Russell 2000",
@@ -577,4 +583,6 @@ export const gamma: Catalog = {
     "ไม่ได้อัปเดตตั้งแต่{ago}: การอ่านครั้งล่าสุดล้มเหลว ตัวเลขเหล่านี้จึงเก่าเท่านั้น",
   "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
     "ไม่ได้อัปเดตตั้งแต่{ago}: ไม่มีข้อมูลใหม่ อาจเป็นวันหยุดหรืออ่านไม่สำเร็จ ตัวเลขเหล่านี้จึงเก่าเท่านั้น",
+  "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
+    "อัลต์คอยน์: Option Chain แบบเรียลไทม์ของ Coincall สำหรับ DOGE, KAS, SOL และ XRP ในสกุลเงินดอลลาร์ พร้อม Open Interest และ Mark Volatility ของกระดานเอง Gamma คำนวณด้วย Black-76 เช่นเดียวกับ Option Book อื่น ๆ อ่านทุกห้านาที",
 };

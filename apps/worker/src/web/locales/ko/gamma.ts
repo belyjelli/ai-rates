@@ -81,6 +81,8 @@ export const gamma: Catalog = {
   Share: "비중",
   "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.":
     "익스포저는 1% 변동당 달러 기준입니다. 선택한 범위 밖의 만기는 흐리게 표시됩니다. Deribit 옵션은 모두 08:00 UTC에 만기되며, 만기 전 마지막 1시간 안의 옵션은 제외합니다.",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.":
+    "익스포저는 1% 변동당 달러 기준입니다. 선택한 범위 밖의 만기는 흐리게 표시됩니다. Coincall 옵션은 모두 08:00 UTC에 만기되며, 만기 전 마지막 1시간 안의 옵션은 제외합니다.",
   "Gamma exposure is how much of the underlying the holders of its options would have to buy or sell to stay hedged for a 1% move in price: each option's gamma times its open interest, per 1% move in the currency the contract pays, added up by strike.":
     "감마 익스포저는 가격이 1% 움직일 때 옵션 보유자가 헤지를 유지하려면 기초자산을 얼마나 사거나 팔아야 하는지를 나타냅니다: 각 옵션의 감마에 미결제약정을 곱해 계약의 결제 통화로 1% 변동당 금액을 구하고, 행사가별로 합산한 값입니다.",
   "Calls count positive and puts negative. That is the standard reading, and an assumption: it takes dealers to be long the calls customers sold them and short the puts customers bought. No exchange publishes who holds which side, so every signed figure here rests on it; where open interest and gamma sit does not.":
@@ -147,6 +149,10 @@ export const gamma: Catalog = {
   Other: "기타",
   Bitcoin: "비트코인",
   Ether: "이더리움",
+  Dogecoin: "도지코인",
+  Kaspa: "카스파",
+  Solana: "솔라나",
+  XRP: "XRP",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "나스닥 100",
   "Russell 2000": "러셀 2000",
@@ -574,4 +580,6 @@ export const gamma: Catalog = {
     "{ago} 이후 업데이트되지 않음: 최근 읽기에 실패해 아래 수치는 그 시점의 것입니다.",
   "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
     "{ago} 이후 업데이트되지 않음: 휴장 또는 읽기 실패로 더 새로운 데이터를 읽지 못해 아래 수치는 그 시점의 것입니다.",
+  "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
+    "알트코인: Coincall의 DOGE, KAS, SOL, XRP 실시간 옵션 체인입니다. 달러로 표시되며 거래소 자체의 미결제약정과 마크 변동성을 사용합니다. Gamma는 다른 모든 북과 마찬가지로 Black-76으로 계산합니다. 5분마다 읽습니다.",
 };

@@ -553,6 +553,16 @@ describe("book picker", () => {
     expect(zh).toContain("<b>FCX</b><small>自由港麦克莫兰</small>");
   });
 
+  test("Coincall's altcoin books sit under Crypto, named and live", () => {
+    const books = [book("SOL", "coincall", "USD"), book("ETH", "deribit", "USD")];
+    const html = panel(gammaData({ books }));
+    const at = (text: string) => html.indexOf(text);
+    expect(html).toContain('<p class="wh-pick-group">Crypto <span class="dim">2</span></p>');
+    expect(at("gex=ETH#gamma")).toBeLessThan(at("gex=SOL#gamma"));
+    expect(html).toContain("<b>SOL</b><small>Solana</small>");
+    expect(html).toContain('<span class="gx-pick-when dim">Coincall · 3m ago</span>');
+  });
+
   test("an unknown publisher's book goes under Other, and an order holds without a name", () => {
     const sorted = sortBooks([
       book("NEW", "sgx", "SGD"),
@@ -719,6 +729,9 @@ describe("other publishers", () => {
     expect(freshness("deribit", ago(GAMMA_STALE_MS - 1), NOW)).toBe("fresh");
     expect(freshness("deribit", ago(GAMMA_STALE_MS + 1), NOW)).toBe("late");
     expect(freshness("deribit", ago(GAMMA_REFUSE_MS + 1), NOW)).toBe("dead");
+    expect(freshness("coincall", ago(GAMMA_STALE_MS - 1), NOW)).toBe("fresh");
+    expect(freshness("coincall", ago(GAMMA_STALE_MS + 1), NOW)).toBe("late");
+    expect(freshness("coincall", ago(GAMMA_REFUSE_MS + 1), NOW)).toBe("dead");
     // NOW is a Thursday at 14:30 UTC, the session's first core minute.
     expect(freshness("cboe", ago(GAMMA_SESSION_STALE_MS + 1), NOW)).toBe("late");
     const saturday = Date.parse("2026-10-17T15:00:00Z");

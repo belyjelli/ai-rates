@@ -86,6 +86,8 @@ export const gamma: Catalog = {
   Share: "比率",
   "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Deribit option expires at 08:00 UTC; one in its last hour is left out.":
     "エクスポージャーは1%変動あたりのドル額です。選択範囲外の満期は薄く表示します。Deribit のオプションはすべて 08:00 UTC に満期を迎え、最後の1時間に入ったものは除外しています。",
+  "Exposure in dollars per 1% move. Expiries outside the chosen range are dimmed. Every Coincall option expires at 08:00 UTC; one in its last hour is left out.":
+    "エクスポージャーは1%変動あたりのドル額です。選択範囲外の満期は薄く表示します。Coincall のオプションはすべて 08:00 UTC に満期を迎え、最後の1時間に入ったものは除外しています。",
   "Gamma exposure is how much of the underlying the holders of its options would have to buy or sell to stay hedged for a 1% move in price: each option's gamma times its open interest, per 1% move in the currency the contract pays, added up by strike.":
     "ガンマエクスポージャーとは、価格が1%動いたときに、オプションの保有者がヘッジを保つために売買しなければならない原資産の量です：各オプションのガンマに建玉を掛け、契約の決済通貨での1%変動あたりの額にして、行使価格ごとに合計したものです。",
   "Calls count positive and puts negative. That is the standard reading, and an assumption: it takes dealers to be long the calls customers sold them and short the puts customers bought. No exchange publishes who holds which side, so every signed figure here rests on it; where open interest and gamma sit does not.":
@@ -153,6 +155,10 @@ export const gamma: Catalog = {
   Other: "その他",
   Bitcoin: "ビットコイン",
   Ether: "イーサリアム",
+  Dogecoin: "ドージコイン",
+  Kaspa: "Kaspa",
+  Solana: "ソラナ",
+  XRP: "XRP",
   "S&P 500": "S&P 500",
   "Nasdaq-100": "ナスダック100",
   "Russell 2000": "ラッセル2000",
@@ -584,4 +590,6 @@ export const gamma: Catalog = {
     "{ago}から更新されていません：最新の取得に失敗したため、数値はその時点のものです。",
   "Not updated since {ago}: nothing newer has been read, a holiday or a failed read, so these figures are that old.":
     "{ago}から更新されていません：新しいデータを取得できていないため（休場または取得失敗）、数値はその時点のものです。",
+  "Altcoins: Coincall's live chains for DOGE, KAS, SOL and XRP, in dollars, with the venue's own open interest and mark volatility. Gamma is computed from them with Black-76 like every other book. Read every five minutes.":
+    "アルトコイン：Coincall の DOGE、KAS、SOL、XRP のリアルタイム・オプション・チェーン。米ドル建てで、取引所自身の未決済建玉とマーク・ボラティリティを使用。Gamma は他のすべてのブックと同様に Black-76 で計算。5 分ごとに読み込み。",
 };
