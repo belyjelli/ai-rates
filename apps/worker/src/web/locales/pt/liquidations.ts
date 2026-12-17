@@ -703,4 +703,10 @@ export const liquidations: Catalog = {
     "Preço de {asset} e média de 50 horas nos últimos 7 dias",
   "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
     "O preço são os fechamentos do mercado mais negociado na semana; a média tracejada é a EMA de 50 horas usada pela leitura de esticamento, e as linhas laranja são os maiores níveis de liquidação da tabela abaixo.",
+  "Monthly cross-asset returns": "Retornos mensais entre ativos",
+  "The monthly cross-asset returns could not be read right now.":
+    "Não foi possível ler os retornos mensais entre ativos agora.",
+  "No monthly price history is collected yet.": "Ainda não há histórico mensal de preços coletado.",
+  "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
+    "Variação mensal de preço no mercado mais profundo de cada ativo nos últimos seis meses; o mês atual é do início do mês até agora. Azul é alta e vermelho é queda.",
 };

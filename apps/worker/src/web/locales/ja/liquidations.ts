@@ -688,4 +688,10 @@ export const liquidations: Catalog = {
   "{asset} price and 50-hour average over the last 7 days": "{asset} の直近7日間の価格と50時間平均",
   "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
     "価格は今週最も取引が多い市場のクローズ値です。破線の平均はストレッチ指標が使う50時間EMA、オレンジの線は下の表の最も重い清算水準です。",
+  "Monthly cross-asset returns": "月次クロスアセットリターン",
+  "The monthly cross-asset returns could not be read right now.":
+    "月次クロスアセットリターンを現在読み込めません。",
+  "No monthly price history is collected yet.": "月次の価格履歴はまだ収集されていません。",
+  "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
+    "各資産の最も深い市場における直近6か月の月次価格変動。当月は月初からの累計です。青は上昇、赤は下落です。",
 };

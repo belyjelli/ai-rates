@@ -209,6 +209,7 @@ function fakeData(overrides: Partial<DataSource> = {}) {
     liquidationHistory: async () => [],
     openInterestByAsset: async () => [],
     defiYields: async () => ({ protocols: [], pools: [], risk: [] }),
+    monthlyReturns: async () => ({ months: [], assets: [] }),
     recentCascades: async () => [],
     traderHoldings: async () => [],
     liquidationCascades: async () => ({ per_minute: 0, minutes: [] }),
@@ -2717,6 +2718,13 @@ describe("pages", () => {
       liquidationMap: async () => liqMap(),
       liquidationAsset: async () => liqAsset(),
       assetBars: async () => weekOfCloses(),
+      monthlyReturns: async () => ({
+        months: ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"],
+        assets: [
+          { base: "BTC", asset_class: "crypto", returns: [0.1, -0.2, 0.05, null, 0.03, 0.01] },
+          { base: "ETH", asset_class: "crypto", returns: [-0.05, 0.12, 0.2, 0.01, -0.03, 0.02] },
+        ],
+      }),
     });
     const html = await (await get("/liquidations/ETH", data)).text();
 
@@ -2737,6 +2745,12 @@ describe("pages", () => {
     expect(odds).toContain("50h average");
     expect(odds).toContain('class="lq-odds-level"');
     expect(odds).toContain('class="fchart-line long"');
+    // The monthly cross-asset heatmap sits below the odds table, with the page asset marked.
+    expect(odds).toContain("Monthly cross-asset returns");
+    expect(odds).toContain("lq-monthly");
+    expect(odds).toContain('<tr class="on"><th class="asset" scope="row"><b>ETH</b></th>');
+    expect(odds).toContain("+12.0%");
+    expect(odds).toContain("−20.0%");
     // No theory has passed its test, so the direction row is exactly even at every horizon.
     const row = odds.split("Closes higher than now")[1].split("</tr>")[0];
     expect(row.split("50%").length - 1).toBe(4);

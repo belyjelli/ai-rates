@@ -666,4 +666,9 @@ export const liquidations: Catalog = {
   "{asset} price and 50-hour average over the last 7 days": "{asset} 最近 7 天价格与 50 小时均值",
   "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
     "价格是本周最活跃市场的最新区间收盘价；灰色虚线是拉伸读数使用的 50 小时 EMA，橙色线是下方表格中最重的强平价位。",
+  "Monthly cross-asset returns": "月度跨资产回报",
+  "The monthly cross-asset returns could not be read right now.": "暂时无法读取月度跨资产回报。",
+  "No monthly price history is collected yet.": "尚未采集到月度价格历史。",
+  "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
+    "每个资产最深市场最近六个月的月度价格变化；当月为月初至今。蓝色为上涨，红色为下跌。",
 };

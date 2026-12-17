@@ -679,4 +679,10 @@ export const liquidations: Catalog = {
   "{asset} price and 50-hour average over the last 7 days": "{asset} 최근 7일 가격과 50시간 평균",
   "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
     "가격은 이번 주 가장 활발한 시장의 종가입니다. 점선 평균은 스트레치 지표가 쓰는 50시간 EMA이고, 주황색 선은 아래 표의 가장 큰 청산 레벨입니다.",
+  "Monthly cross-asset returns": "월간 자산 간 수익률",
+  "The monthly cross-asset returns could not be read right now.":
+    "지금은 월간 자산 간 수익률을 읽을 수 없습니다.",
+  "No monthly price history is collected yet.": "월간 가격 이력이 아직 수집되지 않았습니다.",
+  "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
+    "각 자산의 가장 깊은 시장에서 최근 6개월의 월간 가격 변화입니다. 현재 월은 월초 이후 누적입니다. 파란색은 상승, 빨간색은 하락입니다.",
 };

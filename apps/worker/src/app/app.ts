@@ -966,6 +966,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         assetMap,
         oddsBars,
         oddsMarkets,
+        monthly,
         whales,
         whaleSummary,
         largest,
@@ -1004,6 +1005,11 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
               .catch(() => [])
           : [],
         wantsOdds && wanted ? deps.data.asset(wanted.asset, wanted.assetClass).catch(() => []) : [],
+        wantsOdds && wanted
+          ? deps.data
+              .monthlyReturns({ base: wanted.asset, assetClass: wanted.assetClass })
+              .catch(() => null)
+          : undefined,
         wantsWhales && wanted
           ? deps.data
               .whalePositions({ base: wanted.asset, assetClass: wanted.assetClass })
@@ -1149,6 +1155,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
                     now,
                   })
                 : null,
+        monthly: wanted === null ? null : !wantsOdds ? undefined : monthly,
         whales: wanted === null ? null : whales,
         whaleSummary: wanted === null ? null : whaleSummary,
         largest,

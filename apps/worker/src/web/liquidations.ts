@@ -15,6 +15,7 @@ import type {
   LiquidationEvent,
   LiquidationMap,
   LiquidationTotals,
+  MonthlyReturns,
   Overview,
   PositioningPoint,
   PositioningVenue,
@@ -1629,7 +1630,9 @@ function oddsBody(view: LiquidationView): string | null {
   }
   return outlookPanel({
     label: assetName(asset, view.assetMap.asset_class ?? "crypto"),
+    asset,
     outlook: view.outlook,
+    monthly: view.monthly,
     window: params.window,
     picker: assetPicker(state, map.every, asset, "#odds"),
   });
@@ -2474,6 +2477,8 @@ export interface LiquidationView {
   positioning?: PositioningVenue[] | null;
   /** The Odds tab's model; null when there is too little history, undefined when not read. */
   outlook?: Outlook | null;
+  /** The Odds tab's monthly cross-asset returns; null when the read failed, undefined when skipped. */
+  monthly?: MonthlyReturns | null;
   /**
    * The whale map's Hyperliquid positions in the asset, $100k and up; null when the read failed,
    * undefined when this render skipped it (the tab then loads itself).

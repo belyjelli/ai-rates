@@ -680,4 +680,10 @@ export const liquidations: Catalog = {
     "ราคา {asset} และค่าเฉลี่ย 50 ชั่วโมงในช่วง 7 วันล่าสุด",
   "Price is the busiest polled market's closes over the week; the dashed average is the 50-hour EMA the stretch reading uses, and the orange lines are the heaviest forced-close levels from the table below.":
     "ราคาคือราคาปิดของตลาดที่มีการซื้อขายมากที่สุดในสัปดาห์ เส้นประคือ EMA 50 ชั่วโมงที่ใช้ในการอ่านค่าการยืดตัว และเส้นสีส้มคือระดับการชำระบัญชีที่หนักที่สุดในตารางด้านล่าง",
+  "Monthly cross-asset returns": "ผลตอบแทนรายเดือนข้ามสินทรัพย์",
+  "The monthly cross-asset returns could not be read right now.":
+    "ไม่สามารถอ่านผลตอบแทนรายเดือนข้ามสินทรัพย์ได้ในขณะนี้",
+  "No monthly price history is collected yet.": "ยังไม่ได้เก็บประวัติราคารายเดือน",
+  "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
+    "การเปลี่ยนแปลงราคารายเดือนในตลาดที่ลึกที่สุดของแต่ละสินทรัพย์ในช่วงหกเดือนล่าสุด เดือนปัจจุบันนับจากต้นเดือน สีน้ำเงินคือกำไร สีแดงคือขาดทุน",
 };

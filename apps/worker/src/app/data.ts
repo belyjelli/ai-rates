@@ -975,6 +975,17 @@ export interface DefiYields {
   risk: DefiMarketRiskRow[];
 }
 
+/**
+ * Monthly cross-asset returns for the Odds tab's heatmap: the top assets by open interest plus the
+ * page's asset, each month's price change from that asset's deepest market (market_price_hourly).
+ * `months` is oldest first ("YYYY-MM"), and each asset's `returns` lines up with it; null means
+ * the asset had no hourly price in that month.
+ */
+export interface MonthlyReturns {
+  months: string[];
+  assets: { base: string; asset_class: AssetClass; returns: (number | null)[] }[];
+}
+
 export interface LargestLiquidationsOptions {
   windowHours: number;
   /** One asset, or null for every asset in the window. */
@@ -2025,6 +2036,11 @@ export interface DataSource {
    * Insights member's own member-tab request; the caller gates it.
    */
   defiYields(): Promise<DefiYields>;
+  /**
+   * Monthly cross-asset price returns over the last six calendar months (current month to date),
+   * for the top assets by open interest and the page's asset, for the Odds tab's heatmap.
+   */
+  monthlyReturns(options: { base: string; assetClass: AssetClass | null }): Promise<MonthlyReturns>;
   /**
    * One asset's average liquidation pace over the last week, and the minutes in the window that ran
    * hot against it (app/cascades.ts), for the Cascades tab of /liquidations.
@@ -4532,6 +4548,90 @@ export function createDataSource(
           LIMIT 1000`.catch(() => [] as DefiMarketRiskRow[]),
       ]);
       return { protocols: [...protocols], pools: [...pools], risk: [...risk] };
+    },
+
+    async monthlyReturns({ base, assetClass }) {
+      const sql = connect();
+      const rows = await sql<
+        { base: string; asset_class: AssetClass; month: string | null; ret: number | null }[]
+      >`
+        WITH top_assets AS (
+          SELECT base, asset_class, sum(open_interest_usd)::float8 AS oi
+          FROM market_latest
+          WHERE observed_at > now() - ${FRESH_INTERVAL}::interval
+            AND open_interest_usd > 0
+          GROUP BY base, asset_class
+          ORDER BY oi DESC
+          LIMIT 12
+        ),
+        current AS (
+          SELECT ml.base, ml.asset_class, sum(ml.open_interest_usd)::float8 AS oi
+          FROM market_latest ml
+          WHERE ml.base = ${base}
+            AND (${assetClass}::text IS NULL OR ml.asset_class = ${assetClass}::text)
+            AND ml.observed_at > now() - ${FRESH_INTERVAL}::interval
+          GROUP BY ml.base, ml.asset_class
+          ORDER BY oi DESC NULLS LAST
+          LIMIT 1
+        ),
+        wanted AS (
+          SELECT base, asset_class, oi FROM top_assets
+          UNION ALL
+          SELECT c.base, c.asset_class, c.oi FROM current c
+          WHERE NOT EXISTS (
+            SELECT 1 FROM top_assets t WHERE t.base = c.base AND t.asset_class = c.asset_class
+          )
+        ),
+        anchors AS (
+          SELECT DISTINCT ON (ml.base, ml.asset_class)
+                 ml.base, ml.asset_class, ml.venue_id, ml.venue_symbol, w.oi
+          FROM market_latest ml
+          JOIN wanted w ON w.base = ml.base AND w.asset_class = ml.asset_class
+          WHERE ml.observed_at > now() - ${FRESH_INTERVAL}::interval
+            AND coalesce(ml.mark_price, ml.index_price) > 0
+          ORDER BY ml.base, ml.asset_class, ml.open_interest_usd DESC NULLS LAST, ml.venue_id
+        ),
+        months AS (
+          SELECT a.base, a.asset_class,
+                 to_char(date_trunc('month', h.hour, 'UTC'), 'YYYY-MM') AS month,
+                 (array_agg(coalesce(h.mark_last, h.index_last) ORDER BY h.hour ASC))[1] AS first_px,
+                 (array_agg(coalesce(h.mark_last, h.index_last) ORDER BY h.hour DESC))[1] AS last_px
+          FROM anchors a
+          JOIN market_price_hourly h
+            ON h.venue_id = a.venue_id AND h.venue_symbol = a.venue_symbol
+          WHERE h.hour >= date_trunc('month', now() AT TIME ZONE 'UTC') - interval '5 months'
+            AND coalesce(h.mark_last, h.index_last) > 0
+          GROUP BY a.base, a.asset_class, 3
+        )
+        SELECT a.base, a.asset_class, m.month,
+               CASE WHEN m.first_px > 0 THEN (m.last_px / m.first_px - 1)::float8 ELSE NULL END AS ret
+        FROM anchors a
+        LEFT JOIN months m ON m.base = a.base AND m.asset_class = a.asset_class
+        ORDER BY a.oi DESC NULLS LAST, a.base, a.asset_class, m.month`;
+      // Only months the collector actually has hourly prices for: the rollup began in September
+      // 2026, so earlier calendar months would otherwise render as empty columns.
+      const months = [
+        ...new Set(rows.map((row) => row.month).filter((month): month is string => month !== null)),
+      ].sort();
+      const index = new Map(months.map((month, i) => [month, i]));
+      const assets: MonthlyReturns["assets"] = [];
+      const byKey = new Map<string, MonthlyReturns["assets"][number]>();
+      for (const row of rows) {
+        const key = `${row.base}|${row.asset_class}`;
+        let asset = byKey.get(key);
+        if (!asset) {
+          asset = {
+            base: row.base,
+            asset_class: row.asset_class,
+            returns: months.map(() => null),
+          };
+          byKey.set(key, asset);
+          assets.push(asset);
+        }
+        const at = row.month === null ? undefined : index.get(row.month);
+        if (at !== undefined) asset.returns[at] = row.ret;
+      }
+      return { months, assets };
     },
 
     async liquidationCascades({ base, assetClass, windowHours }) {

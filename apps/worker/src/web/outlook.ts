@@ -1,3 +1,4 @@
+import type { MonthlyReturns } from "../app/data";
 import type { LiquidationLevel, Outlook, OutlookTrendPoint, TheoryReading } from "../app/outlook";
 import { esc, formatApr, formatPrice, formatUsd } from "./format";
 import { helpButton, helpPanel } from "./help";
@@ -6,7 +7,8 @@ import { timeTag } from "./localtime";
 
 /** The Odds trend chart's few extra rules; theme variables only (themes.ts). */
 export const ODDS_CSS = `.lq-odds-chart .fchart-plot{height:230px}
-.lq-odds-level{stroke:var(--warn);stroke-width:1;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}`;
+.lq-odds-level{stroke:var(--warn);stroke-width:1;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.lq-monthly td{min-width:58px}.lq-monthly tr.on th.asset{color:var(--accent)}`;
 
 /**
  * The "Odds" tab: how far an asset can plausibly get in 4 hours, 6 hours, a day and a week, and
@@ -222,13 +224,68 @@ function trendChart(label: string, outlook: Outlook): string {
 </figure>`;
 }
 
+/**
+ * The monthly cross-asset heatmap for the Odds tab: rows are the top assets by open interest (plus
+ * the page's asset), columns the last six calendar months, and each cell is that month's price
+ * return on the asset's deepest market. Blue is a gain and red a loss, matching the site's
+ * long/short colours; a blank cell means the collector has no hourly price for that month yet.
+ */
+function monthlyHeatmap(monthly: MonthlyReturns | null | undefined, asset: string | null): string {
+  const heading = `<h3>${tr("Monthly cross-asset returns")}</h3>`;
+  if (monthly === undefined) return "";
+  if (monthly === null) {
+    return `${heading}<p class="empty">${tr("The monthly cross-asset returns could not be read right now.")}</p>`;
+  }
+  if (monthly.months.length === 0 || monthly.assets.length === 0) {
+    return `${heading}<p class="empty">${tr("No monthly price history is collected yet.")}</p>`;
+  }
+  const level = (abs: number) => {
+    if (abs >= 0.5) return 6;
+    if (abs >= 0.35) return 5;
+    if (abs >= 0.2) return 4;
+    if (abs >= 0.1) return 3;
+    if (abs >= 0.05) return 2;
+    if (abs >= 0.02) return 1;
+    return 0;
+  };
+  const cell = (value: number | null) => {
+    if (value === null || !Number.isFinite(value)) {
+      return `<td class="none">–</td>`;
+    }
+    const lvl = level(Math.abs(value));
+    const cls = lvl === 0 ? "hm-z" : value >= 0 ? `lq-l${lvl}` : `lq-s${lvl}`;
+    const text = `${value >= 0 ? "+" : MINUS}${(Math.abs(value) * 100).toFixed(1)}%`;
+    return `<td class="${cls}">${text}</td>`;
+  };
+  const head = monthly.months
+    .map((month) => `<th class="num" scope="col">${esc(month)}</th>`)
+    .join("");
+  const rows = monthly.assets
+    .map((row) => {
+      const on = asset !== null && row.base.toUpperCase() === asset.toUpperCase();
+      const name = on ? `<b>${esc(row.base)}</b>` : esc(row.base);
+      return `<tr${on ? ' class="on"' : ""}><th class="asset" scope="row">${name}</th>${row.returns.map(cell).join("")}</tr>`;
+    })
+    .join("\n");
+  return `${heading}
+<p class="notes">${tr(
+    "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.",
+  )}</p>
+<div class="heat-wrap lq-box"><table class="heat lq lq-monthly">
+<thead><tr><th class="asset" scope="col">${tr("Asset")}</th>${head}</tr></thead>
+<tbody>${rows}</tbody>
+</table></div>`;
+}
+
 export function outlookPanel(data: {
   label: string;
+  asset?: string | null;
   outlook: Outlook | null;
+  monthly?: MonthlyReturns | null;
   window: string;
   picker: string;
 }): string {
-  const { label, outlook, window, picker } = data;
+  const { label, asset = null, outlook, monthly, window, picker } = data;
   const shown = esc(label);
   if (outlook === null) {
     return `<div class="lq-controls">${picker}</div>
@@ -364,6 +421,7 @@ ${helpPanel(
   )}</p>
 ${trendChart(label, outlook)}
 ${table}
+${monthlyHeatmap(monthly, asset)}
 <h3>${tr("What the liquidation theories read now")}</h3>
 ${theoryTable}
 <p class="notes">${tr(
