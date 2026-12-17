@@ -38,7 +38,13 @@ import {
   SHED_REFUSAL,
   staleDesktopChrome,
 } from "./app/load-shed";
-import { handleMentions, readMentionAccess, readMentions } from "./app/mentions";
+import {
+  handleMentions,
+  mentionTickerCandidates,
+  readMentionAccess,
+  readMentions,
+} from "./app/mentions";
+import { handleMentionIngest, writeMentions } from "./app/mentions-ingest";
 import { withOldCopyNotice } from "./app/old-copy";
 import { readPaidAccess } from "./app/paid-access";
 import { canonicalLiquidationQuery, MENTIONS_DAYS } from "./app/params";
@@ -228,6 +234,22 @@ async function handle(
     IncomingRequestCfProperties
   >;
 
+  // Direct mention ingestion (app/mentions-ingest.ts): a trusted agent posts sanitized rows straight
+  // into `mentions`, replacing the collector's old Google Sheet download. Authenticated by a Worker
+  // secret and written through the dedicated write role, before the read-only site routes.
+  const mentionIngest = await handleMentionIngest(request, {
+    token: env.MENTIONS_INGEST_TOKEN,
+    now: Date.now,
+    clientKey: request.headers.get("cf-connecting-ip") ?? "unknown",
+    limit: async (key) => (await env.MENTIONS_INGEST_LIMITER.limit({ key })).success,
+    write: (posts) =>
+      writeMentions(env.MENTIONS_HYPERDRIVE.connectionString, posts, (promise) =>
+        ctx.waitUntil(promise),
+      ),
+    log: console.error,
+  });
+  if (mentionIngest) return mentionIngest;
+
   // The mentions of a charted asset (app/mentions.ts): a signed-in member's own request, answered
   // here ahead of the edge cache and never stored. The spot ETF flows are open to every member; the
   // accounts' posts are read only for a pass with an active paid grant, which is answered where the
@@ -262,7 +284,13 @@ async function handle(
           key: `mentions:${request.headers.get("cf-connecting-ip") ?? "unknown"}`,
         })
       ).success,
-    events: () => readMentions(env.HYPERDRIVE.connectionString, MENTIONS_DAYS * 24, ctx),
+    events: (asset) =>
+      readMentions(
+        env.HYPERDRIVE.connectionString,
+        MENTIONS_DAYS * 24,
+        ctx,
+        mentionTickerCandidates(asset),
+      ),
     etf: (asset) => readEtfFlows(env.HYPERDRIVE.connectionString, asset, ctx),
     now: Date.now,
   });

@@ -104,6 +104,26 @@ export function mentionAsset(ticker: string): string | null {
   return ALIASES[bare] ?? bare;
 }
 
+/**
+ * Every ticker spelling a stored row could carry for one charted asset: the asset itself, the sheet's
+ * aliases that map to it, and the $/# prefixed forms older rows may have. Used to filter in SQL with
+ * the GIN tickers index when the table holds hundreds of thousands of rows.
+ */
+export function mentionTickerCandidates(asset: string): string[] {
+  const wanted = asset.trim().toUpperCase().replace(/^[$#]/, "");
+  if (!wanted) return [];
+  const aliases = Object.entries(ALIASES)
+    .filter(([, target]) => target === wanted)
+    .map(([alias]) => alias);
+  const out = new Set<string>();
+  for (const ticker of [wanted, ...aliases]) {
+    out.add(ticker);
+    out.add(`$${ticker}`);
+    out.add(`#${ticker}`);
+  }
+  return [...out];
+}
+
 /** The events whose post names an asset, in the order given. */
 export function mentionsFor(events: readonly MentionEvent[], asset: string): MentionEvent[] {
   return events.filter((event) => event.tickers.some((ticker) => mentionAsset(ticker) === asset));
@@ -153,9 +173,11 @@ export async function readMentions(
   connection: string,
   hours: number,
   ctx: { waitUntil(promise: Promise<unknown>): void },
+  tickers: readonly string[] = [],
 ): Promise<MentionEvent[]> {
   const db = postgres(connection, { max: 1, fetch_types: false, connect_timeout: 3 });
   try {
+    const tickerList = [...new Set(tickers.filter(Boolean))].join(",");
     const rows = await db<
       {
         id: string;
@@ -170,6 +192,7 @@ export async function readMentions(
              handler, content, url, coalesce(array_to_string(tickers, ','), '') AS tickers
       FROM mentions
       WHERE posted_at > now() - (${hours} || ' hours')::interval
+        AND (${tickerList} = '' OR tickers && string_to_array(${tickerList}, ',')::text[])
       ORDER BY posted_at DESC`;
     return rows.map((row) => ({
       id: row.id,
@@ -206,8 +229,8 @@ interface MentionAccessDeps {
   allowed: (hash: string) => Promise<boolean>;
   /** Whether the pass itself is a current member pass, signed in even without a grant. */
   signedIn: (pass: string) => Promise<boolean>;
-  /** The collector's posts, as far back as the chart reaches. */
-  events: () => Promise<MentionEvent[]>;
+  /** The posts about one asset, as far back as the chart reaches. */
+  events: (asset: string) => Promise<MentionEvent[]>;
   /** The asset's spot ETF flows, which every signed-in member may see. */
   etf: (asset: string) => Promise<EtfFlows | null>;
   /** The clock, so a test can place the ETF days. */
@@ -251,7 +274,7 @@ export async function handleMentions(
     }
     const paid = await deps.allowed(hash);
     // The collector's posts are the paid tier's alone: a free member's request never reads them.
-    const events = paid ? mentionsFor(await deps.events(), asked.asset) : [];
+    const events = paid ? mentionsFor(await deps.events(asked.asset), asked.asset) : [];
     // The ETF tables are the collector's too: a failed read leaves the posts alone.
     const etf =
       asked.assetClass === "crypto"

@@ -4,6 +4,39 @@ This is the durable handoff. The detailed incident report is
 [`reports/postgres-cvd-incident-20261213.md`](reports/postgres-cvd-incident-20261213.md); the off-site
 backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-20261213.md).
 
+## 2026-12-17 · mentions direct ingestion API (deployed)
+
+- **New endpoint:** `POST https://airrates.net/v1/mentions` in the `airrates` Worker, deployed as
+  version `46736847-b9e6-4603-9f59-3fc960e712f8`. It accepts one post or `{ posts: [...] }`, up to
+  1,000 posts / 4 MB per request, and replaces the collector's Google Sheet download entirely.
+- **Security:** bearer token from the Worker Secret `MENTIONS_INGEST_TOKEN` (48 hex chars; local copy
+  at `~/.config/airrates/mentions-ingest.token`, mode 600); constant-time SHA-256 comparison; token
+  never accepted in the URL; missing/short secret fails closed (503); per-IP `MENTIONS_INGEST_LIMITER`
+  120 requests/min; `no-store` responses; strict `Content-Type: application/json`; batch and body
+  caps. A live unauthenticated request returns 401.
+- **Sanitization:** markup/script/style/comments stripped, HTML entities decoded, control and bidi
+  characters removed, whitespace normalized, content capped at 2,000 chars; `@handler` normalized;
+  only `https://x.com|twitter.com/<account>/status/<id>` URLs accepted and canonicalized to `x.com`;
+  tickers upper-cased/deduped ($/# prefix dropped, max 12); times RFC3339 or epoch ms, future beyond
+  5 minutes refused; any invalid post rejects the whole batch with 422 details.
+- **Storage (reused `vaultdeck`, no new database):** existing `public.mentions` table, keeping
+  history (old 35-day prune removed from ingestion; `/data/mentions` still reads the chart's 35-day
+  window). New dedicated Postgres role `airates_mentions` has only SELECT/INSERT/UPDATE/DELETE on
+  `mentions` (verified permission denied on `market_latest`), wired to new Hyperdrive config
+  `airrates-mentions` (`4f8bdd7f7f254b098a3a3e8844109287`, caching disabled) and selector
+  `MENTIONS_HYPERDRIVE`. Bulk upsert is one `jsonb_to_recordset` statement per request; 1,000 rows
+  live-tested in 0.385s and cleaned up.
+- **Read scale:** `readMentions` now filters `tickers && string_to_array(...)` in SQL (GIN index)
+  using `mentionTickerCandidates` (asset + sheet aliases + $/# forms) instead of fetching every
+  post in 35 days and filtering in the Worker.
+- **Old ingestion retired:** collector commit `1c7f81b`'s tree + this dirty build removed the
+  `mentions` job, `internal/mentions`, `SaveMentions`, CLI job key and `MENTIONS_CSV_URL` config;
+  the server `.env` line was removed. Collector deployed and healthy; `collector jobs list` has no
+  mentions job and logs show no further sheet failure. `go test ./...`, `go vet ./...`, ai-rates
+  typecheck, Biome and full `bun test` (1,283 pass, 63 skip, 0 fail) pass.
+- **Token note:** `curl -H "Authorization: Bearer $(cat ~/.config/airrates/mentions-ingest.token)"`
+  and see `/v1/openapi.json` for the documented request/response schema.
+
 ## 2026-12-17 · Rates grouped mega-menu (deployed)
 
 - `ai-rates` `3639020` deployed as version `02d1fc0c-057b-45a4-bccf-ed9d6c1a235e`. The Rates nav item
@@ -46,7 +79,8 @@ backup plan is [`reports/offsite-backup-20261213.md`](reports/offsite-backup-202
   → Managed Challenge. Also open: covering index on `liquidations`
   `INCLUDE (notional_usd, side)`; the collector's `lighter positions` 23002 retry every 1.6 s;
   `velocity` stale since 2026-12-16 14:26 UTC; hyperliquid liquidations 403 (`today_needs_build`);
-  bluefin returning no book; the mentions sheet 18 MB over the 4 MB read limit. Drop
+  bluefin returning no book (retired in collector `1c7f81b`); the mentions sheet job was replaced
+  by the direct ingestion API above on 2026-12-17. Drop
   `public.collector_runs_852_backup_20261217` when satisfied.
 
 ## 2026-12-16 · GEO access and offer visibility (deployed)

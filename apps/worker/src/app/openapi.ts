@@ -275,13 +275,73 @@ export function openApiSpec(): Record<string, unknown> {
       },
     };
   }
+  paths["/v1/mentions"] = {
+    post: {
+      summary: "Ingest market-account posts directly (write).",
+      description:
+        "Bearer-token-authenticated write endpoint replacing the old Google Sheet job. Accepts one post object or {posts:[...]}, up to 1,000 posts and 4 MB per request. Content is sanitized (markup stripped, control/bidi characters removed, whitespace normalized, capped at 2,000 characters) and validated before a bulk upsert; any invalid post rejects the whole batch with 422. The token is the MENTIONS_INGEST_TOKEN secret, never a member API key.",
+      security: [{ mentionsIngest: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              properties: {
+                posts: {
+                  type: "array",
+                  maxItems: 1000,
+                  items: {
+                    type: "object",
+                    required: ["handler", "content", "posted_at", "tickers"],
+                    properties: {
+                      handler: { type: "string", description: "X account, e.g. @WatcherGuru." },
+                      content: { type: "string", description: "Post text; sanitized on ingest." },
+                      posted_at: {
+                        type: "string",
+                        description:
+                          "RFC3339 timestamp (or integer epoch milliseconds) when the post was published.",
+                      },
+                      url: {
+                        type: "string",
+                        description: "Optional https://x.com/<account>/status/<id> URL.",
+                      },
+                      tickers: {
+                        type: "array",
+                        items: { type: "string" },
+                        description: "Asset symbols, e.g. BTC, GOLD (max 12).",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        "200": {
+          description: "Rows sanitized, validated and upserted.",
+          content: { "application/json": { schema: { type: "object" } } },
+        },
+        "400": { description: "Malformed JSON." },
+        "401": { description: "Missing or invalid bearer token." },
+        "405": { description: "Method not allowed; use POST." },
+        "413": { description: "Body exceeds 4 MB." },
+        "415": { description: "Content-Type must be application/json." },
+        "422": { description: "Validation failed; details name each index and field." },
+        "429": { description: "Rate limit reached. Wait for Retry-After." },
+        "503": { description: "Ingestion not configured or storage unavailable." },
+      },
+    },
+  };
   return {
     openapi: "3.1.0",
     info: {
       title: "airrates API",
       version: "1",
       description:
-        "Read-only funding-rate and market data across perpetual-futures exchanges. The public view is free; bulk access to liquidations, funding rates, taker flow and arbitrage takes a key. The free plan includes two keys; the API plan raises the limit. Please credit and link https://airrates.net when you reuse it.",
+        "Funding-rate and market data across perpetual-futures exchanges, with a read-only public view and authenticated write ingestion for market-account mentions. The public view is free; bulk access to liquidations, funding rates, taker flow and arbitrage takes a key. The free plan includes two keys; the API plan raises the limit. Please credit and link https://airrates.net when you reuse it.",
     },
     servers: [{ url: SITE_ORIGIN }],
     components: {
@@ -291,6 +351,12 @@ export function openApiSpec(): Record<string, unknown> {
           scheme: "bearer",
           description:
             "A plk_live_ or plk_test_ key from https://member.airrates.net/member/workers. Anonymous callers get 60 requests a minute per address; a free key 120; the API plan 600.",
+        },
+        mentionsIngest: {
+          type: "http",
+          scheme: "bearer",
+          description:
+            "The MENTIONS_INGEST_TOKEN secret, sent as Authorization: Bearer <token>. Not a member API key.",
         },
       },
     },

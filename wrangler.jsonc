@@ -50,6 +50,13 @@
       "name": "LIQUIDATION_COLD_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 2, "period": 60 }
+    },
+    // Direct mentions ingestion (POST /v1/mentions). One request carries up to 1,000 posts, so 120 a
+    // minute per location loads 400k rows in a few minutes while bounding a stolen-token writer.
+    {
+      "name": "MENTIONS_INGEST_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 120, "period": 60 }
     }
   ],
   // Page views by source and page, counted in index.ts ahead of the edge cache (app/visits.ts). No
@@ -68,7 +75,10 @@
     // The dedicated membership database (members + settled_insights), read through its restricted
     // role. The read-only market role above stays the default for market data; this binding is used
     // only for live-pass checks, cascades, the public study and the paid insights endpoint.
-    { "binding": "MEMBERSHIP_HYPERDRIVE", "id": "3923d496f7a646559f74397d2f09b19b" }
+    { "binding": "MEMBERSHIP_HYPERDRIVE", "id": "3923d496f7a646559f74397d2f09b19b" },
+    // Dedicated write role `airates_mentions` with INSERT/UPDATE/DELETE/SELECT on `mentions` only;
+    // used by POST /v1/mentions (app/mentions-ingest.ts). Caching is disabled on the config.
+    { "binding": "MENTIONS_HYPERDRIVE", "id": "4f8bdd7f7f254b098a3a3e8844109287" }
   ],
   // Placement OFF on purpose: the Worker runs beside the reader. Tried 2026-10-11 in AWS's Hong Kong
   // region, beside the database (2aaa52a): uncached pages from Bangkok went from 1.5-4.3 s to about

@@ -4,12 +4,14 @@
 interface __BaseEnv_Env {
 	HYPERDRIVE: Hyperdrive;
 	MEMBERSHIP_HYPERDRIVE: Hyperdrive;
+	MENTIONS_HYPERDRIVE: Hyperdrive;
 	ANAL: AnalyticsEngineDataset;
 	SERVICE_LOAD: AnalyticsEngineDataset;
 	CRAWLER: AnalyticsEngineDataset;
 	BACKTEST_LIMITER: RateLimit;
 	COLD_RENDER_LIMITER: RateLimit;
 	LIQUIDATION_COLD_LIMITER: RateLimit;
+	MENTIONS_INGEST_LIMITER: RateLimit;
 	PROBE: DurableObjectNamespace<import("./apps/worker/src/index").ProbeDO>;
 	REFERRALS: DurableObjectNamespace<import("./apps/worker/src/index").ReferralStoreDO>;
 	PINS: DurableObjectNamespace<import("./apps/worker/src/index").PinStoreDO>;
@@ -23,6 +25,8 @@ interface __BaseEnv_Env {
 	// Unset means API calls are not reported.
 	GA_API_SECRET?: string;
 	PREDICT_FUN_API_KEY?: string;
+	// Bearer token for POST /v1/mentions (app/mentions-ingest.ts). Secret; unset or short refuses all.
+	MENTIONS_INGEST_TOKEN?: string;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

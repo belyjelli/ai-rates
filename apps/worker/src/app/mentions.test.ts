@@ -7,6 +7,7 @@ import {
   type MentionEvent,
   mentionAsset,
   mentionsFor,
+  mentionTickerCandidates,
   safeMentionUrl,
   timelineEntries,
 } from "./mentions";
@@ -39,6 +40,14 @@ describe("the asset aliases", () => {
     expect(mentionsFor(events, "BTC").map((e) => e.id)).toEqual(["1"]);
     expect(mentionsFor(events, "CL").map((e) => e.id)).toEqual(["2"]);
     expect(mentionsFor(events, "XAU")).toEqual([]);
+  });
+
+  test("name every stored ticker spelling the SQL filter should match", () => {
+    expect(mentionTickerCandidates("xau").sort()).toEqual(
+      ["#GOLD", "#XAU", "$GOLD", "$XAU", "GOLD", "XAU"].sort(),
+    );
+    expect(mentionTickerCandidates("SPX")).toContain("SP500");
+    expect(mentionTickerCandidates("")).toEqual([]);
   });
 });
 
