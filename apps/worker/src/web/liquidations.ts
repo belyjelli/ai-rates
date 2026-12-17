@@ -500,10 +500,36 @@ const LQ_SWAP_SCRIPT = `(() => {
     const link = event.target.closest("a[data-lq-swap]");
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // The header asset picker stays put while panels swap: keep the current tab, update the
+    // summary to the picked asset, and close the dropdown.
+    const picker = link.closest("[data-lq-global]");
+    let tab = link.dataset.lqSwap;
+    let href = link.href;
+    if (picker) {
+      const active = document.querySelector('[data-tabs="liq"] [data-tab].active');
+      if (active && panelOf(active.getAttribute("data-tab"))) {
+        tab = active.getAttribute("data-tab");
+        const next = new URL(href);
+        next.hash = "#" + tab;
+        href = next.toString();
+      }
+      const sym = picker.querySelector(".wh-pick-btn b");
+      const linkSym = link.querySelector(".wh-pick-sym");
+      if (sym && linkSym) sym.innerHTML = linkSym.innerHTML;
+      const usd = picker.querySelector('.wh-pick-btn [data-u="usd"]');
+      const linkUsd = link.querySelector('[data-u="usd"]');
+      if (usd && linkUsd) usd.textContent = linkUsd.textContent;
+      picker.removeAttribute("open");
+      for (const a of picker.querySelectorAll("a.wh-pick-row")) {
+        const on = a === link;
+        a.classList.toggle("on", on);
+        if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      }
+    }
     // A lit single choice is already showing; a lit venue is a toggle and still acts, unless it is "all".
-    if (busy || (link.classList.contains("on") && (!link.dataset.lqVenue || link.dataset.lqVenue === "all"))) return;
+    if (busy || (!picker && link.classList.contains("on") && (!link.dataset.lqVenue || link.dataset.lqVenue === "all"))) return;
     mark(link);
-    load(link.dataset.lqSwap, link.href, true);
+    load(tab, href, true);
   });
   addEventListener("popstate", () => {
     if (!/^\\/(?:[a-z]{2}\\/)?liquidations(?:\\/|$)/.test(location.pathname)) { location.reload(); return; }
@@ -931,7 +957,7 @@ function assetPicker(
     : current === null
       ? `<b>${tr("All assets")}</b>`
       : `<b>${esc(current)}</b>`;
-  return `<details class="wh-pick lq-pick">
+  return `<details class="wh-pick lq-pick" data-lq-global>
 <summary class="wh-pick-btn" aria-label="${esc(tr("Pick an asset"))}">${summary}<span class="wh-pick-more dim">${tr("{n} assets", { n: every.length })}</span></summary>
 <div class="wh-pick-panel">
 <input class="wh-pick-q" type="search" placeholder="${esc(tr("Filter assets"))}" aria-label="${esc(tr("Filter assets"))}" autocomplete="off" hidden>
@@ -1634,7 +1660,7 @@ function oddsBody(view: LiquidationView): string | null {
     outlook: view.outlook,
     monthly: view.monthly,
     window: params.window,
-    picker: assetPicker(state, map.every, asset, "#odds"),
+    picker: "",
   });
 }
 
@@ -2378,12 +2404,11 @@ function largestPanel(view: LiquidationView, list: readonly LiquidationEvent[] |
           )
           .join("")}</nav>`
       : "";
-  // Every asset, or one: the picker moves to an asset's page, and from one "all assets" comes back.
-  const scope = `${assetPicker(state, map.every, scoped, "#largest")}${
+  // Every asset, or one: the header picker moves to an asset's page, and from one "all assets" comes back.
+  const scope =
     scoped === null
       ? ""
-      : `<nav class="tf" aria-label="${tr("Assets")}">${swap(controlHref(state, { asset: null }, "#largest"), false, tr("All assets"))}</nav>`
-  }`;
+      : `<nav class="tf" aria-label="${tr("Assets")}">${swap(controlHref(state, { asset: null }, "#largest"), false, tr("All assets"))}</nav>`;
   const feeds = map.totals.map((total) => total.venue_id);
   const controls = `<div class="lq-controls">${scope}${orderStrip}${floorStrip}${venueStrip(state, feeds, "largest")}</div>`;
 
@@ -2635,7 +2660,7 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
           ? `<a class="on" href="${href}" aria-current="page" data-lq-swap="history">${span}d</a>`
           : `<a href="${href}" data-lq-swap="history">${span}d</a>`;
       }).join("")}</nav>`,
-      picker: assetPicker(state, map.every, asset, "#history"),
+      picker: "",
       params,
       now,
     });
@@ -2654,7 +2679,7 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
       assetClass,
       window: params.window,
       widerHref: controlHref(state, { window: "7d" }, "#cascades"),
-      picker: assetPicker(state, map.every, asset, "#cascades"),
+      picker: "",
     });
   }
 
@@ -2673,7 +2698,7 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
       list: assetParams.wlist,
       band: assetParams.wband,
       listHref: (list) => esc(controlHref(state, { wlist: list }, "#whales")),
-      picker: assetPicker(state, map.every, asset, "#whales"),
+      picker: "",
       floorStrip: `<nav class="tf" aria-label="${tr("Position size")}">${(
         Object.keys(WHALE_FLOORS) as WhaleFloor[]
       )
@@ -2721,7 +2746,7 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
       map: view.assetMap,
       params: { ...assetParams, venue: params.venue },
       bandStrip,
-      picker: assetPicker(state, map.every, asset, "#price"),
+      picker: "",
       now,
     });
   }
@@ -2736,7 +2761,7 @@ function tabBody(view: LiquidationView, id: LiquidationTab): string | null {
     map: view.assetMap,
     params,
     positioning: view.positioning,
-    picker: assetPicker(state, map.every, asset, "#sides"),
+    picker: "",
     pendingStrip: `<nav class="tf" aria-label="${tr("Pending")}">${[true, false]
       .map((on) => {
         const href = esc(controlHref(state, { pending: on }, "#sides"));
@@ -3049,7 +3074,7 @@ ${body ?? lazyPanel(data, id)}
         : "/liquidations",
     overview,
     now,
-    body: `${helpHeading(
+    body: `<div class="lq-head">${helpHeading(
       "h1",
       tr("Liquidations"),
       "liq",
@@ -3074,7 +3099,7 @@ ${body ?? lazyPanel(data, id)}
                   { venues: feedNames, count: feeds.length },
                 )
       }</p>`,
-    )}
+    )}${assetPicker(state, map.every, asset, "")}</div>
 ${liquidationsAgentBrief(data)}
 ${liquidationBrief(data)}
 <section id="liquidation-entry" class="lq-featured">${asset ? `<a href="#cascades" data-replay-entry="liquidations">${tr("Cascade replay")} <span aria-hidden="true">→</span></a>` : ""}<a href="/alerts">${tr("Telegram alerts")}</a></section>
@@ -3113,6 +3138,8 @@ ${mapFootnote({ map, params, now })}
 <style>${MEMBER_TAB_CSS}${DEFI_CSS}${ODDS_CSS}
 ${TRADER_CSS}
 ${WM_BAND_CSS}
+.lq-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 4px}
+.lq-head h1{margin:0}
 .lq-featured{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:10px 0}
 .lq-featured a:first-child{font-weight:700;border:1px solid var(--rule);padding:7px 10px;color:var(--accent)}
 .lq-featured a:first-child:hover{border-color:var(--accent)}

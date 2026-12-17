@@ -2311,7 +2311,6 @@ describe("pages", () => {
       expect(html).toContain(
         '<p class="cvd-big cvd-up">+2.2%</p><p class="dim"><span class="lq-ink-l">higher in 1 of 1</span>',
       );
-      expect(html).toContain('data-lq-swap="cascades"');
       expect(html).toContain(`/liquidations/ETH?window=24h#cascades/${at(300).getTime()}`);
       expect(html).toContain(`/data/liquidation-replay/crypto/ETH/${at(300).getTime()}`);
     });
@@ -3026,33 +3025,37 @@ describe("pages", () => {
     });
     const sides = await tab("/liquidations", "sides", data);
     const price = await tab("/liquidations", "price", data);
+    const page = await (await get("/liquidations/ETH", data)).text();
     // Pending on/off and the zoom, on Sides.
     expect(sides).toContain(
       'href="/liquidations?pending=0#sides" data-lq-swap="sides">Pending off<',
     );
     expect(sides).toContain('href="/liquidations?zoom=out#sides" data-lq-swap="sides">Zoom out<');
-    // The asset picker, on each tab it sits in, reloading that tab.
-    expect(sides).toMatch(
-      /<a class="wh-pick-row on" href="\/liquidations\/ETH#sides" data-lq-swap="sides" data-q="[^"]*" aria-current="page">/,
+    // The asset picker now sits once in the page header, next to the title; it reloads the
+    // current tab in place through LQ_SWAP_SCRIPT rather than being repeated in every tab.
+    expect(page).toContain('class="lq-head"');
+    expect(page).toContain("data-lq-global");
+    expect(page).toMatch(
+      /<a class="wh-pick-row on" href="\/liquidations\/ETH" data-lq-swap="" data-q="[^"]*" aria-current="page">/,
     );
-    expect(price).toMatch(/href="\/liquidations\/[^"]+#price" data-lq-swap="price"/);
+    expect(sides).not.toContain("data-lq-global");
     // Every liquidated asset, under its sector, busiest first within each: gold with the metals, LLY
     // with biotech, SNDK with the chips.
-    const at = (text: string) => sides.indexOf(text);
-    expect(sides).toContain(
+    const at = (text: string) => page.indexOf(text);
+    expect(page).toContain(
       '<p class="wh-pick-group">Chips and memory <span class="dim">1</span></p>',
     );
-    expect(sides).toContain(
+    expect(page).toContain(
       '<p class="wh-pick-group">Biotech and health <span class="dim">1</span></p>',
     );
-    expect(sides).toContain(
+    expect(page).toContain(
       '<p class="wh-pick-group">Metals and mining <span class="dim">1</span></p>',
     );
     expect(at(">Crypto <")).toBeLessThan(at(">Chips and memory <"));
-    expect(at(">Chips and memory <")).toBeLessThan(at('href="/liquidations/equity/SNDK#sides"'));
-    expect(at(">Biotech and health <")).toBeLessThan(at('href="/liquidations/equity/LLY#sides"'));
-    expect(at(">Metals and mining <")).toBeLessThan(at('href="/liquidations/commodity/XAU#sides"'));
-    expect(sides).toContain(">4 assets<");
+    expect(at(">Chips and memory <")).toBeLessThan(at('href="/liquidations/equity/SNDK"'));
+    expect(at(">Biotech and health <")).toBeLessThan(at('href="/liquidations/equity/LLY"'));
+    expect(at(">Metals and mining <")).toBeLessThan(at('href="/liquidations/commodity/XAU"'));
+    expect(page).toContain(">4 assets<");
     // The band widths, on Prices.
     expect(price).toMatch(/href="[^"]*band=[^"]*#price" data-lq-swap="price">/);
     // A fragment carries the tab labels, so the bar can be relabelled when the asset changes.
@@ -3183,36 +3186,38 @@ describe("pages", () => {
     expect(html).toContain("SOL longs vs shorts");
   });
 
-  test("the sides tab carries an asset picker that keeps the tab and the window", async () => {
+  test("the header asset picker keeps the window and sits beside the title", async () => {
     const { data } = fakeData({
       liquidationMap: async () => liqMap(),
       liquidationAsset: async () => liqAsset(),
     });
     const html = await (await get("/liquidations/ETH?window=48h", data)).text();
     // Sides is a hidden tab on the asset page: the page leaves a lazy placeholder and the fragment
-    // loads the panel with the picker and the window it was opened with.
+    // loads the panel with the window it was opened with.
     expect(html).toContain('data-lazy="/liquidations/ETH?window=48h&amp;panel=sides"');
     const sides = await tab("/liquidations/ETH?window=48h", "sides", data);
 
-    // Every asset the map lists is offered, as a real address rather than a scripted control.
-    expect(sides).toContain('href="/liquidations/equity/SNDK?window=48h#sides"');
-    // The one being shown is marked, and the fragment keeps a reader on the tab they are reading --
-    // without it the server would pick the tab from the address and land them on the priced one.
-    expect(sides).toContain('aria-current="page"');
-    expect(sides).toContain("#sides");
+    // Every asset the map lists is offered in the header picker, as a real address.
+    expect(html).toContain('href="/liquidations/equity/SNDK?window=48h"');
+    // The one being shown is marked, and the picker lives once next to the page title.
+    expect(html).toMatch(
+      /<a class="wh-pick-row on" href="\/liquidations\/ETH\?window=48h" data-lq-swap="" data-q="[^"]*" aria-current="page">/,
+    );
+    expect(html.indexOf('class="lq-head"')).toBeLessThan(html.indexOf("data-lq-global"));
+    expect(sides).not.toContain("wh-pick");
     // A tradfi ticker keeps its class in the picker, so SNDK the stock is not SNDK the token.
-    expect(sides).toContain('class="cls">equity');
+    expect(html).toContain('class="cls">equity');
   });
 
-  test("the picker on the priced tab points back at the priced tab", async () => {
+  test("the header picker lists every asset on an asset page", async () => {
     const { data } = fakeData({
       liquidationMap: async () => liqMap(),
       liquidationAsset: async () => liqAsset(),
     });
     const html = await (await get("/liquidations/ETH", data)).text();
-    const price = html.split('data-tab-panel="price"')[1];
+    const header = html.split("data-lq-global")[1] ?? "";
 
-    expect(price).toContain('href="/liquidations/equity/SNDK#price"');
+    expect(header).toContain('href="/liquidations/equity/SNDK"');
   });
 
   test("with no asset addressed, the window strip stays on the map's own address", async () => {
