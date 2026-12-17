@@ -240,6 +240,7 @@ function controlHref(
     assetClass: AssetClass | null;
     params: LiquidationParams;
     assetParams: LiquidationAssetParams;
+    basePath?: string;
   },
   overrides: {
     window?: LiquidationWindow;
@@ -273,10 +274,14 @@ function controlHref(
         ? null
         : { name: state.addressed, assetClass: state.assetClass }
       : overrides.asset;
+  // An explicit asset override always targets the asset page; without one, controls on the
+  // market-wide overview stay on /liquidations/overview.
   const base =
-    addressed === null
-      ? "/liquidations"
-      : `/liquidations/${assetPathFor(addressed.name, addressed.assetClass)}`;
+    overrides.asset === undefined && state.basePath
+      ? state.basePath
+      : addressed === null
+        ? "/liquidations"
+        : `/liquidations/${assetPathFor(addressed.name, addressed.assetClass)}`;
   const query = new URLSearchParams();
   const window = overrides.window ?? state.params.window;
   if (window !== "24h") query.set("window", window);
@@ -327,6 +332,7 @@ function windowStrip(state: {
   assetClass: AssetClass | null;
   params: LiquidationParams;
   assetParams: LiquidationAssetParams;
+  basePath?: string;
 }): string {
   const links = LIQUIDATION_WINDOW_KEYS.map((key) => {
     const href = controlHref(state, { window: key });
@@ -404,7 +410,7 @@ function venueStrip(
  * the selected venues, and none of them may keep showing an asset the reader moved away from.
  */
 const LQ_SWAP_SCRIPT = `(() => {
-  if (!document.getElementById("panel-liq-map") || !window.fetch || !window.DOMParser || !history.pushState) return;
+  if (!document.querySelector('[data-tabs="liq"]') || !window.fetch || !window.DOMParser || !history.pushState) return;
   let shown = location.href.split("#")[0];
   let busy = false;
   ${CHART_SKELETON_JS}
@@ -535,7 +541,11 @@ const LQ_SWAP_SCRIPT = `(() => {
     if (!/^\\/(?:[a-z]{2}\\/)?liquidations(?:\\/|$)/.test(location.pathname)) { location.reload(); return; }
     if (busy || location.href.split("#")[0] === shown) return;
     const tab = location.hash.slice(1).split("/")[0];
-    load(panelOf(tab) ? tab : "map", location.href, false);
+    const active = document.querySelector('[data-tabs="liq"] [data-tab].active');
+    const fallback = (active && panelOf(active.getAttribute("data-tab")) && active.getAttribute("data-tab"))
+      || (document.querySelector("[data-tab-panel]") || { getAttribute: () => "" }).getAttribute("data-tab-panel");
+    if (panelOf(tab)) load(tab, location.href, false);
+    else if (fallback) load(fallback, location.href, false);
   });
   ${REPLAY_ENTRY}
 })();`;
@@ -2431,11 +2441,7 @@ function largestPanel(view: LiquidationView, list: readonly LiquidationEvent[] |
       const assetCell =
         scoped === null
           ? `<td><a href="${esc(
-              controlHref(
-                state,
-                { asset: { name: event.asset, assetClass: event.asset_class } },
-                "#largest",
-              ),
+              controlHref(state, { asset: { name: event.asset, assetClass: event.asset_class } }),
             )}">${assetName(event.asset, event.asset_class)}</a></td>`
           : "";
       return `<tr><td class="dim">${timeTag(event.liquidated_at.getTime(), "mdhm")}</td>${assetCell}<td title="${esc(event.venue_symbol)}">${esc(venueName(event.venue_id))}</td><td class="${long ? "lq-ink-l" : "lq-ink-s"}">${long ? tr("long") : tr("short")}</td><td class="num"><b>${money(event.notional_usd)}</b></td><td class="num">${formatPrice(event.fill_price)}</td></tr>`;
@@ -2468,24 +2474,24 @@ function largestPanel(view: LiquidationView, list: readonly LiquidationEvent[] |
  * every asset). The map and the tab the page opens on ship filled; the rest may
  * load themselves.
  */
-export const LIQUIDATION_TABS = [
+export const ASSET_LIQUIDATION_TABS = [
   "whales",
   "sides",
   "price",
   "odds",
   "cascades",
-  "feed",
   "history",
-  "largest",
-  "winners",
-  "oi",
-  "map",
 ] as const;
+export const OVERVIEW_LIQUIDATION_TABS = ["largest", "winners", "oi", "map", "feed"] as const;
+export const LIQUIDATION_TABS = [...ASSET_LIQUIDATION_TABS, ...OVERVIEW_LIQUIDATION_TABS] as const;
 export type LiquidationTab = (typeof LIQUIDATION_TABS)[number];
+export type OverviewLiquidationTab = (typeof OVERVIEW_LIQUIDATION_TABS)[number];
 
 /** What a render of /liquidations read. A field left undefined was not read by THIS render. */
 export interface LiquidationView {
   map: LiquidationMap;
+  /** Page address for control links; set to /liquidations/overview on the market-wide overview. */
+  basePath?: string;
   /** The asset the per-asset tabs show: the addressed one, or the busiest when none was addressed. */
   asset: string | null;
   /** True when the ADDRESS named that asset, which is what every control link is built from. */
@@ -2553,6 +2559,7 @@ const controlState = (view: LiquidationView) => ({
   assetClass: view.assetMap?.asset_class ?? view.assetClass,
   params: view.params,
   assetParams: view.assetParams,
+  basePath: view.basePath,
 });
 
 /**
@@ -2818,6 +2825,85 @@ export function liquidationsPanel(view: LiquidationView, id: LiquidationTab): st
 }
 
 /**
+ * /liquidations/overview: the market-wide liquidation views that are not tied to one asset. They
+ * used to sit beside the per-asset tabs on /liquidations; moving them to their own page keeps the
+ * asset page compact, with the header asset picker and the six asset-scoped tabs.
+ */
+export function liquidationsOverview(
+  data: LiquidationView & {
+    overview: Overview;
+    /** Which tab the server marks active (the Largest list by default). */
+    active: OverviewLiquidationTab;
+  },
+): string {
+  const { overview, map, params, active, now } = data;
+  const state = controlState(data);
+  const panels = OVERVIEW_LIQUIDATION_TABS.map((id) => {
+    if ((MEMBER_PANELS as readonly string[]).includes(id)) {
+      return `<div class="tabpanel" role="tabpanel" id="panel-liq-${id}" data-tab-panel="${id}" aria-labelledby="tab-liq-${id}" data-lazy="${esc(panelHref(data, id))}" data-lazy-state="loaded" data-member-tab>
+${liquidationsPanel(data, id)}
+</div>`;
+    }
+    const eager = id === active || id === "map";
+    const body = eager ? tabBody(data, id) : null;
+    const lazy = body === null ? ` data-lazy="${esc(panelHref(data, id))}"` : "";
+    return `<div class="tabpanel" role="tabpanel" id="panel-liq-${id}" data-tab-panel="${id}" aria-labelledby="tab-liq-${id}"${lazy}>
+${body ?? lazyPanel(data, id)}
+</div>`;
+  }).join("\n");
+  const totalEvents = map.totals.reduce((sum, venue) => sum + venue.events, 0);
+  return layout({
+    title: tr("Liquidations overview: largest closes, top traders, open interest and timeline"),
+    description: tr(
+      "Where positions were force-closed: by venue, asset and hour, and by the price level they died at.",
+    ),
+    path: "/liquidations/overview",
+    overview,
+    now,
+    body: `${helpHeading(
+      "h1",
+      tr("Liquidations overview"),
+      "liq-overview",
+      `<p>${tr(
+        "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.",
+      )}</p><p>${tr(
+        "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.",
+      )}</p>`,
+    )}
+${liquidationsAgentBrief(data)}
+<div class="lq-controls">${windowStrip(state)}${legend()}</div>
+${tabBar({
+  name: "liq",
+  tabs: [
+    { id: "largest", label: tr("Largest liquidations"), shortLabel: tr("Largest") },
+    { id: "winners", label: tr("Top traders"), shortLabel: tr("Winners"), member: true },
+    {
+      id: "oi",
+      label: tr("Liquidations vs open interest"),
+      shortLabel: tr("vs OI"),
+      member: true,
+    },
+    {
+      id: "map",
+      label: tr("Asset Timeline"),
+      shortLabel: tr("Timeline"),
+      badge: totalEvents,
+    },
+    { id: "feed", label: tr("All cascades"), shortLabel: tr("All cascades"), member: true },
+  ],
+  activeId: active,
+})}
+${panels}
+${mapFootnote({ map, params, now })}
+<p class="notes">${tr("Updated {ago}.", { ago: since(overview.updated_at, now) })}</p>
+<style>${MEMBER_TAB_CSS}${TRADER_CSS}${WM_BAND_CSS}</style>
+<script>${LQ_SWAP_SCRIPT}</script>
+<script>${MEMBER_TAB_SCRIPT}</script>
+<script>${WM_BAND_SCRIPT}</script>`,
+  });
+}
+
+/**
  * The per-asset tabs' full labels, which name the asset they show. The Largest list names one only on
  * that asset's own page: on /liquidations it is every asset's, whichever one the other tabs prime.
  */
@@ -3012,7 +3098,7 @@ export function liquidations(
   const state = controlState(data);
   const labels = assetTabLabels(asset, data.addressed);
 
-  const panels = LIQUIDATION_TABS.map((id) => {
+  const panels = ASSET_LIQUIDATION_TABS.map((id) => {
     // A member tab ships locked and loaded, with its own address, so tabs.ts does not fetch it bare,
     // live.ts leaves it out of the page's poll, and MEMBER_TAB_SCRIPT knows where to ask with a pass.
     if ((MEMBER_PANELS as readonly string[]).includes(id)) {
@@ -3020,11 +3106,10 @@ export function liquidations(
 ${liquidationsPanel(data, id)}
 </div>`;
     }
-    // Build only the tab the page opens on, plus the timeline map kept for the bare page. Every
-    // other tab ships as a placeholder and loads itself when shown (tabs.ts), even when its data
-    // was read for another reason. The asset page opens on Prices; building Sides eagerly doubled
-    // its HTML to ~1.25 MB for a tab the reader could not see.
-    const eager = id === active || id === "map";
+    // Build only the tab the page opens on. Every other tab ships as a placeholder and loads itself
+    // when shown (tabs.ts), even when its data was read for another reason. The asset page opens on
+    // Prices; building Sides eagerly doubled its HTML to ~1.25 MB for a tab the reader could not see.
+    const eager = id === active;
     const body = eager ? tabBody(data, id) : null;
     const lazy = body === null ? ` data-lazy="${esc(panelHref(data, id))}"` : "";
     // The whale table refreshes faster for members once the tab is open (live.ts, MEMBER LIVE).
@@ -3035,7 +3120,6 @@ ${body ?? lazyPanel(data, id)}
 </div>`;
   }).join("\n");
 
-  const totalEvents = map.totals.reduce((sum, venue) => sum + venue.events, 0);
   // Named from the data rather than written into the copy: the page used to say "gate and okx" in
   // three places, which is a sentence that goes quietly wrong the day a feed is added.
   const feeds = map.totals.map((total) => total.venue_id);
@@ -3112,22 +3196,7 @@ ${tabBar({
     { id: "price", label: labels.price, shortLabel: tr("Prices") },
     { id: "odds", label: labels.odds, shortLabel: tr("Odds"), member: true },
     { id: "cascades", label: labels.cascades, shortLabel: tr("Cascades") },
-    { id: "feed", label: tr("All cascades"), shortLabel: tr("All cascades"), member: true },
     { id: "history", label: labels.history, shortLabel: tr("History"), member: true },
-    { id: "largest", label: labels.largest, shortLabel: tr("Largest") },
-    { id: "winners", label: tr("Top traders"), shortLabel: tr("Winners"), member: true },
-    {
-      id: "oi",
-      label: tr("Liquidations vs open interest"),
-      shortLabel: tr("vs OI"),
-      member: true,
-    },
-    {
-      id: "map",
-      label: tr("Asset Timeline"),
-      shortLabel: tr("Timeline"),
-      badge: totalEvents,
-    },
   ],
   activeId: active,
 })}

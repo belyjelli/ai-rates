@@ -4,7 +4,7 @@ import { BUILD } from "../build-info";
 import { divergence, flowRatio } from "../web/cvd";
 import type { Locale } from "../web/i18n";
 import { icon } from "../web/icons";
-import { LIQUIDATION_TABS } from "../web/liquidations";
+import { ASSET_LIQUIDATION_TABS, OVERVIEW_LIQUIDATION_TABS } from "../web/liquidations";
 import { localizeHtml, routeLocale } from "../web/locale-path";
 import { htmlToMarkdown } from "../web/markdown";
 import { bestPair, pivot } from "../web/pages";
@@ -932,11 +932,11 @@ describe("pages", () => {
   test("exchange summaries link to the selected venue and distinguish quiet and unread feeds", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
     const active = await (await get("/markets/exchange/gate", data)).text();
-    expect(active).toContain('href="/liquidations?venue=gate#largest"');
+    expect(active).toContain('href="/liquidations/overview?venue=gate#largest"');
     expect(active).toContain("$39.8M");
     const quiet = await (await get("/markets/exchange/bitfinex", data)).text();
     expect(quiet).toContain("0 confirmed fills");
-    expect(quiet).toContain('href="/liquidations?venue=bitfinex#map"');
+    expect(quiet).toContain('href="/liquidations/overview?venue=bitfinex#map"');
     const unavailable = await (
       await get("/markets/exchange/bitfinex", {
         ...data,
@@ -951,7 +951,7 @@ describe("pages", () => {
 
   test("the liquidation map adds the feeds up by default, and names them", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    const html = await (await get("/liquidations", data)).text();
+    const html = await (await get("/liquidations/overview", data)).text();
 
     // One grid, summed over the feeds: "what happened to this asset" is the question the page opens
     // on.
@@ -959,17 +959,16 @@ describe("pages", () => {
     expect(html).not.toContain('data-live="lq-gate"');
     // The feeds' own totals, added: the fixture's $39.8M on gate and $64.1M on okx.
     expect(html).toContain('data-live="lq-sum-all"><b>$104M</b>');
-    // The venues are named from the data, not written into the copy.
-    expect(html).toContain("This is Gate and OKX, the 2 venues whose liquidation feed");
+    // The venue strip names each feed from the data, not written into the copy.
     // "all" is the lit entry, and each venue's link selects it alone.
     expect(html).toContain(
-      'class="on" href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="all">All<',
+      'class="on" href="/liquidations/overview#map" aria-current="true" data-lq-swap="map" data-lq-venue="all">All<',
     );
     expect(html).toContain(
-      'href="/liquidations?venue=gate#map" data-lq-swap="map" data-lq-venue="gate">gate<',
+      'href="/liquidations/overview?venue=gate#map" data-lq-swap="map" data-lq-venue="gate">gate<',
     );
     expect(html).toContain(
-      'href="/liquidations?venue=okx#map" data-lq-swap="map" data-lq-venue="okx">okx<',
+      'href="/liquidations/overview?venue=okx#map" data-lq-swap="map" data-lq-venue="okx">okx<',
     );
     // No heading over the grid naming the venues: the strip already shows which are added up.
     expect(html).not.toContain('class="lq-venue"');
@@ -978,7 +977,7 @@ describe("pages", () => {
 
   test("a selected venue stays selected in a quiet window", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    const okx = await (await get("/liquidations?venue=okx", data)).text();
+    const okx = await (await get("/liquidations/overview?venue=okx", data)).text();
     // The same one grid, now okx's alone, and okx lit while "all" is not.
     expect(okx).toContain('data-live="lq-sum-all"><b>$64.1M</b>');
     expect(okx).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="okx">okx<');
@@ -986,14 +985,14 @@ describe("pages", () => {
     // Clicking okx again takes it away, which leaves every feed. Clicking gate adds it, which with
     // the other supported feeds still available.
     expect(okx).toContain(
-      'href="/liquidations#map" aria-current="true" data-lq-swap="map" data-lq-venue="okx"',
+      'href="/liquidations/overview#map" aria-current="true" data-lq-swap="map" data-lq-venue="okx"',
     );
     expect(okx).toContain(
-      'href="/liquidations?venue=gate,okx#map" data-lq-swap="map" data-lq-venue="gate"',
+      'href="/liquidations/overview?venue=gate,okx#map" data-lq-swap="map" data-lq-venue="gate"',
     );
 
     // A venue with no rows retains its scope.
-    const gone = await (await get("/liquidations?venue=bybit", data)).text();
+    const gone = await (await get("/liquidations/overview?venue=bybit", data)).text();
     expect(gone).toContain("No liquidations in this window");
     expect(gone).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="bybit"');
   });
@@ -1014,7 +1013,7 @@ describe("pages", () => {
       ],
     });
     const { data } = fakeData({ liquidationMap: async () => liq3 });
-    const html = await (await get("/liquidations?venue=okx,gate", data)).text();
+    const html = await (await get("/liquidations/overview?venue=okx,gate", data)).text();
 
     // gate's $39.76M and okx's $64.08M, binance's $10M left out.
     expect(html).toContain('data-live="lq-sum-all"><b>$104M</b>');
@@ -1023,7 +1022,7 @@ describe("pages", () => {
     expect(html).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="okx">okx<');
     // Quiet feeds are also available, so adding a third venue retains the selection.
     expect(html).toContain(
-      'href="/liquidations?venue=binance,gate,okx#map" data-lq-swap="map" data-lq-venue="binance">binance<',
+      'href="/liquidations/overview?venue=binance,gate,okx#map" data-lq-swap="map" data-lq-venue="binance">binance<',
     );
     // Shared rows: ETH is gate's and SNDK okx's, both in the one grid.
     expect(html).toContain("$26.6M");
@@ -1032,19 +1031,19 @@ describe("pages", () => {
 
   test("the old side-by-side view reads as every feed", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    const html = await (await get("/liquidations?venue=each", data)).text();
+    const html = await (await get("/liquidations/overview?venue=each", data)).text();
     expect(html).toContain('data-live="lq-sum-all"><b>$104M</b>');
     expect(html).not.toContain(">each<");
   });
 
   test("picking venues reloads only the map tab, in place", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    const html = await (await get("/liquidations", data)).text();
+    const html = await (await get("/liquidations/overview", data)).text();
     // The script ships with the page and reloads the tab from its own fragment address.
     expect(html).toContain("a[data-lq-swap]");
     expect(html).toContain("panelUrl(base, tab)");
     // And that fragment is the map tab alone, strip and grid, for the selection asked for.
-    const fragment = await (await get("/liquidations?venue=okx&panel=map", data)).text();
+    const fragment = await (await get("/liquidations/overview?venue=okx&panel=map", data)).text();
     expect(fragment).toContain('<div class="lazy-body"');
     expect(fragment).toContain('data-live="lq-sum-all"><b>$64.1M</b>');
     expect(fragment).toContain('aria-current="true" data-lq-swap="map" data-lq-venue="okx"');
@@ -1091,7 +1090,7 @@ describe("pages", () => {
   test("a quiet bucket renders as silence, never as a zero", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
     // The visible page: the brief for assistants (a template) says "$0" for a side with none.
-    const html = (await (await get("/liquidations", data)).text()).replace(
+    const html = (await (await get("/liquidations/overview", data)).text()).replace(
       /<template data-agent>.*?<\/template>/s,
       "",
     );
@@ -1103,7 +1102,7 @@ describe("pages", () => {
 
   test("the rows that did not fit are summed, so the venue total adds up", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    const html = await (await get("/liquidations?venue=gate", data)).text();
+    const html = await (await get("/liquidations/overview?venue=gate", data)).text();
 
     // gate's column total is $30M and its one visible row is $26.61M, so the tail is $3.39M.
     expect(html).toContain("other markets");
@@ -1127,7 +1126,7 @@ describe("pages", () => {
           columnTotals: [],
         }),
     });
-    const html = await (await get("/liquidations", data)).text();
+    const html = await (await get("/liquidations/overview", data)).text();
 
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("<script>alert");
@@ -1138,7 +1137,7 @@ describe("pages", () => {
       liquidationMap: async () =>
         liqMap({ totals: [], cells: [], columnTotals: [], assets: [], every: [] }),
     });
-    const html = await (await get("/liquidations", data)).text();
+    const html = await (await get("/liquidations/overview", data)).text();
 
     expect(html).toContain("No liquidations recorded");
     // The honest caveat: a quiet grid here is two venues being quiet, not the market.
@@ -1246,12 +1245,16 @@ describe("pages", () => {
     const html = await (await get("/liquidations", data)).text();
 
     expect(html).toContain('data-tabs="liq"');
-    expect(html).toContain('data-tab="map"');
+    expect(html).toContain('data-tab="whales"');
     expect(html).toContain('data-tab="price"');
-    // Both panels ship, and neither is hidden in the HTML: the script hides the inactive one, so a
-    // reader without JavaScript gets both grids rather than one and a dead button.
-    expect(html).toContain('data-tab-panel="map"');
+    // Asset-scoped panels ship on the asset page; the market-wide ones moved to the overview.
+    expect(html).toContain('data-tab-panel="whales"');
     expect(html).toContain('data-tab-panel="price"');
+    expect(html).not.toContain('data-tab-panel="map"');
+    expect(html).not.toContain('data-tab-panel="largest"');
+    expect(html).not.toContain('data-tab-panel="winners"');
+    expect(html).not.toContain('data-tab-panel="oi"');
+    expect(html).not.toContain('data-tab-panel="feed"');
     expect(html).not.toContain('<div class="tabpanel" hidden');
 
     // The bar must sit ahead of every live-swapped region, or live.ts replaces a button under the
@@ -1259,7 +1262,12 @@ describe("pages", () => {
     const bar = html.indexOf('data-tabs="liq"');
     expect(bar).toBeGreaterThan(-1);
     expect(bar).toBeLessThan(html.indexOf('data-live="lq-asof"'));
-    expect(bar).toBeLessThan(html.indexOf('<tbody data-live="lq-all"'));
+
+    const overview = await (await get("/liquidations/overview", data)).text();
+    const overviewBar = overview.indexOf('data-tabs="liq"');
+    expect(overviewBar).toBeGreaterThan(-1);
+    expect(overviewBar).toBeLessThan(overview.indexOf('data-live="lq-asof"'));
+    expect(overviewBar).toBeLessThan(overview.indexOf('<tbody data-live="lq-all"'));
   });
 
   test("the address picks the tab: the whale map by default, prices when an asset is named", async () => {
@@ -1271,24 +1279,34 @@ describe("pages", () => {
     const list = await (await get("/liquidations", data)).text();
     expect(list).toContain('id="tab-liq-whales" class="btn-tab active"');
     expect(list).not.toContain('id="tab-liq-map" class="btn-tab active"');
-    // The whale map first and the Asset Timeline (the map by asset and hour) last (owner, 2026-11-10),
-    // Cascades and the Largest list before it (2026-11-15).
+    // The asset page holds only the tabs tied to one asset; the market-wide views live together on
+    // /liquidations/overview and are linked from the Liquidations nav submenu.
     const order = [...list.matchAll(/id="tab-liq-([a-z]+)"/g)].map((m) => m[1]);
-    expect(order).toEqual([
-      "whales",
-      "sides",
-      "price",
-      "odds",
-      "cascades",
-      "feed",
-      "history",
+    expect(order).toEqual(["whales", "sides", "price", "odds", "cascades", "history"]);
+    expect(list).not.toContain('id="tab-liq-map"');
+    expect(list).not.toContain('id="tab-liq-largest"');
+
+    const overview = await (await get("/liquidations/overview", data)).text();
+    expect(overview).toContain('id="tab-liq-largest" class="btn-tab active"');
+    expect([...overview.matchAll(/id="tab-liq-([a-z]+)"/g)].map((m) => m[1])).toEqual([
       "largest",
       "winners",
       "oi",
       "map",
+      "feed",
     ]);
-    expect(list).toContain("Asset Timeline");
-    expect(list).not.toContain("By asset and hour");
+    expect(overview).toContain("Asset Timeline");
+    expect(overview).toContain(
+      '<link rel="canonical" href="https://airrates.net/liquidations/overview">',
+    );
+    expect(overview).toContain('class="nav-sub"');
+    expect(overview).toContain('href="/liquidations/overview#largest" role="menuitem"');
+    expect(overview).toContain('href="/liquidations/overview#winners" role="menuitem"');
+    expect(overview).toContain('href="/liquidations/overview#oi" role="menuitem"');
+    expect(overview).toContain('href="/liquidations/overview#map" role="menuitem"');
+    expect(overview).toContain('href="/liquidations/overview#feed" role="menuitem"');
+    // The overview's controls stay on the overview address.
+    expect(overview).toContain('href="/liquidations/overview?window=48h"');
 
     const one = await (await get("/liquidations/ETH", data)).text();
     expect(one).toContain('id="tab-liq-price" class="btn-tab active"');
@@ -1643,9 +1661,15 @@ describe("pages", () => {
         },
       });
       const page = await (await get("/liquidations/ETH", data)).text();
-      for (const id of ["history", "oi"]) {
+      for (const id of ["history", "odds"]) {
         expect(page).toContain(
           `data-tab-panel="${id}" aria-labelledby="tab-liq-${id}" data-lazy="/liquidations/ETH?panel=${id}" data-lazy-state="loaded" data-member-tab>`,
+        );
+      }
+      const hub = await (await get("/liquidations/overview", data)).text();
+      for (const id of ["winners", "oi", "feed"]) {
+        expect(hub).toContain(
+          `data-tab-panel="${id}" aria-labelledby="tab-liq-${id}" data-lazy="/liquidations/overview?panel=${id}" data-lazy-state="loaded" data-member-tab>`,
         );
       }
       expect(page).toContain('<span class="tab-lock" title="For Insights members">');
@@ -1787,8 +1811,12 @@ describe("pages", () => {
       expect(history).toContain("$3.1k");
 
       // DeFi data is on History only: other member tabs neither render it nor read it.
-      for (const id of ["oi", "feed", "odds"]) {
-        const html = await (await asMember(`/liquidations?panel=${id}`, data)).text();
+      for (const [path, id] of [
+        ["/liquidations/overview", "oi"],
+        ["/liquidations/overview", "feed"],
+        ["/liquidations", "odds"],
+      ] as const) {
+        const html = await (await asMember(`${path}?panel=${id}`, data)).text();
         expect(html).not.toContain("data-defi-yields");
         expect(html).not.toContain("DeFi APY");
         expect(html).not.toContain("Liq. distance");
@@ -1865,11 +1893,13 @@ describe("pages", () => {
           ];
         },
       });
-      const locked = await tab("/liquidations", "feed", data);
+      const locked = await tab("/liquidations/overview", "feed", data);
       expect(locked).toContain("Every cascade, in every asset");
       expect(hours).toEqual([]);
 
-      const html = await (await asMember("/liquidations?window=48h&panel=feed", data)).text();
+      const html = await (
+        await asMember("/liquidations/overview?window=48h&panel=feed", data)
+      ).text();
       expect(hours).toEqual([48]);
       expect(html).toContain('<p class="cvd-big">2</p><p class="dim">in 2 assets</p>');
       const rows = [...html.matchAll(/<tr><td class="dim">.*?<\/tr>/g)].map((m) => m[0]);
@@ -1896,7 +1926,7 @@ describe("pages", () => {
           ];
         },
       });
-      const html = await (await asMember("/liquidations?panel=oi", data)).text();
+      const html = await (await asMember("/liquidations/overview?panel=oi", data)).text();
       // The feeds the window has, as the map read them.
       expect(venues).toEqual([["gate", "okx"]]);
       // SNDK lost 10% of its open interest, ETH 1%: SNDK first. XAU is under the $1M floor.
@@ -2055,16 +2085,19 @@ describe("pages", () => {
     test("Top traders: locked for everyone else, and Hyperliquid is not asked", async () => {
       const asked: string[] = [];
       const { data } = fakeData({ liquidationMap: async () => liqMap() });
-      const res = await handleApp(new Request("https://airates.test/liquidations?panel=winners"), {
-        data,
-        now: () => NOW,
-        hyperliquid: hyperliquid(asked),
-      });
+      const res = await handleApp(
+        new Request("https://airates.test/liquidations/overview?panel=winners"),
+        {
+          data,
+          now: () => NOW,
+          hyperliquid: hyperliquid(asked),
+        },
+      );
       const html = await res.text();
       expect(html).toContain("data-member-lock");
       expect(html).toContain("Top traders, and every order they place");
       expect(asked).toEqual([]);
-      const page = await (await get("/liquidations", data)).text();
+      const page = await (await get("/liquidations/overview", data)).text();
       expect(page).toContain('data-tab-panel="winners"');
       expect(page).toContain("Winners");
     });
@@ -2090,12 +2123,15 @@ describe("pages", () => {
           ];
         },
       });
-      const res = await handleApp(new Request("https://airates.test/liquidations?panel=winners"), {
-        data,
-        now: () => NOW,
-        member: true,
-        hyperliquid: hyperliquid(asked),
-      });
+      const res = await handleApp(
+        new Request("https://airates.test/liquidations/overview?panel=winners"),
+        {
+          data,
+          now: () => NOW,
+          member: true,
+          hyperliquid: hyperliquid(asked),
+        },
+      );
       const html = await res.text();
       expect(asked).toEqual(["leaders"]);
       expect(holdingsFor).toEqual([[B, A]]);
@@ -2105,15 +2141,15 @@ describe("pages", () => {
       expect(html).not.toContain("<b>whale</b>");
       expect(html).toContain("<b>+$149M</b>");
       expect(html).toContain(
-        `href="/liquidations?trader=${A}#winners" data-lq-swap="winners">0x218a…7da2</a>`,
+        `href="/liquidations/overview?trader=${A}#winners" data-lq-swap="winners">0x218a…7da2</a>`,
       );
       expect(html).toContain('<span class="lq-ink-s">Short BTC</span> $54.1M');
       expect(html).toContain('<span class="dim">nothing over $100k</span>');
       expect(html).toContain(
-        '<a href="/liquidations?top=week#winners" data-lq-swap="winners">7d</a>',
+        '<a href="/liquidations/overview?top=week#winners" data-lq-swap="winners">7d</a>',
       );
       expect(html).toContain(
-        'class="on" href="/liquidations#winners" aria-current="true" data-lq-swap="winners">30d<',
+        'class="on" href="/liquidations/overview#winners" aria-current="true" data-lq-swap="winners">30d<',
       );
       expect(html).toContain(
         "every one of its 47,649 accounts ranked by profit over the last month, read <time",
@@ -2125,14 +2161,14 @@ describe("pages", () => {
       const { data } = fakeData({ liquidationMap: async () => liqMap() });
       const res = await handleApp(
         new Request(
-          `https://airates.test/liquidations?trader=${A.toUpperCase().replace("0X", "0x")}&panel=winners`,
+          `https://airates.test/liquidations/overview?trader=${A.toUpperCase().replace("0X", "0x")}&panel=winners`,
         ),
         { data, now: () => NOW, member: true, hyperliquid: hyperliquid(asked) },
       );
       const html = await res.text();
       expect(asked).toEqual([`trader ${A}`, "leaders"]);
       expect(html).toContain(
-        'href="/liquidations#winners" data-lq-swap="winners">All top traders<',
+        'href="/liquidations/overview#winners" data-lq-swap="winners">All top traders<',
       );
       expect(html).toContain("#2 on Hyperliquid's leaderboard by profit over the last month.");
       expect(html).toContain(`href="https://hypurrscan.io/address/${A}"`);
@@ -2155,11 +2191,13 @@ describe("pages", () => {
       expect(html).toContain('title="siblingFilledCanceled">Canceled<');
       // A coin narrows the history; the strip keeps the trader.
       expect(html).toContain(
-        `href="/liquidations?trader=${A}&amp;coin=ETH#winners" data-lq-swap="winners">ETH<`,
+        `href="/liquidations/overview?trader=${A}&amp;coin=ETH#winners" data-lq-swap="winners">ETH<`,
       );
       const eth = await (
         await handleApp(
-          new Request(`https://airates.test/liquidations?trader=${A}&coin=ETH&panel=winners`),
+          new Request(
+            `https://airates.test/liquidations/overview?trader=${A}&coin=ETH&panel=winners`,
+          ),
           {
             data,
             now: () => NOW,
@@ -2188,7 +2226,7 @@ describe("pages", () => {
         }),
       };
       const list = await (
-        await handleApp(new Request("https://airates.test/liquidations?panel=winners"), {
+        await handleApp(new Request("https://airates.test/liquidations/overview?panel=winners"), {
           data,
           now: () => NOW,
           member: true,
@@ -2197,7 +2235,7 @@ describe("pages", () => {
       ).text();
       expect(list).toContain("Hyperliquid's leaderboard could not be read right now.");
       const one = await handleApp(
-        new Request(`https://airates.test/liquidations?trader=${A}&panel=winners`),
+        new Request(`https://airates.test/liquidations/overview?trader=${A}&panel=winners`),
         {
           data,
           now: () => NOW,
@@ -2210,10 +2248,14 @@ describe("pages", () => {
     });
   });
 
-  test("all liquidation tabs serve fragments on both hub and asset routes", async () => {
+  test("every liquidation tab serves fragments on its own page route", async () => {
     const { data } = fakeData({ liquidationMap: async () => liqMap() });
-    for (const path of ["/liquidations", "/liquidations/ETH"]) {
-      for (const panel of LIQUIDATION_TABS) {
+    for (const [path, panels] of [
+      ["/liquidations", ASSET_LIQUIDATION_TABS],
+      ["/liquidations/ETH", ASSET_LIQUIDATION_TABS],
+      ["/liquidations/overview", OVERVIEW_LIQUIDATION_TABS],
+    ] as const) {
+      for (const panel of panels) {
         const url = `${path}?panel=${panel}`;
         const response = await get(url, data);
         expect(response.status, url).toBe(200);
@@ -2438,12 +2480,24 @@ describe("pages", () => {
 
     test("the whole market's line is the narrator's: once an hour, in plain words, not on the bare page", async () => {
       const { calls, data } = reading();
-      const html = await (await get("/liquidations", data)).text();
+      const html = await (await get("/liquidations/overview", data)).text();
       expect(html).not.toContain('class="lede lq-brief"');
-      // Nothing reads the list for a summary any more: the tab loads itself.
-      expect(calls).toEqual([]);
-      expect(html).toContain('data-lazy="/liquidations?panel=largest"');
+      // The overview opens on the Largest list, so its first render reads it; the narrator then
+      // reads only the single biggest close.
+      expect(calls).toEqual([
+        {
+          windowHours: 24,
+          base: null,
+          assetClass: null,
+          venues: null,
+          order: "size",
+          minUsd: 0,
+          limit: 50,
+        },
+      ]);
+      expect(html).toContain('data-tab-panel="largest"');
       expect(html).toContain(">Largest liquidations<");
+      calls.length = 0;
 
       // The narrator's feed carries it as text the strip can type: the map's totals (gate $39.76M, okx
       // $64.08M, $60M of it longs), the busiest three and the biggest single close with its own time.
@@ -2490,11 +2544,9 @@ describe("pages", () => {
       expect(calls.at(-1)?.until).toEqual(new Date(NOW));
 
       // The list, as its tab ships it: every asset with a link to its own page, the biggest first.
-      const panel = await tab("/liquidations", "largest", data);
+      const panel = await tab("/liquidations/overview", "largest", data);
       expect(panel).toContain("<th>Asset</th>");
-      expect(panel).toContain(
-        '<a href="/liquidations/equity/SNDK#largest">SNDK <span class="cls">',
-      );
+      expect(panel).toContain('<a href="/liquidations/equity/SNDK">SNDK <span class="cls">');
       const body = panel.slice(panel.indexOf("<tbody>"));
       expect(body.indexOf("$2.4M")).toBeLessThan(body.indexOf("$900k"));
       expect(panel).toContain('<td class="lq-ink-s">short</td>');
@@ -2543,11 +2595,10 @@ describe("pages", () => {
       expect(whales).toEqual(["ETH"]);
       expect(html).toContain('data-lazy="/liquidations/ETH?panel=whales"');
       expect(calls.map((call) => call.base)).toEqual(["ETH"]);
-      // The list is the asset's: named for it, and no asset column.
-      expect(html).toContain(">ETH largest liquidations<");
-      const panel = html.slice(html.indexOf('data-tab-panel="largest"'));
-      expect(panel.slice(0, panel.indexOf("</table>"))).not.toContain("<th>Asset</th>");
-      expect(panel).toContain('data-lazy="/liquidations/ETH?panel=largest"');
+      // The market-wide Largest list lives on the overview, not on an asset's page.
+      expect(html).not.toContain('data-tab="largest"');
+      expect(html).not.toContain('data-tab-panel="largest"');
+      expect(html).not.toContain('data-lazy="/liquidations/ETH?panel=largest"');
     });
 
     test("an asset with nothing closed in the window says so, rather than a total of zero", async () => {
@@ -2585,7 +2636,11 @@ describe("pages", () => {
 
     test("newest first above a floor, on the venues picked, reloads only its tab", async () => {
       const { calls, data } = reading();
-      const html = await tab("/liquidations?venue=okx&order=newest&min=1m", "largest", data);
+      const html = await tab(
+        "/liquidations/overview?venue=okx&order=newest&min=1m",
+        "largest",
+        data,
+      );
       // A tab on its own reads only its list: no summary to feed.
       expect(calls).toEqual([
         {
@@ -2601,10 +2656,10 @@ describe("pages", () => {
       expect(html).toContain('aria-current="page" data-lq-swap="largest">Newest first<');
       expect(html).toContain('aria-current="page" data-lq-swap="largest">$1M+<');
       expect(html).toContain(
-        'href="/liquidations?venue=okx&amp;order=newest&amp;min=10k#largest" data-lq-swap="largest">$10k+<',
+        'href="/liquidations/overview?venue=okx&amp;order=newest&amp;min=10k#largest" data-lq-swap="largest">$10k+<',
       );
       expect(html).toContain(
-        'href="/liquidations?venue=okx#largest" data-lq-swap="largest">Largest first<',
+        'href="/liquidations/overview?venue=okx#largest" data-lq-swap="largest">Largest first<',
       );
       expect(html).toContain('data-lq-swap="largest" data-lq-venue="okx">okx<');
       expect(html).toContain("Every liquidation of $1M or more in this window.");
@@ -2618,13 +2673,13 @@ describe("pages", () => {
       expect(calls.map((call) => [call.order, call.minUsd, call.limit])).toEqual([["size", 0, 1]]);
       // A quiet venue still scopes the database read.
       calls.length = 0;
-      await tab("/liquidations?venue=bybit", "largest", data);
+      await tab("/liquidations/overview?venue=bybit", "largest", data);
       expect(calls[0]?.venues).toEqual(["bybit"]);
     });
 
     test("an empty list and a failed read each say so in the tab, and the page still renders", async () => {
       const empty = reading([]);
-      const none = await tab("/liquidations?order=newest&min=1m", "largest", empty.data);
+      const none = await tab("/liquidations/overview?order=newest&min=1m", "largest", empty.data);
       expect(none).toContain("No single liquidation of $1M or more in this window.");
 
       const { data } = fakeData({
@@ -2633,9 +2688,9 @@ describe("pages", () => {
           throw new Error("down");
         },
       });
-      const res = await get("/liquidations", data);
+      const res = await get("/liquidations/overview", data);
       expect(res.status).toBe(200);
-      expect(await tab("/liquidations", "largest", data)).toContain(
+      expect(await tab("/liquidations/overview", "largest", data)).toContain(
         "The largest liquidations could not be read right now.",
       );
       // The narrator's line keeps its totals and leaves out the biggest close it could not read.

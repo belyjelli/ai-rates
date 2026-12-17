@@ -44,6 +44,13 @@ const NAV = [
     href: "/liquidations",
     label: msg("liquidations"),
     match: (p: string) => p.startsWith("/liquidations"),
+    children: [
+      { href: "/liquidations/overview#largest", label: msg("Largest liquidations") },
+      { href: "/liquidations/overview#winners", label: msg("Top traders") },
+      { href: "/liquidations/overview#oi", label: msg("Liquidations vs open interest") },
+      { href: "/liquidations/overview#map", label: msg("Asset Timeline") },
+      { href: "/liquidations/overview#feed", label: msg("All cascades") },
+    ],
   },
   { href: "/chart", label: msg("chart"), match: (p: string) => p.startsWith("/chart") },
   { href: "/whales", label: msg("whales"), match: (p: string) => p.startsWith("/whales") },
@@ -219,6 +226,12 @@ a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .mast nav .nav-key{margin-right:5px;padding:0 4px;background:var(--dim);color:var(--bg);font-weight:700}
 .mast nav a[aria-current=page] .nav-key{background:var(--muted)}
 .mast nav a:hover .nav-key{background:var(--accent)}
+.mast nav .nav-sub{position:relative;display:flex;align-items:stretch}
+.mast nav .nav-sub>a::after{content:" ▾";font-size:9px;color:var(--dim);margin-left:2px}
+.mast nav .nav-menu{display:none;position:fixed;top:0;left:0;z-index:40;min-width:250px;max-width:calc(100vw - 16px);padding:6px 0;background:var(--panel);border:1px solid var(--rule);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.mast nav .nav-sub:hover>.nav-menu,.mast nav .nav-sub:focus-within>.nav-menu{display:block}
+.mast nav .nav-menu a{display:block;padding:6px 12px;white-space:nowrap;text-transform:none;letter-spacing:0;color:var(--ink);background:transparent}
+.mast nav .nav-menu a:hover{background:var(--band);color:var(--accent)}
 @media (hover:none) and (pointer:coarse){.mast nav .nav-key{display:none}}
 /* The member on-ramp (owner, 2026-12-14). Measured on GA4 for the 28 days to 2026-12-13: 2,462 real
    readers on the public site, 40 on member.airrates.net, two who saw the price. The sign-up link lived
@@ -1633,7 +1646,7 @@ export function siteCssAsset(path: string): Response | null {
 }
 
 const pageScript = () =>
-  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const mb=document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1"),ac=document.querySelector("[data-account-label]");if(ac&&mb){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};if(mb){const jn=document.querySelector("[data-join]");jn&&jn.remove()};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
+  `(()=>{const L=${scriptStrings({ ...durationStrings(), ...clockStrings() })};for(const a of document.querySelectorAll("a[data-lang]"))a.href=a.pathname+"?back="+encodeURIComponent(location.pathname+location.search);const mb=document.cookie.split(";").some(c=>c.trim()==="${MEMBER_COOKIE}=1"),ac=document.querySelector("[data-account-label]");if(ac&&mb){ac.querySelector("span").textContent=ac.dataset.accountLabel;ac.setAttribute("aria-label",ac.dataset.accountLabel)};if(mb){const jn=document.querySelector("[data-join]");jn&&jn.remove()};const dk=k=>{for(const q of document.querySelectorAll(".dock-pop.open"))if(q!==k){q.classList.remove("open");q.firstElementChild.setAttribute("aria-expanded","false")}};for(const b of document.querySelectorAll(".dock-pop>button"))b.addEventListener("click",e=>{const q=b.parentElement,o=!q.classList.contains("open");dk(q);q.classList.toggle("open",o);b.setAttribute("aria-expanded",String(o));if(!o)b.blur();e.stopPropagation()});document.addEventListener("click",e=>{if(!e.target.closest(".dock-pop"))dk(null)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".dock-pop.open,.dock-pop:focus-within")){dk(null);document.activeElement&&document.activeElement.closest(".dock-pop")&&document.activeElement.blur()}});const ns=[...document.querySelectorAll(".mast nav .nav-sub")];const place=s=>{const m=s.querySelector(".nav-menu"),r=s.getBoundingClientRect(),h=document.querySelector(".mast");if(!m)return;m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(r.bottom,h?h.getBoundingClientRect().bottom:r.bottom)+"px"};for(const s of ns){s.addEventListener("mouseenter",()=>place(s));s.addEventListener("focusin",()=>place(s))};const m=document.querySelector(".mast"),ms=()=>{const d=document.documentElement;d.style.setProperty("--vw",d.clientWidth+"px");m&&d.style.setProperty("--mast",m.offsetHeight+"px")};ms();addEventListener("resize",ms);m&&typeof ResizeObserver==="function"&&new ResizeObserver(ms).observe(m);const p=n=>String(n).padStart(2,"0");const f=s=>{s=Math.max(0,Math.round(s));return s<60?L.s.replace("{s}",s):s<3600?L.m.replace("{m}",Math.floor(s/60)):L.hm.replace("{h}",Math.floor(s/3600)).replace("{m}",p(Math.floor(s%3600/60)))};const t=()=>{const n=Date.now();for(const e of document.querySelectorAll("[data-since]"))e.textContent=L.ago.replace("{time}",f((n-e.dataset.since)/1e3));for(const e of document.querySelectorAll("[data-until]")){const d=(e.dataset.until-n)/1e3;e.textContent=d>0?f(d):L.settling}if(c){const d=new Date(),o=u?0:-d.getTimezoneOffset(),a=Math.abs(o);c.textContent=(u?[d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]:[d.getHours(),d.getMinutes(),d.getSeconds()]).map(p).join(":")+" UTC"+(o?(o>0?"+":"-")+Math.floor(a/60)+(a%60?":"+p(a%60):""):"");c.title=u?L.utc:L.local.replace("{zone}",z)}};const c=document.getElementById("clock");let u=false,z="";try{u=localStorage.getItem("clock")==="utc"}catch{}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch{}c&&c.addEventListener("click",()=>{u=!u;try{localStorage.setItem("clock",u?"utc":"local")}catch{}t();dispatchEvent(new Event("airrates:clock"))});t();setInterval(t,1e3);})();`;
 
 /** The clock's tooltips, for the page script: the zone is the browser's, filled in there. */
 const clockStrings = () => ({
@@ -1653,7 +1666,12 @@ export function layout(options: {
   const { title, description, path, body, overview, now } = options;
   const nav = NAV.map((item) => {
     const key = navKeyCap(item.href);
-    return `<a href="${item.href}"${item.match(path) ? ' aria-current="page"' : ""}${key.attr}>${key.cap}${trLabel(item.label)}</a>`;
+    const link = `<a href="${item.href}"${item.match(path) ? ' aria-current="page"' : ""}${key.attr}>${key.cap}${trLabel(item.label)}</a>`;
+    if (!item.children) return link;
+    const menu = item.children
+      .map((child) => `<a href="${esc(child.href)}" role="menuitem">${trLabel(child.label)}</a>`)
+      .join("");
+    return `<div class="nav-sub">${link}<div class="nav-menu" role="menu">${menu}</div></div>`;
   }).join("");
   // A page that reads no database (the geo-probe, the error pages) passes no overview: it has no
   // status to report, which is not the same as "no venue has reported".

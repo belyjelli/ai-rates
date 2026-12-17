@@ -718,4 +718,11 @@ export const liquidations: Catalog = {
     "Es wurde noch keine monatliche Preisgeschichte gesammelt.",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "Monatliche Preisänderung am tiefsten Markt jedes Assets über die letzten sechs Monate; der aktuelle Monat läuft seit Monatsbeginn. Blau ist ein Gewinn, Rot ein Verlust.",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "Liquidationsübersicht: größte Schließungen, Top-Trader, offenes Interesse und Zeitachse",
+  "Liquidations overview": "Liquidationsübersicht",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "Marktweite Liquidationsansichten ohne Bindung an ein einzelnes Asset: die größten Einzelschließungen, Top-Trader, Liquidationen gegen offenes Interesse, die Asset-Zeitachse und alle Kaskaden.",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "Für Wal-Karte, Longs vs. Shorts, Preisniveaus, Quoten, Kaskaden und Historie eines Assets öffne Liquidations und wähle das Asset oben aus.",
 };

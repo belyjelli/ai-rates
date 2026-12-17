@@ -66,6 +66,14 @@ export const AGENT_PAGES: readonly AgentPage[] = [
     mcp: "get_liquidations",
   },
   {
+    path: "/liquidations/overview",
+    title: "Liquidations overview",
+    answers:
+      "Market-wide liquidation views not tied to one asset: the largest single liquidations, top traders, liquidations against open interest, the asset timeline and all cascades.",
+    api: "/v1/liquidations",
+    mcp: "get_liquidations",
+  },
+  {
     path: "/liquidations/<asset>",
     title: "One asset's liquidations",
     answers:
@@ -272,7 +280,7 @@ export const AGENT_TABS: readonly { page: string; id: string; title: string; ans
     answers: "About 55 stock indexes worldwide: level, daily change and returns.",
   },
   {
-    page: "/liquidations",
+    page: "/liquidations/overview",
     id: "largest",
     title: "Largest liquidations",
     answers:

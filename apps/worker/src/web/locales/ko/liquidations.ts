@@ -685,4 +685,11 @@ export const liquidations: Catalog = {
   "No monthly price history is collected yet.": "월간 가격 이력이 아직 수집되지 않았습니다.",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "각 자산의 가장 깊은 시장에서 최근 6개월의 월간 가격 변화입니다. 현재 월은 월초 이후 누적입니다. 파란색은 상승, 빨간색은 하락입니다.",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "청산 개요: 최대 청산, 상위 트레이더, 미결제약정과 타임라인",
+  "Liquidations overview": "청산 개요",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "단일 자산에 얽매이지 않은 시장 전체 청산 보기: 최대 개별 청산, 상위 트레이더, 청산 대 미결제약정, 자산 타임라인, 전체 캐스케이드.",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "자산별 고래 지도, 롱 대 숏, 가격 레벨, 확률, 캐스케이드, 히스토리는 청산 페이지를 열고 상단에서 자산을 선택하세요.",
 };

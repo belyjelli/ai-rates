@@ -671,4 +671,11 @@ export const liquidations: Catalog = {
   "No monthly price history is collected yet.": "尚未采集到月度价格历史。",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "每个资产最深市场最近六个月的月度价格变化；当月为月初至今。蓝色为上涨，红色为下跌。",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "爆仓概览：最大爆仓、顶级交易者、未平仓量与时间线",
+  "Liquidations overview": "爆仓概览",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "不绑定单一资产的全市场爆仓视图：最大单笔爆仓、顶级交易者、爆仓与未平仓量对比、资产时间线和全部连环爆仓。",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "查看单个资产的巨鲸地图、多空对比、价格档位、概率、连环爆仓和历史，请打开爆仓页面并在顶部选择资产。",
 };

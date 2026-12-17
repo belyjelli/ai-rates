@@ -694,4 +694,11 @@ export const liquidations: Catalog = {
   "No monthly price history is collected yet.": "月次の価格履歴はまだ収集されていません。",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "各資産の最も深い市場における直近6か月の月次価格変動。当月は月初からの累計です。青は上昇、赤は下落です。",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "清算概要：最大清算、上位トレーダー、未決済建玉とタイムライン",
+  "Liquidations overview": "清算概要",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "単一資産に縛られない市場全体の清算ビュー：最大の個別清算、上位トレーダー、未決済建玉との比較、資産タイムライン、すべてのカスケード。",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "資産ごとのクジラマップ、ロング対ショート、価格水準、オッズ、カスケード、履歴は、清算ページを開いて上部で資産を選択してください。",
 };

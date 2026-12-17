@@ -706,4 +706,11 @@ export const liquidations: Catalog = {
   "No monthly price history is collected yet.": "Месячная история цен ещё не собрана.",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "Месячное изменение цены на самом глубоком рынке каждого актива за последние шесть месяцев; текущий месяц — с начала месяца. Синий — рост, красный — падение.",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "Обзор ликвидаций: крупнейшие закрытия, топ-трейдеры, открытый интерес и таймлайн",
+  "Liquidations overview": "Обзор ликвидаций",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "Общерыночные представления ликвидаций без привязки к одному активу: крупнейшие отдельные закрытия, топ-трейдеры, ликвидации против открытого интереса, таймлайн активов и все каскады.",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "Для карты китов, лонгов и шортов, уровней цены, вероятностей, каскадов и истории одного актива откройте страницу «Ликвидации» и выберите актив вверху.",
 };

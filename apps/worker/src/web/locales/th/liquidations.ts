@@ -686,4 +686,11 @@ export const liquidations: Catalog = {
   "No monthly price history is collected yet.": "ยังไม่ได้เก็บประวัติราคารายเดือน",
   "Monthly price change on each asset's deepest market over the last six months; the current month is month-to-date. Blue is a gain and red a loss.":
     "การเปลี่ยนแปลงราคารายเดือนในตลาดที่ลึกที่สุดของแต่ละสินทรัพย์ในช่วงหกเดือนล่าสุด เดือนปัจจุบันนับจากต้นเดือน สีน้ำเงินคือกำไร สีแดงคือขาดทุน",
+  "Liquidations overview: largest closes, top traders, open interest and timeline":
+    "ภาพรวมการชำระบัญชี: การปิดใหญ่ที่สุด เทรดเดอร์ระดับสูง ดอกเบี้ยเปิดและไทม์ไลน์",
+  "Liquidations overview": "ภาพรวมการชำระบัญชี",
+  "Market-wide liquidation views that are not tied to one asset: the largest single closes, top traders, liquidations against open interest, the asset timeline, and all cascades.":
+    "มุมมองการชำระบัญชีทั่วตลาดที่ไม่ผูกกับสินทรัพย์เดียว: การปิดรายการใหญ่ที่สุด เทรดเดอร์ระดับสูง การชำระบัญชีเทียบดอกเบี้ยเปิด ไทม์ไลน์สินทรัพย์ และแคสเคดทั้งหมด",
+  "For one asset's whale map, longs vs shorts, price levels, odds, cascades and history, open Liquidations and pick the asset there.":
+    "สำหรับแผนที่วาฬ ลองกับช็อร์ต ระดับราคา อัตราต่อรอง แคสเคด และประวัติของสินทรัพย์หนึ่ง ให้เปิดหน้า Liquidations แล้วเลือกสินทรัพย์ที่ด้านบน",
 };

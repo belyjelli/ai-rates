@@ -802,7 +802,7 @@ export function exchange(data: {
   liquidationSummary?: LiquidationTotals | null;
 }): string {
   const { venue, markets, now, liquidationSummary } = data;
-  const liquidationUrl = `/liquidations?venue=${encodeURIComponent(venue.id)}`;
+  const liquidationUrl = `/liquidations/overview?venue=${encodeURIComponent(venue.id)}`;
   const oi = markets.reduce((sum, m) => sum + (m.open_interest_usd ?? 0), 0);
   // The two ends of the venue's funding, which is what a reader quoting a venue wants to say.
   const byApr = [...markets].sort((a, b) => b.apr - a.apr);

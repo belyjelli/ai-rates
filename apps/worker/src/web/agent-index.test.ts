@@ -49,7 +49,7 @@ describe("llms.txt", () => {
     expect(text).toContain("## Tabs");
     expect(text).toContain("[Gamma exposure](https://airrates.net/rates.md?panel=gamma)");
     expect(text).toContain(
-      "[Largest liquidations](https://airrates.net/liquidations.md?panel=largest)",
+      "[Largest liquidations](https://airrates.net/liquidations/overview.md?panel=largest)",
     );
   });
 

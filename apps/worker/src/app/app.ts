@@ -38,7 +38,14 @@ import { legal } from "../web/legal";
 import { levelsFragment } from "../web/levels";
 import { LIVE_LIQUIDATION_VENUES } from "../web/liquidation-feeds";
 import { replayAsset } from "../web/liquidation-replay";
-import { liquidations, liquidationsPanel, marketLiquidationText } from "../web/liquidations";
+import {
+  ASSET_LIQUIDATION_TABS,
+  liquidations,
+  liquidationsOverview,
+  liquidationsPanel,
+  marketLiquidationText,
+  OVERVIEW_LIQUIDATION_TABS,
+} from "../web/liquidations";
 import { isLocalizable, localizedPath } from "../web/locale-path";
 import { isMacroPanel, MACRO_NEEDS, type MacroPanel, macroFragment } from "../web/macro";
 import {
@@ -866,15 +873,19 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       return page(() => whales({ overview, whales: book, asset, assetClass, params, gamma, now }));
     }
 
-    // One page, two tabs: the map and the priced grid are the same subject, and the address only
-    // decides which asset the second tab holds and which tab the server marks active.
+    // One asset page and one market-wide overview: /liquidations and /liquidations/<asset> carry
+    // the asset-scoped tabs (with the header asset picker), and /liquidations/overview carries the
+    // market-wide views (largest, top traders, vs OI, asset timeline, all cascades).
+    const overviewPage = path === "/liquidations/overview";
     if (
+      overviewPage ||
       path === "/liquidations" ||
       (segments[0] === "liquidations" && (segments.length === 2 || segments.length === 3))
     ) {
-      const address = segments.length > 1 ? assetAddress(segments.slice(1)) : null;
-      const asked = segments.length > 1 ? (address?.asset ?? askedAsset(segments)) : null;
-      if (segments.length > 1 && !address) {
+      const address = !overviewPage && segments.length > 1 ? assetAddress(segments.slice(1)) : null;
+      const asked =
+        !overviewPage && segments.length > 1 ? (address?.asset ?? askedAsset(segments)) : null;
+      if (!overviewPage && segments.length > 1 && !address) {
         return page(
           () =>
             pages.notFound(
@@ -892,7 +903,12 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // `?panel=<tab>` asks for one tab on its own, which is what a lazy tab loads itself from, and
       // what the map tab reloads itself from when the reader picks venues (LQ_VENUE_SCRIPT).
       const askedPanel = url.searchParams.get("panel");
-      const panel = LIQUIDATION_PANELS.find((id) => id === askedPanel) ?? null;
+      const pagePanels = overviewPage ? OVERVIEW_LIQUIDATION_TABS : ASSET_LIQUIDATION_TABS;
+      const panel =
+        LIQUIDATION_PANELS.find(
+          (id) => id === askedPanel && (pagePanels as readonly string[]).includes(id),
+        ) ?? null;
+      const activeTab = overviewPage ? (panel ?? "largest") : panel;
       const [overview, map] = await Promise.all([
         deps.data.overview(),
         deps.data.liquidationMap({
@@ -905,16 +921,19 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // With no asset in the address the per-asset tabs show the day's busiest, which is the row a
       // reader would have clicked anyway.
       const busiest = map.assets[0];
-      const wanted: { asset: string; assetClass: AssetClass | null } | null = address
-        ? { asset: address.asset, assetClass: address.assetClass }
-        : busiest
-          ? { asset: busiest.asset, assetClass: busiest.asset_class }
-          : null;
+      const wanted: { asset: string; assetClass: AssetClass | null } | null = overviewPage
+        ? null
+        : address
+          ? { asset: address.asset, assetClass: address.assetClass }
+          : busiest
+            ? { asset: busiest.asset, assetClass: busiest.asset_class }
+            : null;
       // What this render reads beyond the map. The per-asset read when a tab that draws it is asked
       // for, when the address names an asset (that page opens on its prices), or when the query
       // carries a control that only those tabs have -- a reader who just clicked Zoom out should
       // land on a drawn tab, not a spinner. The week of bars only for the Odds tab itself.
       const wantsAsset =
+        !overviewPage &&
         panel !== "cascades" &&
         wanted !== null &&
         ((panel !== null && panel !== "map" && panel !== "whales") ||
@@ -933,7 +952,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         wanted !== null && (panel === "whales" || (panel === null && address === null));
       // The full Largest list is a lazy tab. The asset page's visible summary needs only its top row,
       // fetched separately below; loading fifty rows for a hidden tab made the initial page slower.
-      const wantsLargest = panel === "largest";
+      const wantsLargest = activeTab === "largest";
       const largestScope = {
         windowHours: hours,
         base: address?.asset ?? null,
@@ -950,17 +969,17 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       // history, not the page 500. A failed Largest read says so in its tab.
       // Cascades only for their own tab: a week of the asset's closes cut into minutes, and the price
       // bars around them only when there is a cascade to price.
-      const wantsCascades = wanted !== null && panel === "cascades";
+      const wantsCascades = wanted !== null && activeTab === "cascades";
       // The member tabs' data only for a member's own request for that tab (index.ts checked the
       // pass); every other render ships them locked and reads nothing for them.
       const member = deps.member === true;
-      const wantsHistory = member && wanted !== null && panel === "history";
-      const wantsOi = member && panel === "oi";
-      const wantsFeed = member && panel === "feed";
-      const wantsWinners = member && panel === "winners";
+      const wantsHistory = member && wanted !== null && activeTab === "history";
+      const wantsOi = member && activeTab === "oi";
+      const wantsFeed = member && activeTab === "feed";
+      const wantsWinners = member && activeTab === "winners";
       // The DeFi yields and lending-risk block lives on the paid History tab only (Insights): read
       // once per paid History request, never for the locked copy or any other member tab.
-      const wantsDefi = member && panel === "history";
+      const wantsDefi = member && activeTab === "history";
       const hyperliquid = deps.hyperliquid;
       const [
         assetMap,
@@ -1133,6 +1152,7 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       }
       const view = {
         map,
+        basePath: overviewPage ? "/liquidations/overview" : undefined,
         asset: wanted?.asset ?? null,
         addressed: address !== null,
         assetClass: cascades?.asset_class ?? address?.assetClass ?? null,
@@ -1177,6 +1197,9 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
         now,
       };
       if (panel !== null) return page(() => liquidationsPanel(view, panel));
+      if (overviewPage) {
+        return page(() => liquidationsOverview({ ...view, overview, active: "largest" }));
+      }
       const study = await deps.publicStudy?.().catch(() => null);
       return page(() =>
         liquidations({ ...view, study, overview, active: address ? "price" : "whales" }),
@@ -2085,6 +2108,7 @@ const SITEMAP_PATHS = [
   "/whales",
   "/holdings",
   "/liquidations",
+  "/liquidations/overview",
   "/cascades",
   "/alerts",
   "/sentiment",
