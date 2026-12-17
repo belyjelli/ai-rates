@@ -362,7 +362,8 @@
   {
     "id": "bluefin",
     "name": "Bluefin",
-    "type": "dex"
+    "type": "dex",
+    "retired": "2026-12-17: Bluefin Pro discontinued perpetuals on 2026-12-04 21:00 UTC; all 8 markets in /v1/exchange/info are DELISTED, /v1/exchange/tickers returns [], and /exchange/depth and /exchange/trades answer HTTP 410 Gone (fundingRateHistory still serves old settlements only). Bluefin Spot (CLMM) is live but has no perps or funding."
   },
   {
     "id": "velocity",

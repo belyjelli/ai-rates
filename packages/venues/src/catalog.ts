@@ -817,6 +817,8 @@ const dex: Venue[] = [
     type: "dex",
     // Published standard taker fee, checked 2026-10-28: docs trading fees, 0.035% taker (the API charges 0.1% on HYPE and SUI).
     takerBps: 3.5,
+    retired:
+      "2026-12-17: Bluefin Pro discontinued perpetuals on 2026-12-04 21:00 UTC; all 8 markets in /v1/exchange/info are DELISTED, /v1/exchange/tickers returns [], and /exchange/depth and /exchange/trades answer HTTP 410 Gone (fundingRateHistory still serves old settlements only). Bluefin Spot (CLMM) is live but has no perps or funding.",
     verified: true,
     probes: [get("exchange/info", "https://api.sui-prod.bluefin.io/v1/exchange/info")],
     notes: "e9 fixed-point values.",

@@ -97,13 +97,13 @@ export const FEEDS: readonly FeedEntry[] = [
       "/liquidated_positions lists every forced close on the shared book, about 100 a day, ten days back",
   },
   {
-    // Added 2026-09-24. `side` is the closing order (LONG closed a short); 146 of 150 agreed with the
-    // price move before them.
+    // Retired 2026-12-17: Bluefin Pro discontinued perpetuals on 2026-12-04 and its trade endpoint
+    // now answers HTTP 410 Gone; the spot CLMM has no perpetual liquidations.
     venueId: "bluefin",
-    verdict: "live",
-    transport: "REST",
+    verdict: "none",
+    transport: "",
     evidence:
-      "Trades filtered to tradeType=LIQUIDATION, which the default ORDER filter hides; full history since launch",
+      "Bluefin Pro perpetuals discontinued 2026-12-04; /exchange/trades answers HTTP 410 Gone and all 8 markets are DELISTED",
   },
   {
     venueId: "mexc",
