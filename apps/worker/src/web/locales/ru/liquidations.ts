@@ -681,9 +681,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights также добавляет доходность DeFi по тикеру актива на этой странице: Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud и ether.fi.",
   "Get Insights — $95/month": "Получить Insights — $95/мес",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "Лучшая APY пула DeFi для тикера актива (Insights)",
-  "DeFi APY": "DeFi APY",
   "For Insights members": "Для участников Insights",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "Ставки кредитования, стейкинга, сбережений и рестейкинга DeFi-протоколов Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud и ether.fi. Прогнозируемая цена ликвидации — это агрегированный уровень рынка, где залог × LLTV равен займу (Morpho); резервы Aave V3 показывают порог и бонус ликвидации. Прочерк означает, что источник не публикует показатель. Участники Insights видят это рядом со вкладками ликвидаций.",
@@ -695,7 +692,4 @@ export const liquidations: Catalog = {
   Borrow: "Займ",
   "Lending liquidation risk": "Риск ликвидации кредитования",
   "Lending liquidation risk on {asset}": "Риск ликвидации кредитования для {asset}",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "Ближайшее прогнозируемое расстояние до ликвидации среди DeFi-рынков кредитования этого актива (Insights)",
-  "Liq. distance": "Расстояние до ликвидации",
 };

@@ -648,9 +648,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights 还提供本页资产代码对应的 DeFi 收益率，覆盖 Morpho、Aave、Lido、Binance Staked ETH、JustLend、Ethena、Sky、Spark、EigenCloud 和 ether.fi。",
   "Get Insights — $95/month": "开通 Insights — $95/月",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "匹配该资产代码的最佳 DeFi 池 APY（Insights）",
-  "DeFi APY": "DeFi APY",
   "For Insights members": "Insights 会员专享",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "Morpho、Aave、Lido、Binance Staked ETH、JustLend、Ethena、Sky、Spark、EigenCloud 和 ether.fi 的 DeFi 协议借贷、质押、储蓄和再质押利率。预计强平价格是抵押品 × LLTV 等于借款时的市场整体水平（Morpho）；Aave V3 储备显示其强平阈值和奖励。“–”表示来源未公布该数据。Insights 会员可在爆仓标签页旁查看这些数据。",
@@ -662,7 +659,4 @@ export const liquidations: Catalog = {
   Borrow: "借款",
   "Lending liquidation risk": "借贷强平风险",
   "Lending liquidation risk on {asset}": "{asset} 的借贷强平风险",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "匹配该资产的 DeFi 借贷市场中最近的预计强平距离（Insights）",
-  "Liq. distance": "强平距离",
 };

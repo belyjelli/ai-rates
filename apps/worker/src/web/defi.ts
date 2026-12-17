@@ -127,18 +127,6 @@ export function bestDefiForAsset(pools: readonly DefiPoolRow[], asset: string): 
   return best;
 }
 
-/** A table cell for the asset's best DeFi APY, naming the protocol; a dash when none is collected. */
-export function defiApyCell(
-  pools: readonly DefiPoolRow[] | null | undefined,
-  asset: string,
-): string {
-  if (!pools || pools.length === 0) return `<span class="dim">–</span>`;
-  const best = bestDefiForAsset(pools, asset);
-  if (!best) return `<span class="dim">–</span>`;
-  const apy = poolApy(best);
-  return `${apy === null ? "–" : `<b>${pct(apy)}</b>`} <span class="dim">${esc(best.protocol_name)}</span>`;
-}
-
 function riskMatchesAsset(r: DefiMarketRiskRow, asset: string): boolean {
   const a = asset.trim().toUpperCase();
   const symbols = new Set(defiSymbolsForAsset(a));
@@ -153,34 +141,8 @@ function riskMatchesAsset(r: DefiMarketRiskRow, asset: string): boolean {
 }
 
 /**
- * The nearest projected liquidation distance for an asset's lending markets: the highest
- * liquidation_distance_pct among its collateral-matched markets (closest to zero/positive is the
- * first to liquidate). A dash when no matching market publishes a projection.
- */
-export function defiRiskCell(
-  risk: readonly DefiMarketRiskRow[] | null | undefined,
-  asset: string,
-): string {
-  if (!risk || risk.length === 0) return `<span class="dim">–</span>`;
-  let best: DefiMarketRiskRow | null = null;
-  for (const r of risk) {
-    if (r.liquidation_distance_pct === null) continue;
-    if (!riskMatchesAsset(r, asset)) continue;
-    if (
-      best === null ||
-      r.liquidation_distance_pct > (best.liquidation_distance_pct ?? -Infinity)
-    ) {
-      best = r;
-    }
-  }
-  if (!best || best.liquidation_distance_pct === null) return `<span class="dim">–</span>`;
-  const d = best.liquidation_distance_pct;
-  const text = d >= 0 ? "now" : `−${(Math.abs(d) * 100).toFixed(1)}%`;
-  return `<b>${esc(text)}</b> <span class="dim">${esc(best.protocol_name)}</span>`;
-}
-
-/**
- * The DeFi yields section appended to every locked /liquidations member tab. It shows:
+ * The DeFi yields and lending liquidation-risk section, shown on the paid History tab only (the
+ * asset-scoped research tab) instead of repeated across every member tab. It shows:
  *   - the asset's own DeFi pools (the page's ticker matched through the wrapped/staked symbols), and
  *   - every protocol's TVL and top published APY (incl. EigenCloud, whose TVL is collected without a
  *     per-pool yield series).

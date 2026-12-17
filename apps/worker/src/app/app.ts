@@ -87,7 +87,6 @@ import {
 import { type Referral, requestGeo } from "./geo";
 import { richChain } from "./holdings-data";
 import type { HyperliquidSource } from "./hyperliquid";
-import { MEMBER_PANELS } from "./live-pass";
 import { handleMcp, MCP_PATH, mcpServerCard } from "./mcp";
 import {
   AUTH_MD,
@@ -959,10 +958,9 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
       const wantsOi = member && panel === "oi";
       const wantsFeed = member && panel === "feed";
       const wantsWinners = member && panel === "winners";
-      // The DeFi yields block inside every paid member tab (Insights). Read once per member-tab
-      // request, never for the locked copy or an unpaid member (index.ts gates the request).
-      const wantsDefi =
-        member && panel !== null && (MEMBER_PANELS as readonly string[]).includes(panel);
+      // The DeFi yields and lending-risk block lives on the paid History tab only (Insights): read
+      // once per paid History request, never for the locked copy or any other member tab.
+      const wantsDefi = member && panel === "history";
       const hyperliquid = deps.hyperliquid;
       const [
         assetMap,

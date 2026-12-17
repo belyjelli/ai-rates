@@ -670,9 +670,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights では、Morpho、Aave、Lido、Binance Staked ETH、JustLend、Ethena、Sky、Spark、EigenCloud、ether.fi のDeFi利回りもこのページの資産ティッカー向けに追加されます。",
   "Get Insights — $95/month": "Insights を取得 — 月額 $95",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "資産ティッカーに一致する最良のDeFiプールAPY（Insights）",
-  "DeFi APY": "DeFi APY",
   "For Insights members": "Insights 会員専用",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "Morpho、Aave、Lido、Binance Staked ETH、JustLend、Ethena、Sky、Spark、EigenCloud、ether.fi のDeFiプロトコルによる貸出、ステーキング、貯蓄、リステーキングの利回り。予想清算価格は、担保 × LLTV が借入額と等しくなる市場全体の水準です（Morpho）。Aave V3 のリザーブは清算しきい値とボーナスを表示します。– は出典が公表していない数値です。Insights 会員は清算タブとあわせて表示できます。",
@@ -684,7 +681,4 @@ export const liquidations: Catalog = {
   Borrow: "借入",
   "Lending liquidation risk": "貸出清算リスク",
   "Lending liquidation risk on {asset}": "{asset} の貸出清算リスク",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "この資産のDeFi貸出市場で最も近い予想清算距離（Insights）",
-  "Liq. distance": "清算距離",
 };

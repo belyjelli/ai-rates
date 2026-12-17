@@ -1785,13 +1785,14 @@ describe("pages", () => {
       expect(history).toContain("wstETH/USDC");
       expect(history).toContain("$3.1k");
 
-      // vs OI's ticker rows carry DeFi APY and liquidation-distance columns.
-      const oi = await (await asMember("/liquidations?panel=oi", data)).text();
-      expect(oi).toContain("data-defi-yields");
-      expect(oi).toContain("DeFi APY");
-      expect(oi).toContain("Liq. distance");
-      expect(oi).toContain("−12.0%");
-      expect(oi).toContain("Lido");
+      // DeFi data is on History only: other member tabs neither render it nor read it.
+      for (const id of ["oi", "feed", "odds"]) {
+        const html = await (await asMember(`/liquidations?panel=${id}`, data)).text();
+        expect(html).not.toContain("data-defi-yields");
+        expect(html).not.toContain("DeFi APY");
+        expect(html).not.toContain("Liq. distance");
+      }
+      expect(defiCalls).toBe(1);
     });
 
     test("History: a member gets the days, against open interest, heaviest first", async () => {

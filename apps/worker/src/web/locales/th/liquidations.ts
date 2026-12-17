@@ -661,9 +661,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights ยังเพิ่มอัตราผลตอบแทน DeFi ที่เก็บรวบรวมสำหรับสัญลักษณ์สินทรัพย์ในหน้านี้: Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud และ ether.fi",
   "Get Insights — $95/month": "สมัคร Insights — $95/เดือน",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "APY พูล DeFi ที่ดีที่สุดที่ตรงกับสัญลักษณ์สินทรัพย์ (Insights)",
-  "DeFi APY": "DeFi APY",
   "For Insights members": "สำหรับสมาชิก Insights",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "อัตราดอกเบี้ยการกู้ การสเตก การออม และการรีสเตกของโปรโตคอล DeFi ได้แก่ Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud และ ether.fi ราคาการชำระบัญชีที่คาดการณ์คือระดับตลาดรวมที่หลักประกัน × LLTV เท่ากับยอดกู้ (Morpho) เงินสำรอง Aave V3 แสดงเกณฑ์และการชำระบัญชีโบนัส เครื่องหมาย – คือตัวเลขที่แหล่งข้อมูลไม่ได้เผยแพร่ สมาชิก Insights จะเห็นข้อมูลนี้ควบคู่กับแท็บการชำระบัญชี",
@@ -675,7 +672,4 @@ export const liquidations: Catalog = {
   Borrow: "การกู้",
   "Lending liquidation risk": "ความเสี่ยงการชำระบัญชีสินเชื่อ",
   "Lending liquidation risk on {asset}": "ความเสี่ยงการชำระบัญชีสินเชื่อของ {asset}",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "ระยะการชำระบัญชีที่คาดการณ์ใกล้ที่สุดในตลาดสินเชื่อ DeFi ของสินทรัพย์นี้ (Insights)",
-  "Liq. distance": "ระยะชำระบัญชี",
 };

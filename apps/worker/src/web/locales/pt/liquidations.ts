@@ -684,9 +684,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "O Insights também adiciona os rendimentos DeFi coletados para o ticker do ativo nesta página: Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud e ether.fi.",
   "Get Insights — $95/month": "Obter Insights — US$ 95/mês",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "Melhor APY de pool DeFi para o ticker do ativo (Insights)",
-  "DeFi APY": "APY DeFi",
   "For Insights members": "Para membros Insights",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "Taxas de empréstimo, staking, poupança e restaking dos protocolos DeFi Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud e ether.fi. Preços de liquidação projetados são o nível agregado do mercado em que garantia × LLTV iguala o empréstimo (Morpho); as reservas da Aave V3 mostram o limite e o bônus de liquidação. Um traço é um número que a fonte não publica. Membros Insights veem isso junto das abas de liquidações.",
@@ -698,7 +695,4 @@ export const liquidations: Catalog = {
   Borrow: "Empréstimo",
   "Lending liquidation risk": "Risco de liquidação de empréstimo",
   "Lending liquidation risk on {asset}": "Risco de liquidação de empréstimo em {asset}",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "Menor distância projetada de liquidação entre os mercados de empréstimo DeFi deste ativo (Insights)",
-  "Liq. distance": "Distância da liq.",
 };

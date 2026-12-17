@@ -2,10 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { DefiMarketRiskRow, DefiPoolRow, DefiYields } from "../app/data";
 import {
   bestDefiForAsset,
-  defiApyCell,
   defiAssetForSymbol,
   defiPanel,
-  defiRiskCell,
   defiSymbolsForAsset,
   topDefiPool,
 } from "./defi";
@@ -68,8 +66,6 @@ describe("DeFi ticker matching", () => {
     expect(bestDefiForAsset(pools, "BTC")?.protocol_name).toBe("Lido");
     expect(bestDefiForAsset(pools, "SOL")).toBeNull();
     expect(topDefiPool(pools, "lido")?.pool_id).toBe("a");
-    expect(defiApyCell(pools, "ETH")).toContain("<b>4.10%</b>");
-    expect(defiApyCell(pools, "SOL")).toContain("–");
   });
 
   test("the panel shows the asset's pools, lending liquidation risk and every protocol", () => {
@@ -144,7 +140,5 @@ describe("DeFi ticker matching", () => {
     expect(defiPanel({ yields: null, asset: "ETH", now: 0 })).toContain(
       "The DeFi yields could not be read right now.",
     );
-    expect(defiRiskCell([risk], "ETH")).toContain("−12.0%");
-    expect(defiRiskCell([risk], "SOL")).toContain("–");
   });
 });

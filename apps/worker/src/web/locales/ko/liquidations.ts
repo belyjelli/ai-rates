@@ -661,9 +661,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights는 이 페이지의 자산 티커에 대해 Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud, ether.fi의 DeFi 수익률도 추가합니다.",
   "Get Insights — $95/month": "Insights 시작 — 월 $95",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "자산 티커와 일치하는 최고 DeFi 풀 APY(Insights)",
-  "DeFi APY": "DeFi APY",
   "For Insights members": "Insights 회원 전용",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud, ether.fi의 DeFi 프로토콜 대출, 스테이킹, 예치, 리스테이킹 수익률입니다. 예상 청산 가격은 담보 × LLTV가 대출액과 같아지는 시장 전체 수준입니다(Morpho). Aave V3 준비금은 청산 임계값과 보너스를 보여 줍니다. –는 출처가 공개하지 않은 수치입니다. Insights 회원은 청산 탭과 함께 볼 수 있습니다.",
@@ -675,7 +672,4 @@ export const liquidations: Catalog = {
   Borrow: "대출",
   "Lending liquidation risk": "대출 청산 위험",
   "Lending liquidation risk on {asset}": "{asset}의 대출 청산 위험",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "이 자산의 DeFi 대출 시장 중 가장 가까운 예상 청산 거리(Insights)",
-  "Liq. distance": "청산 거리",
 };

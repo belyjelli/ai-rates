@@ -692,9 +692,6 @@ export const liquidations: Catalog = {
   "Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.":
     "Insights ergänzt außerdem die DeFi-Renditen für den Asset-Ticker dieser Seite: Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud und ether.fi.",
   "Get Insights — $95/month": "Insights holen — 95 $/Monat",
-  "Best DeFi pool APY matching the asset ticker (Insights)":
-    "Beste DeFi-Pool-APY passend zum Asset-Ticker (Insights)",
-  "DeFi APY": "DeFi-APY",
   "For Insights members": "Für Insights-Mitglieder",
   "DeFi protocol lending, staking, savings and restaking rates from Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi. Projected liquidation prices are the aggregate market level where collateral × LLTV equals borrow (Morpho); Aave V3 reserves show their liquidation threshold and bonus. A dash is a figure the source does not publish. Insights members see this alongside the liquidation tabs.":
     "DeFi-Protokollzinsen für Kredit, Staking, Sparen und Restaking von Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud und ether.fi. Prognostizierte Liquidationspreise sind das aggregierte Marktniveau, auf dem Sicherheit × LLTV dem Kredit entspricht (Morpho); Aave-V3-Reserven zeigen Liquidationsschwelle und Bonus. Ein Strich steht für eine Zahl, die die Quelle nicht veröffentlicht. Insights-Mitglieder sehen dies neben den Liquidations-Tabs.",
@@ -706,7 +703,4 @@ export const liquidations: Catalog = {
   Borrow: "Kredit",
   "Lending liquidation risk": "Kreditliquidationsrisiko",
   "Lending liquidation risk on {asset}": "Kreditliquidationsrisiko für {asset}",
-  "Closest projected liquidation distance among DeFi lending markets for this asset (Insights)":
-    "Kleinster prognostizierter Liquidationsabstand unter den DeFi-Kreditmärkten dieses Assets (Insights)",
-  "Liq. distance": "Liq.-Abstand",
 };
