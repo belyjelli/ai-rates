@@ -182,6 +182,23 @@ export function isSheddable(
   return staleDesktopChrome(request.headers.get("user-agent") ?? "", now);
 }
 
+/**
+ * One asset's liquidation page: `/liquidations/BTC`, `/liquidations/equity/BB`. The index `/liquidations`
+ * is not one, and neither is a trailing slash on it.
+ *
+ * WHY (2026-12-17). A crawler on rented residential proxies walked these pages with 1,668 distinct
+ * addresses in 40 seconds -- one request each, 1,312 distinct URLs, 42 a second. Every URL was one the
+ * cache had never seen, so every request was a full render, and a render of one asset's page is the
+ * most expensive read the site makes: the whole market's liquidation map over the window, about 350 MB
+ * of buffers. The per-address budgets below cannot see it (one request per address), and the pressure
+ * detector cannot either (a render contends to 1.5 s, under its 8 s threshold, while the database runs
+ * at 1,400% CPU). These pages therefore draw on one shared budget per Cloudflare location.
+ */
+export function isLiquidationAssetPage(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "");
+  return path.startsWith("/liquidations/") && path.length > "/liquidations/".length;
+}
+
 /** The error a shed render's database refuses with. */
 export const SHED_REFUSAL = "load shedding: the database is reserved for page readers";
 

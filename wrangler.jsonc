@@ -39,6 +39,17 @@
       "name": "COLD_RENDER_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 30, "period": 60 }
+    },
+    // One shared budget per location for cold renders of `/liquidations/<asset>` pages, whose render
+    // is the whole market's liquidation map (app/load-shed.ts isLiquidationAssetPage). A crawler
+    // walking those pages sends one request per address, so per-address keys never fill; this key is
+    // the same for every address. Two a minute per location, because a render already queued behind
+    // the last one takes seconds: the budget has to bound renders in flight, not just requests.
+    // Limits are per location.
+    {
+      "name": "LIQUIDATION_COLD_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 2, "period": 60 }
     }
   ],
   // Page views by source and page, counted in index.ts ahead of the edge cache (app/visits.ts). No

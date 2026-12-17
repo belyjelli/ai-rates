@@ -31,6 +31,7 @@ import {
 import {
   DATACENTER_ASNS,
   isCrawler,
+  isLiquidationAssetPage,
   isSheddable,
   Pressure,
   retrievalAgent,
@@ -44,8 +45,8 @@ import { PinStoreDO, pinStore } from "./app/pin-store-do";
 import { PredictFunDO } from "./app/predict-fun-do";
 import { PREDICTION_STATS_PATH } from "./app/prediction-stats";
 import { withSecurityHeaders } from "./app/security-headers";
-import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
 import { handleSentimentMap, readSentimentAccess, readSentimentDaily } from "./app/sentiment-map";
+import { handleInsights, readPaidStudy, readPublicStudy } from "./app/settled-insights";
 import { sharedDataReads } from "./app/shared-data-cache";
 import { withoutReservedParams, withoutTracking } from "./app/tracking-params";
 import { visitPoint } from "./app/visits";
@@ -75,6 +76,11 @@ const liveEdge = new EdgeCache({
 // Whether this location's database path is too weak to spend on the API and on cloud networks
 // (app/load-shed.ts). Per isolate, and shared with the location's other isolates through its cache.
 const pressure = new Pressure();
+// One asset's liquidation page draws on a shared cold-render budget per location (load-shed.ts
+// isLiquidationAssetPage), and on this cache's smaller flight cap: a crawler walking one address
+// after another makes every URL a flight, and two at a time per isolate is enough to keep the
+// database's page cache useful. The extra flights would only fight each other for the same CPU.
+const assetEdge = new EdgeCache({ ...EDGE_CACHE_DEFAULTS, maxFlights: 2 });
 
 /**
  * The gate's plan lookup, kept per isolate for a minute. A polling agent then costs one membership
@@ -580,6 +586,12 @@ async function handle(
   // Limit likely scraper cold renders even before pressure builds. During pressure, cap other cold
   // renders too. Cache hits and stale-while-revalidate copies remain free; each citation crawler gets
   // its own cold-render budget so a Bing or Google burst cannot starve OpenAI or Perplexity.
+  //
+  // ONE ASSET'S LIQUIDATION PAGE IS THE COSTLIEST RENDER (app/load-shed.ts isLiquidationAssetPage):
+  // a crawler walking them sends one request per address, so the per-address keys below never fill,
+  // and it draws on one shared budget per location instead. Its own copy still answers while the
+  // budget is spent; only an address the cache has never seen is turned away.
+  const liquidationAsset = isLiquidationAssetPage(requestUrl.pathname);
   const limitRender = async (): Promise<Response | null> => {
     // A paid key has already been checked and is the traffic the plan exists to protect.
     if (agentPriority) return null;
@@ -590,19 +602,27 @@ async function handle(
         staleDesktopChrome(request.headers.get("user-agent") ?? "", Date.now()) ||
         (asn !== undefined && DATACENTER_ASNS.has(asn)));
     if (!(request.method === "GET" || request.method === "HEAD")) return null;
-    if (!automation && crawler === null && !hurry) return null;
+    if (!automation && crawler === null && !hurry && !liquidationAsset) return null;
     const ip = request.headers.get("cf-connecting-ip") ?? "anonymous";
     const key =
       crawler !== null
         ? `crawler:${crawler}:${asn !== undefined ? `asn:${asn}` : `ip:${ip}`}`
-        : automation
-          ? asn !== undefined && DATACENTER_ASNS.has(asn)
-            ? `automation:asn:${asn}`
-            : `automation:ip:${ip}`
-          : `pressure:ip:${ip}`;
+        : liquidationAsset
+          ? "liquidations:cold"
+          : automation
+            ? asn !== undefined && DATACENTER_ASNS.has(asn)
+              ? `automation:asn:${asn}`
+              : `automation:ip:${ip}`
+            : `pressure:ip:${ip}`;
     let limited = false;
     try {
-      limited = !(await env.COLD_RENDER_LIMITER.limit({ key })).success;
+      // A verified citation crawler keeps its own budget even on an asset page: search is where the
+      // readers come from, and its key is per crawler rather than the shared liquidation one.
+      const limiter =
+        liquidationAsset && crawler === null
+          ? env.LIQUIDATION_COLD_LIMITER
+          : env.COLD_RENDER_LIMITER;
+      limited = !(await limiter.limit({ key })).success;
     } catch {
       // Do not make an ordinary reader's page fail because the limiter itself is unavailable.
       // Suspected automation and citation crawlers stay off cold renders when allowance
@@ -612,6 +632,11 @@ async function handle(
       console.error("cold-render rate limiter unavailable; refusing crawler cold render");
     }
     if (limited) {
+      // A reader turned away from an asset page the cache never held gets the busy page, not a bare
+      // 429: the pages either side still work, and it is the plan's face, not an error page.
+      if (liquidationAsset && !automation && crawler === null) {
+        return unavailableResponse(new URL(request.url).pathname, Date.now(), locale);
+      }
       return new Response("Traffic temporarily limited. Retry shortly.", {
         status: 429,
         headers: {
@@ -654,7 +679,7 @@ async function handle(
   const shed = hurry && isSheddable(request, asn) && !agentPriority;
   const served = shed
     ? await edge.serveShed({ ...serving, render: () => render(true) })
-    : await (live ? liveEdge : edge).serve(serving);
+    : await (live ? liveEdge : liquidationAsset ? assetEdge : edge).serve(serving);
   // An old copy says so at the top of the page (app/old-copy.ts).
   const response = withOldCopyNotice(served, Date.now(), locale);
   // The stored copy was already localized in `render` (web/locale-path.ts).

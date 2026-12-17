@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { CacheLike } from "./edge-cache";
-import { isSearchCrawler, isSheddable, Pressure, retrievalAgent } from "./load-shed";
+import {
+  isLiquidationAssetPage,
+  isSearchCrawler,
+  isSheddable,
+  Pressure,
+  retrievalAgent,
+} from "./load-shed";
 
 /** One location's cache, shared by the isolates under test. */
 class FakeCache implements CacheLike {
@@ -241,5 +247,19 @@ describe("Pressure", () => {
     await pressed?.share;
     // Its own verdict still holds in the isolate that saw the failures.
     expect(await pressure.underPressure(broken)).toBe(true);
+  });
+});
+
+describe("isLiquidationAssetPage", () => {
+  test("one asset's page is the expensive one; the index is not", () => {
+    expect(isLiquidationAssetPage("/liquidations/BTC")).toBe(true);
+    expect(isLiquidationAssetPage("/liquidations/equity/BB")).toBe(true);
+    expect(isLiquidationAssetPage("/liquidations/龙虾")).toBe(true);
+    // The map everyone lands on keeps the ordinary rules, with or without its trailing slash.
+    expect(isLiquidationAssetPage("/liquidations")).toBe(false);
+    expect(isLiquidationAssetPage("/liquidations/")).toBe(false);
+    // Not a page, and not a prefix of the route name either.
+    expect(isLiquidationAssetPage("/liquidationsx/BTC")).toBe(false);
+    expect(isLiquidationAssetPage("/")).toBe(false);
   });
 });
