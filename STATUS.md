@@ -26,6 +26,13 @@
   Verified live: `/liquidations/overview?panel=winners&top=day` 200 with 25 trader rows, `?top=week`
   200, `?panel=oi`/`largest` 200; `/liquidations/overview` serves the deferred script.
   `bun test` (load-shed, hyperliquid, app) and `typecheck` pass.
+- **Member tab loading (deployed, `7ff5aaf`):** while a signed-in reader's member tab is fetching
+  (Top traders, Liquidations vs open interest, and the other `data-member-tab` tabs), the panel now
+  hides the locked/upgrade offer and shows the chart-skeleton loader ("Loading the member view…")
+  instead. If the pass or paid check fails (401/402/error) the locked offer returns. Deployed as
+  `airates` version `594fdb7d-9242-4b3b-aedc-c8fd2b2444d3`. Browser-verified against the live Worker
+  with a temporary pass: on clicking Top traders the panel showed `.chart-skel` with the offer hidden,
+  then 25 trader rows; the pass was deleted afterwards.
 
 # AirRates status — 2026-12-17
 
