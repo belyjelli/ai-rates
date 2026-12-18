@@ -258,6 +258,9 @@ describe("isLiquidationAssetPage", () => {
     // The map everyone lands on keeps the ordinary rules, with or without its trailing slash.
     expect(isLiquidationAssetPage("/liquidations")).toBe(false);
     expect(isLiquidationAssetPage("/liquidations/")).toBe(false);
+    // The market-wide overview and its tabs are not one asset's expensive page either.
+    expect(isLiquidationAssetPage("/liquidations/overview")).toBe(false);
+    expect(isLiquidationAssetPage("/liquidations/overview/")).toBe(false);
     // Not a page, and not a prefix of the route name either.
     expect(isLiquidationAssetPage("/liquidationsx/BTC")).toBe(false);
     expect(isLiquidationAssetPage("/")).toBe(false);

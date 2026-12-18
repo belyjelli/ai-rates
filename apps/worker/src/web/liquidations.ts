@@ -1941,10 +1941,17 @@ const MEMBER_TAB_SCRIPT = `(() => {
       if (panel) upgrade(panel, false);
     }
   });
-  for (const panel of tabs) {
-    watch.observe(panel, { attributes: true, attributeFilter: ["hidden"], childList: true });
-    upgrade(panel, false);
-  }
+  // Start once the tab bar has chosen its first tab: tabs.ts loads at the end of the page, after this
+  // script, and until it runs every panel is unhidden. Starting here would fetch every member tab at
+  // once (three cold renders on /liquidations/overview) instead of only the one the reader is shown.
+  const start = () => {
+    for (const panel of tabs) {
+      watch.observe(panel, { attributes: true, attributeFilter: ["hidden"], childList: true });
+      upgrade(panel, false);
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();`;
 
 /**

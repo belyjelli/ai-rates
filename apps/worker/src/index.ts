@@ -88,6 +88,10 @@ const pressure = new Pressure();
 // after another makes every URL a flight, and two at a time per isolate is enough to keep the
 // database's page cache useful. The extra flights would only fight each other for the same CPU.
 const assetEdge = new EdgeCache({ ...EDGE_CACHE_DEFAULTS, maxFlights: 2 });
+// A member tab on the market-wide overview (Top traders) waits on Hyperliquid's 39 MB leaderboard on
+// the first request at a location, so the ordinary 8 s no-copy budget would answer the busy page
+// instead. Member renders are few and exempt from load shedding and pressure counts (index.ts).
+const memberEdge = new EdgeCache({ ...EDGE_CACHE_DEFAULTS, budgetMs: 15_000 });
 
 /**
  * The gate's plan lookup, kept per isolate for a minute. A polling agent then costs one membership
@@ -725,9 +729,10 @@ async function handle(
   // The API and the machines are cut first when the database path is weak; readers of the pages
   // keep it (app/load-shed.ts).
   const shed = hurry && isSheddable(request, asn) && !agentPriority;
+  const pageEdge = live ? liveEdge : liquidationAsset ? assetEdge : member ? memberEdge : edge;
   const served = shed
     ? await edge.serveShed({ ...serving, render: () => render(true) })
-    : await (live ? liveEdge : liquidationAsset ? assetEdge : edge).serve(serving);
+    : await pageEdge.serve(serving);
   // An old copy says so at the top of the page (app/old-copy.ts).
   const response = withOldCopyNotice(served, Date.now(), locale);
   // The stored copy was already localized in `render` (web/locale-path.ts).

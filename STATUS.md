@@ -1,3 +1,32 @@
+# AirRates status — 2026-12-18
+
+## 2026-12-18 · Top traders: overview tabs were throttled as asset pages (deployed)
+
+- `LIQUIDATION_COLD_LIMITER` (wrangler.jsonc) raised from **2 to 30 cold renders a minute per
+  Cloudflare location**. The shared `liquidations:cold` key also covers every `?panel=` lazy-tab URL,
+  so at 2/min a reader opening `/liquidations/ENA` and switching tabs got the busy page or "This tab
+  did not load. TRY AGAIN" (503), even though the data was healthy. Thirty matches
+  `COLD_RENDER_LIMITER` and still caps a distributed crawler per location; `assetEdge` keeps the
+  two-flight isolate cap.
+- **Why Top traders was empty:** `isLiquidationAssetPage` matched `/liquidations/overview` and every
+  `?panel=` URL under it, so the shared 2/min asset-page limiter and 2-flight cap covered the
+  market-wide overview too. `MEMBER_TAB_SCRIPT` also ran before `TAB_SCRIPT` hid inactive panels and
+  upgraded all three overview member tabs at once (`winners`, `oi`, `feed`), spending the cold budget
+  and flight cap before the reader's tab was even shown. The member fetch got the busy 503 and left
+  the locked copy in place.
+  - `isLiquidationAssetPage` now excludes `/liquidations/overview` (and trailing slash): the
+    market-wide hub keeps the ordinary page rules.
+  - `MEMBER_TAB_SCRIPT` waits for `DOMContentLoaded` (after `TAB_SCRIPT` chooses the first tab) and
+    upgrades only the shown member tab, then each tab as it is shown.
+  - Member renders use their own cache budget (15 s no-copy budget vs 8 s), and Hyperliquid's
+    leaderboard timeout is 12 s for the cold 39.5 MB read; a cold render succeeded in 8.3 s before
+    this, right at the old budget.
+- **Deployed** as `airates` version `105153bb-13c6-4b36-97e4-1a8b2e817987` (from a clean worktree of
+  `97a66a5` plus these files, so unrelated uncommitted work in `apps/worker` was not shipped).
+  Verified live: `/liquidations/overview?panel=winners&top=day` 200 with 25 trader rows, `?top=week`
+  200, `?panel=oi`/`largest` 200; `/liquidations/overview` serves the deferred script.
+  `bun test` (load-shed, hyperliquid, app) and `typecheck` pass.
+
 # AirRates status — 2026-12-17
 
 This is the durable handoff. The detailed incident report is

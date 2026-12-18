@@ -184,7 +184,8 @@ export function isSheddable(
 
 /**
  * One asset's liquidation page: `/liquidations/BTC`, `/liquidations/equity/BB`. The index `/liquidations`
- * is not one, and neither is a trailing slash on it.
+ * is not one, nor is the market-wide `/liquidations/overview` page (including its `?panel=` tabs),
+ * and neither is a trailing slash on them.
  *
  * WHY (2026-12-17). A crawler on rented residential proxies walked these pages with 1,668 distinct
  * addresses in 40 seconds -- one request each, 1,312 distinct URLs, 42 a second. Every URL was one the
@@ -196,7 +197,11 @@ export function isSheddable(
  */
 export function isLiquidationAssetPage(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "");
-  return path.startsWith("/liquidations/") && path.length > "/liquidations/".length;
+  return (
+    path.startsWith("/liquidations/") &&
+    path.length > "/liquidations/".length &&
+    path !== "/liquidations/overview"
+  );
 }
 
 /** The error a shed render's database refuses with. */

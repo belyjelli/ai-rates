@@ -31,7 +31,7 @@ export const LEADERS_FRESH_MS = 30 * 60_000;
 /** An older one is still served, and read again behind it, up to this age. */
 export const LEADERS_KEEP_MS = 6 * 3_600_000;
 const LEADERS_CACHE_KEY = "https://airrates.internal/hyperliquid/leaderboard?v=1";
-const LEADERBOARD_TIMEOUT_MS = 9_000;
+const LEADERBOARD_TIMEOUT_MS = 12_000;
 const INFO_TIMEOUT_MS = 8_000;
 
 /** One account on the leaderboard. Figures are by PNL_WINDOWS index. */

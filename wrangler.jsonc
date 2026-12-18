@@ -43,13 +43,15 @@
     // One shared budget per location for cold renders of `/liquidations/<asset>` pages, whose render
     // is the whole market's liquidation map (app/load-shed.ts isLiquidationAssetPage). A crawler
     // walking those pages sends one request per address, so per-address keys never fill; this key is
-    // the same for every address. Two a minute per location, because a render already queued behind
-    // the last one takes seconds: the budget has to bound renders in flight, not just requests.
+    // the same for every address. Every `?panel=` tab is another cold URL on the same key, so the
+    // budget must still leave room for a reader opening a page and switching tabs: thirty a minute
+    // per location matches COLD_RENDER_LIMITER and still cuts a 42-requests-a-second crawler flood
+    // down to at most half a render a second per location, with assetEdge capping flights at two.
     // Limits are per location.
     {
       "name": "LIQUIDATION_COLD_LIMITER",
       "namespace_id": "1003",
-      "simple": { "limit": 2, "period": 60 }
+      "simple": { "limit": 30, "period": 60 }
     },
     // Direct mentions ingestion (POST /v1/mentions). One request carries up to 1,000 posts, so 120 a
     // minute per location loads 400k rows in a few minutes while bounding a stolen-token writer.
