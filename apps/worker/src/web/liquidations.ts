@@ -1681,11 +1681,13 @@ function oddsBody(view: LiquidationView): string | null {
 function memberLock(id: MemberPanel, asset: string | null): string {
   const pitch = memberPitch(id, asset);
   return `<div class="member-lock" data-member-lock>
+<div class="member-lock-offer">
 <p class="eyebrow">${LOCK_ICON} ${tr("Insights members · $95/month")}</p>
 <p class="member-lock-title">${pitch.title}</p>
 <p class="dim">${pitch.text}</p>
 <p class="dim">${tr("Insights also adds the DeFi yields collected across Morpho, Aave, Lido, Binance Staked ETH, JustLend, Ethena, Sky, Spark, EigenCloud and ether.fi for the asset ticker on this page.")}</p>
 <p class="member-lock-ways"><a class="btn" href="${esc(`${MEMBER_URL}member/membership`)}">${tr("Get Insights — $95/month")}</a> <a class="btn ghost" href="${esc(`${MEMBER_URL}member/signup`)}">${tr("Create a free account")}</a> <a href="${esc(`${MEMBER_URL}member/login`)}">${tr("Log in")}</a></p>
+</div>
 <p class="notes member-lock-wait" hidden>${tr("Loading the member view…")}</p>
 </div>`;
 }
@@ -1864,6 +1866,9 @@ ${
  */
 /** The locked copy and the padlock on member tabs; theme variables only (themes.ts). */
 const MEMBER_TAB_CSS = `.member-lock{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;margin:12px 0;max-width:72ch}
+.member-lock[data-loading]{border:0;background:none;padding:0;max-width:none}
+.member-lock[data-loading] .member-lock-offer,.member-lock[data-loading] .member-lock-wait{display:none}
+.member-lock .chart-skel{min-height:200px}
 .member-lock .eyebrow{display:flex;align-items:center;gap:6px}
 .member-lock-title{font-weight:600;margin:4px 0 6px}
 .member-lock-ways{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -1872,6 +1877,7 @@ const MEMBER_TAB_CSS = `.member-lock{border:1px solid var(--rule);background:var
 const MEMBER_TAB_SCRIPT = `(() => {
   const tabs = [...document.querySelectorAll("[data-member-tab]")];
   if (!tabs.length || !window.fetch || !window.DOMParser) return;
+  ${CHART_SKELETON_JS}
   const PASS_URL = "https://member.airrates.net/api/live-pass";
   const RENEW = 120e3;
   let pass = null, asking = null, signedOut = false;
@@ -1909,16 +1915,35 @@ const MEMBER_TAB_SCRIPT = `(() => {
   const upgrade = async (panel, retried) => {
     if (panel.hidden || busy.has(panel) || !panel.querySelector("[data-member-lock]")) return;
     busy.add(panel);
-    const wait = panel.querySelector(".member-lock-wait");
+    const lock = panel.querySelector("[data-member-lock]");
+    const offer = lock ? lock.querySelector(".member-lock-offer") : null;
+    const waitText = (lock && lock.querySelector(".member-lock-wait") ? lock.querySelector(".member-lock-wait").textContent : "").trim();
+    let skel = null;
+    // While an eligible member waits for the tab's data, show the loading chart instead of the
+    // signup/upgrade badge. If the pass or the paid check says no, the locked offer comes back.
+    const showLoading = () => {
+      if (!lock) return;
+      lock.dataset.loading = "on";
+      if (offer) offer.hidden = true;
+      if (!skel) { skel = chartSkeleton(waitText); lock.appendChild(skel); }
+      skel.hidden = false;
+    };
+    const showLock = () => {
+      if (!lock || !panel.contains(lock)) return;
+      delete lock.dataset.loading;
+      if (offer) offer.hidden = false;
+      if (skel) skel.hidden = true;
+    };
     try {
       const held = await getPass();
       if (!held) return;
-      if (wait) wait.hidden = false;
-      const res = await fetch(address(panel), { cache: "no-store", credentials: "same-origin", headers: { "X-Live-Pass": held.token } });
+      showLoading();
+      let res = await fetch(address(panel), { cache: "no-store", credentials: "same-origin", headers: { "X-Live-Pass": held.token } });
       if (res.status === 401 && !retried) {
         pass = null;
-        busy.delete(panel);
-        return upgrade(panel, true);
+        const next = await getPass();
+        if (!next) return;
+        res = await fetch(address(panel), { cache: "no-store", credentials: "same-origin", headers: { "X-Live-Pass": next.token } });
       }
       if (!res.ok) return;
       const body = new DOMParser().parseFromString(await res.text(), "text/html").querySelector(".lazy-body");
@@ -1930,7 +1955,7 @@ const MEMBER_TAB_SCRIPT = `(() => {
       if (window.airratesHelp) window.airratesHelp(panel);
     } catch (_) {
     } finally {
-      if (wait && wait.isConnected) wait.hidden = true;
+      showLock();
       busy.delete(panel);
     }
   };
