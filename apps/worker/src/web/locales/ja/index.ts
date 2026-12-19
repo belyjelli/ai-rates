@@ -43,6 +43,7 @@ import { keyboard } from "./keyboard";
 import { layout } from "./layout";
 import { liquidations } from "./liquidations";
 import { macro } from "./macro";
+import { modelPrices } from "./model-prices";
 import { narrator } from "./narrator";
 import { pages } from "./pages";
 import { site } from "./site";
@@ -59,6 +60,7 @@ export const JA_PARTS: Readonly<Record<string, Catalog>> = {
   whales,
   gamma,
   macro,
+  modelPrices,
   exchanges,
   holdings,
   narrator,

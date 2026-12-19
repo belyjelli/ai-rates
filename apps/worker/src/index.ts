@@ -45,6 +45,7 @@ import {
   readMentions,
 } from "./app/mentions";
 import { handleMentionIngest, writeMentions } from "./app/mentions-ingest";
+import { modelPricesSource } from "./app/model-prices";
 import { withOldCopyNotice } from "./app/old-copy";
 import { readPaidAccess } from "./app/paid-access";
 import { canonicalLiquidationQuery, MENTIONS_DAYS } from "./app/params";
@@ -593,6 +594,14 @@ async function handle(
             bets: betsSource({
               autoPins: pinStore(env),
               predictFun: predict ? () => predict.marketLeader() : undefined,
+              fetch: (input, init) => fetch(input, init),
+              cache: caches.default,
+              waitUntil: (promise) => ctx.waitUntil(promise),
+              now: Date.now,
+              log: console.error,
+            }),
+            // Only the homepage's model token price chart asks it anything (app/model-prices.ts).
+            modelPrices: modelPricesSource({
               fetch: (input, init) => fetch(input, init),
               cache: caches.default,
               waitUntil: (promise) => ctx.waitUntil(promise),

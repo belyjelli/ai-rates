@@ -93,6 +93,7 @@ import { layout, SITE_ORIGIN } from "./layout";
 import { IVWALLS_PANEL_ID, LEVELS_PANEL_ID, levelsPanelHref, levelsPlaceholder } from "./levels";
 import { FEEDS, liquidationFeedTable } from "./liquidation-feeds";
 import { MACRO_PANELS, type MacroPanel, macroPanel, macroPlaceholder, macroTabs } from "./macro";
+import { MODEL_PRICES_CSS, MODEL_PRICES_SCRIPT, modelPricesSection } from "./model-prices";
 import { PICK_SCRIPT } from "./picker";
 import { type RailScale, railPosition, railScale, renderRail } from "./rail";
 import {
@@ -367,6 +368,7 @@ ${hero}
 <div class="section-head"><h2>${tr("Live market data")}</h2><a href="/liquidations#cascades" data-replay-entry="home">${tr("Cascade replay")} <span aria-hidden="true">→</span></a></div>
 <p><a href="/rates">${tr("Compare live funding rates")}</a>${top ? ` · <a href="/rates${esc(heatmapToQuery({ tf: "now", limit: DEFAULT_HEATMAP_LIMIT, offset: 0, symbol: top.asset }))}">${esc(top.asset)}: ${formatApr(top.spread_apr)}</a>` : ""}</p>
 </section>
+${modelPricesSection()}
 ${betsSection()}
 <section>
 <div class="section-head"><h2>${tr("Widest spreads")}</h2><a href="/screener">${tr("Open the screener")}</a></div>
@@ -377,8 +379,8 @@ ${pairsTable(data.pairs, tr("No pairs yet: an asset needs live markets on at lea
 ${helpPanel("paid", `<p>${tr("Not a forecast: both legs replayed at their own settlement times from stored funding, on $10,000 per leg. Ranked by what settled, with nothing filtered out — so check the thinner leg's depth and the worse leg's rate before reading a big number as a trade.")}</p>`)}
 ${verifiedTable(data.verified)}
 </section>
-<style>${BETS_CSS}</style>
-<script>${BETS_SCRIPT}</script>`,
+<style>${BETS_CSS}${MODEL_PRICES_CSS}</style>
+<script>${BETS_SCRIPT}${MODEL_PRICES_SCRIPT}</script>`,
   });
 }
 

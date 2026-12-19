@@ -48,6 +48,7 @@ import {
 } from "../web/liquidations";
 import { isLocalizable, localizedPath } from "../web/locale-path";
 import { isMacroPanel, MACRO_NEEDS, type MacroPanel, macroFragment } from "../web/macro";
+import { MODEL_PRICES_PATH, modelPricesFragment, modelPricesResponse } from "../web/model-prices";
 import {
   NARRATOR_KEEP,
   NARRATOR_PATH,
@@ -95,6 +96,7 @@ import { type Referral, requestGeo } from "./geo";
 import { richChain } from "./holdings-data";
 import type { HyperliquidSource } from "./hyperliquid";
 import { handleMcp, MCP_PATH, mcpServerCard } from "./mcp";
+import type { ModelPricesSource } from "./model-prices";
 import {
   AUTH_MD,
   aiCatalog,
@@ -206,6 +208,11 @@ export interface AppDeps {
    * says the markets could not be read.
    */
   bets?: BetsSource;
+  /**
+   * OpenRouter's model token prices for the homepage chart (app/model-prices.ts). Absent means that
+   * section says the prices could not be read.
+   */
+  modelPrices?: ModelPricesSource;
   /** Predict.fun's current crypto rounds, shared across all Worker locations. */
   predict?: PredictSource;
 }
@@ -518,6 +525,13 @@ export async function handleApp(request: Request, deps: AppDeps): Promise<Respon
     if (path === BETS_PATH) {
       const read = deps.bets ? await deps.bets.bets().catch(() => null) : null;
       return betsResponse(read ? withLocale(locale, () => betsFragment(read)) : null);
+    }
+
+    // The homepage's AI model token price chart (web/model-prices.ts), loaded after the page from
+    // OpenRouter's public models list. Kept five minutes at the edge, like the read behind it.
+    if (path === MODEL_PRICES_PATH) {
+      const read = deps.modelPrices ? await deps.modelPrices.prices().catch(() => null) : null;
+      return modelPricesResponse(read ? withLocale(locale, () => modelPricesFragment(read)) : null);
     }
 
     // The site-wide search's asset list (web/command.ts), fetched when a reader first opens it. The
