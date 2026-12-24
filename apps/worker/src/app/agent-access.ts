@@ -38,6 +38,9 @@ export const LIMITS: Record<Plan, { requests: number; windowSeconds: number }> =
 
 export const MEMBER_ORIGIN = "https://member.airrates.net";
 export const SITE_ORIGIN = "https://airrates.net";
+/** Where an agent starts its own key request; a person approves it in a browser. */
+export const AGENT_SIGNUP_URL = `${MEMBER_ORIGIN}/api/agent/signup`;
+export const AGENT_AUTH_URL = `${MEMBER_ORIGIN}/auth.md`;
 
 const KEY = /^plk_(?:live|test)_[A-Za-z0-9_-]{43}$/;
 /** The paths whose anonymous demand is large enough to be worth a prompt. */
@@ -142,6 +145,7 @@ function payload(prompt: Prompt, plan: Resolution, endpoint: string) {
     plan: plan === "invalid" || plan === "unavailable" ? "anonymous" : plan,
     limit: plan === "api" ? LIMITS.api : plan === "free" ? LIMITS.free : LIMITS.anonymous,
     create_key: createKeyUrl(endpoint),
+    agent_signup: { start: AGENT_SIGNUP_URL, auth: AGENT_AUTH_URL },
     keys: LINKS.keys,
     upgrade: upgradeUrl(),
     docs: LINKS.docs,
@@ -214,6 +218,7 @@ a.alt{background:transparent;color:var(--accent);border:1px solid var(--rule)}
 <p>${esc(prompt.message)} You asked for <code>${esc(endpoint)}</code>.</p>
 <p><a class="btn" href="${esc(create)}">Create a free API key</a><a class="btn alt" href="${esc(upgrade)}">Compare the API plan</a></p>
 <p class="why">Free keys include two keys and ${LIMITS.free.requests} requests a minute. The API plan includes ${LIMITS.api.requests} a minute, bulk history and priority access. <a href="${esc(LINKS.docs)}">How agent access works</a> · <a href="${esc(LINKS.openapi)}">OpenAPI</a></p>
+<p class="why">Running as an AI agent? <code>POST ${esc(AGENT_SIGNUP_URL)}</code> starts a request; the person with you approves it in a browser and you poll for the key. <a href="${esc(AGENT_AUTH_URL)}">Agent onboarding</a>.</p>
 </main></body></html>`;
   return new Response(body, {
     status: prompt.status,

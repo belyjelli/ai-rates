@@ -401,14 +401,15 @@ that they answer \`429\` with \`error: "key_required"\` and a link to create a k
 A key is a \`plk_live_\` or \`plk_test_\` bearer token from
 https://member.airrates.net/member/workers. The free plan includes two keys and 120 requests a
 minute on those routes; the API plan raises the limit to 600 a minute and adds bulk history. Send it
-as \`Authorization: Bearer <key>\`. Keys are never accepted in a URL. A key is created by a signed-in
-person; there is no agent registration endpoint.
+as \`Authorization: Bearer <key>\`. Keys are never accepted in a URL. A person creates a key by signing
+in; an agent can start the request itself with a human-approved agent signup and receive its own key.
 
 - Endpoints: ${SITE_ORIGIN}/docs
 - Rules and limits: ${SITE_ORIGIN}/access
 - Membership plans and trial: https://member.airrates.net/member/membership
 - OpenAPI: ${SITE_ORIGIN}/v1/openapi.json
 - Discovery: ${SITE_ORIGIN}/.well-known/api-catalog
+- Agent onboarding: https://member.airrates.net/auth.md
 
 ## Plans and trial
 
@@ -417,22 +418,43 @@ email starts a 14-day trial of the 90-day sentiment map, no card required. Paid 
 ($95/month or $969/year) adds settled funding history, fee-adjusted tables and member tabs; API
 ($199/month or $2,029.80/year) raises limits to 600 requests a minute and adds bulk history and CSV
 exports. Payment is USDT or USDC on BNB Smart Chain or Base. A person creates the account at
-https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership; there is no agent registration.
+https://member.airrates.net/member/signup?next=%2Fmember%2Fmembership.
 
 ## Registration methods
 
-None are supported. airrates publishes no OAuth Protected Resource Metadata and no Authorization Server metadata, because there is nothing to authorize. There is no \`agent_auth\` endpoint; do not send registration requests to the site.
+**Agent onboarding (device-style, human-approved).** An agent asks for a key itself and a person approves
+it in a browser:
+
+1. \`POST https://member.airrates.net/api/agent/signup\` with \`{"client":"<your name>"}\`. The reply
+   carries \`device_code\`, \`user_code\`, \`verification_uri_complete\`, \`expires_in\` (900) and
+   \`interval\` (5).
+2. Show \`verification_uri_complete\` to the person using you. They log in or create a free account and
+   approve or deny the request. An agent cannot approve its own request.
+3. \`POST https://member.airrates.net/api/agent/token\` with \`{"device_code":"…"}\` every 5 seconds:
+   \`{"status":"pending"}\` while waiting; once approved,
+   \`{"status":"approved","api_key":"plk_test_…","network":"testnet","relay_url":"wss://member.airrates.net/relay/connect","next":{…}}\`.
+   The key is shown once. It is both this API's bearer token and the relay key for the profitlock worker
+   (install it, then add its MCP server to your client; docs at https://member.airrates.net/docs/agents).
+
+There is no OAuth authorization server and no dynamic client registration: airrates publishes
+OAuth Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource) for
+the bearer method only, and no anonymous or self-verified registration. The member service publishes
+its own auth.md (https://member.airrates.net/auth.md).
 
 ## Limits
 
-- \`/v1/liquidations\`, \`/v1/rates\`, \`/v1/cvd\` and \`/v1/arbitrage\` allow 60 requests a minute per address without a key, 120 with a free key and 600 with the API plan. A 429 carries \`error\` (\`key_required\` or \`upgrade_required\`), \`retry-after\`, and a \`create_key\` or \`upgrade\` link.
+- \`/v1/liquidations\`, \`/v1/rates\`, \`/v1/cvd\` and \`/v1/arbitrage\` allow 60 requests a minute per address without a key, 120 with a free key and 600 with the API plan. A 429 carries \`error\` (\`key_required\` or \`upgrade_required\`), \`retry-after\`, and a \`create_key\` or \`upgrade\` link, plus \`agent_signup\` for agents.
 - \`/v1/pairs/{asset}/backtest\` is rate limited per client address. A 429 carries a \`Retry-After\` header; wait that long.
 - On a 503, wait for \`Retry-After\` and try again.
 - Please credit and link ${SITE_ORIGIN} when you reuse the data.
 
 ## Keys
 
-The member area at https://member.airrates.net/ issues keys from a signed-in person's account; there is no agent registration flow. A key created there is also accepted by this API as \`Authorization: Bearer <key>\`: the free plan unlocks 120 requests a minute on the high-volume routes, and the API plan 600 plus bulk history. The member service publishes its own auth.md (https://member.airrates.net/auth.md) and OAuth Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource).
+The member area at https://member.airrates.net/ issues keys from a signed-in person's account or through
+the human-approved agent signup above. A key is accepted by this API as \`Authorization: Bearer <key>\`:
+the free plan unlocks 120 requests a minute on the high-volume routes, and the API plan 600 plus bulk
+history. The member service publishes its own auth.md (https://member.airrates.net/auth.md) and OAuth
+Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource).
 `;
 
 /** The skill an agent can load to use the API. Built from ENDPOINTS so it lists what exists. */

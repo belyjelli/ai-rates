@@ -102,6 +102,17 @@ seconds; the standard reports and `ga:heatmap` pick it up after processing.
 Without the secret the heatmap cannot rank the data feeds agents pull — including liquidations — and
 the agent panel says so.
 
+## Daily review
+
+`bun run ga:daily` writes `.local/growth/<end>-daily.md` and `.json` for the last complete
+property day. It compares yesterday with the same weekday, the trailing seven days with the prior
+seven, and reports source and content-group movement, the signup funnel, pooled D1/D7 return and a
+session reconciliation check. Its **Agents** section is deliberately separate from the human metrics:
+it counts `api_call` events by plan/client/endpoint and the agent onboarding events
+(`agent_signup_started`, `agent_approve`, `agent_key_issued`, `agent_deny`). It is read-only and
+deterministic. The scheduled automation runs it after the property day closes and reports only the
+headline and the "What stands out" alerts.
+
 ## Growth dashboard
 
 From the repository root, run `bun run ga:growth` with the same read-only credentials. Open the

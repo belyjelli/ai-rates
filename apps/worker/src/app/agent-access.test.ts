@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { createKeyUrl, gatedSurface, keyFrom, keyPrompt, LIMITS, upgradeUrl } from "./agent-access";
+import {
+  AGENT_AUTH_URL,
+  AGENT_SIGNUP_URL,
+  createKeyUrl,
+  gatedSurface,
+  keyFrom,
+  keyPrompt,
+  LIMITS,
+  upgradeUrl,
+} from "./agent-access";
 
 describe("agent access gate", () => {
   test("a key is a plk_ bearer token, never a URL parameter", () => {
@@ -51,6 +60,8 @@ describe("agent access gate", () => {
     expect(body.create_key).toBe(createKeyUrl("/v1/liquidations"));
     expect(String(body.create_key)).toContain("endpoint=%2Fv1%2Fliquidations");
     expect(body.upgrade).toBe(upgradeUrl());
+    expect(body.agent_signup).toEqual({ start: AGENT_SIGNUP_URL, auth: AGENT_AUTH_URL });
+    expect(AGENT_SIGNUP_URL).toBe("https://member.airrates.net/api/agent/signup");
   });
 
   test("a free key over its allowance is sold the upgrade, not a signup", async () => {
@@ -77,6 +88,8 @@ describe("agent access gate", () => {
     expect(body).toContain("Bulk access needs a key");
     expect(body).toContain("endpoint=%2Fliquidations%2FETH");
     expect(body).toContain("member/signup");
+    expect(body).toContain(AGENT_SIGNUP_URL);
+    expect(body).toContain(AGENT_AUTH_URL);
   });
 
   test("the plans are ordered the way they are sold", () => {
