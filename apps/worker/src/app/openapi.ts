@@ -429,12 +429,15 @@ it in a browser:
    carries \`device_code\`, \`user_code\`, \`verification_uri_complete\`, \`expires_in\` (900) and
    \`interval\` (5).
 2. Show \`verification_uri_complete\` to the person using you. They log in or create a free account and
-   approve or deny the request. An agent cannot approve its own request.
+   approve or deny the request. An agent cannot approve its own request, and the approving account must
+   have a verified email before its key is delivered.
 3. \`POST https://member.airrates.net/api/agent/token\` with \`{"device_code":"…"}\` every 5 seconds:
    \`{"status":"pending"}\` while waiting; once approved,
    \`{"status":"approved","api_key":"plk_test_…","network":"testnet","relay_url":"wss://member.airrates.net/relay/connect","next":{…}}\`.
-   The key is shown once. It is both this API's bearer token and the relay key for the profitlock worker
-   (install it, then add its MCP server to your client; docs at https://member.airrates.net/docs/agents).
+   The key is shown once. \`409 {"status":"approved","error":"email_unverified"}\` means the person still
+   has to verify their email; poll again after they do. It is both this API's bearer token and the relay
+   key for the profitlock worker (install it, then add its MCP server to your client; docs at
+   https://member.airrates.net/docs/agents).
 
 There is no OAuth authorization server and no dynamic client registration: airrates publishes
 OAuth Protected Resource Metadata (https://member.airrates.net/.well-known/oauth-protected-resource) for
